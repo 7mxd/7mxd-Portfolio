@@ -119,16 +119,20 @@ marks read on it.
 
 ## Typography
 
-Three families, one of which sets a single line.
+Four families, two of which set only his name.
 
 | Role | Family | Fallbacks |
 |---|---|---|
 | Prose, headings | Source Serif 4 | Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif |
 | Nav, metadata, labels, years | Public Sans | system UI stack |
+| The Latin name only (`--font-name`) | Gloock | see `css/tokens.css` |
 | The Arabic name only | Amiri | Noto Naskh Arabic, Segoe UI, serif |
 
 Amiri is subsetted with Google Fonts' `&text=` parameter to the ten glyphs of
 `أحمد علوي رضي`, which reduces it to a negligible download.
+Gloock is subsetted the same way to the letters of `Ahmed Alawi Radhi`. It was
+picked beside the logo wordmark, as the closest match to that heavy,
+high-contrast lettering. It ships one weight, so the name is set at 400.
 
 Loading is `font-display: swap` with hand-picked fallbacks and **no metric
 matching**. There are no `@font-face` overrides, so some reflow remains on slow
@@ -169,6 +173,16 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   mark sized by height with width following, since the artwork is a half-face
   and forcing it into a square box pays for empty columns. Collapses to a
   hamburger below 46rem.
+- **Now building.** A shade hanging from the bar with a curved lower edge, on
+  `--accent-plate`. In the page flow, so it reserves its space, never covers the
+  portrait and scrolls away. Closing it is remembered per project id.
+- **Scroll menu.** The nav's sections on the right edge. Ticks plus the current
+  name while scrolling, every name for about 2.5s after it stops, then hidden
+  and unfocusable. Plates behind the names below 64rem, where it overlaps the
+  text. It adds to the hamburger and does not replace it.
+- **Portrait coin.** The photograph in front, the logo drawing behind. Drag
+  turns it, a tap or Enter flips it, a vertical swipe still scrolls. Reduced
+  motion swaps sides instantly; print shows the photograph only.
 - **Hero.** Portrait beside the text, tops aligned. The portrait is a circle,
   `object-fit: cover` at `object-position: 50% 18%` because the source is a
   tall portrait and a centred square crop cuts the chin. One ring, drawn as a
@@ -227,18 +241,27 @@ Almost none, by intent. No scroll-triggered reveals; content is visible by
 default so it cannot ship blank in a headless renderer. `prefers-reduced-motion`
 is honoured throughout.
 
+Three exceptions, asked for by Ahmed in December 2026:
+
+- **The banner** drops from under the bar once, with one small bounce.
+- **The portrait** turns to the drawing and back once, after the banner has
+  landed, so only one thing moves at a time. After that it moves only when
+  the reader moves it.
+- **The scroll menu** fades in while the page scrolls and out afterwards.
+
 ## Constraints
 
 - No build step, no bundler, no runtime dependencies. Plain ES modules.
-- CSS plus JS under **44 KB gzipped**, which is what a reader downloads, with a
-  120 KB uncompressed parse ceiling behind it. Both enforced by
+- CSS plus JS under **50 KB gzipped**, which is what a reader downloads, with a
+  136 KB uncompressed parse ceiling behind it. Both enforced by
   `test/budget.test.js`. It was one 80 KB uncompressed number until that became
   the binding constraint on the project and three pieces of work ended with
   comments being deleted to fit — a comment gzips to roughly a quarter of
   itself, so it costs a reader almost nothing and the old count everything. The
   compressed number was 36 KB and reached 35.79 with the admin revamp, close
   enough that the next change would have been paid for by deleting comments
-  again. Headroom is part of a budget; without it the number stops measuring the
+  again. Both moved on 30 December 2026 for the spinning portrait, the scroll
+  menu and the "now building" banner. Headroom is part of a budget; without it the number stops measuring the
   page and starts measuring whoever edits next.
 - Banned and asserted against: `border-left`/`border-right` accent stripes over
   1px, `background-clip: text`, any teal (`#1d9bb8`, `#1a8fa8`, `#36b6d6`), and
