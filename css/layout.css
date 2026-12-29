@@ -155,6 +155,7 @@ main {
   border-radius: 0 0 50% 50% / 0 0 1.5rem 1.5rem;
   animation: now-drop 700ms ease-out both;
 }
+.now-building[data-landed] .now-card { animation: none; }
 @keyframes now-drop {
   0% { transform: translateY(-110%); }
   60% { transform: translateY(0.5rem); }
@@ -196,7 +197,7 @@ main {
   transition: opacity 200ms ease, visibility 200ms;
 }
 .rail ul { margin: 0; padding: 0; list-style: none; }
-.rail[data-state="hidden"], .nav-open .rail { opacity: 0; visibility: hidden; }
+.rail[data-state="hidden"] { opacity: 0; visibility: hidden; }
 /* Unread names are only transparent while moving; do not let them eat taps. */
 .rail[data-state="moving"] { pointer-events: none; }
 
@@ -284,4 +285,5 @@ main {
      js/main.js has no resize handler to clear the class if the viewport
      grows past it while open, so the rule must not apply above 46rem. */
   body.nav-open { overflow: hidden; }
+  .nav-open .rail { opacity: 0; visibility: hidden; }
 }

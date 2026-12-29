@@ -80,17 +80,26 @@ export function initSpin(doc) {
 
   hero.addEventListener('pointerdown', (event) => {
     const button = event.target.closest('.coin-flip');
-    if (!button || event.button !== 0 || !event.isPrimary || !attach()) return;
-    touched = true;
+    // Ctrl+click is the Mac's right click: it opens a menu and sends no pointerup.
+    if (!button || event.button !== 0 || event.ctrlKey || !event.isPrimary || !attach()) return;
     wasDragged = false;
     drag = { id: event.pointerId, startX: event.clientX, startAngle: angle, x: event.clientX, time: event.timeStamp, velocity: 0 };
   });
 
   hero.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    // The release was swallowed, by a menu or another window. Without this the
+    // coin would follow a mouse that is holding nothing.
+    if (event.buttons === 0) {
+      release(event);
+      return;
+    }
     const dx = event.clientX - drag.startX;
     if (!wasDragged) {
       if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      // Not on the press: a swipe that scrolls the page also starts with one, and
+      // it would leave the opening turn stopped on the drawing.
+      touched = true;
       wasDragged = true;
       run += 1;
       drag.startAngle = angle;

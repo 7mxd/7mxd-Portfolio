@@ -571,7 +571,7 @@ function renderNowBuilding(doc, now) {
     host.innerHTML = '';
     return;
   }
-  host.dataset.id = now.id ?? now.title;
+  host.dataset.id = now.id || now.title;
   const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
   host.innerHTML = `
     <div class="now-card">

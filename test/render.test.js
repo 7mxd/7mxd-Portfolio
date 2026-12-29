@@ -613,3 +613,10 @@ test('no banner is rendered when it is switched off or absent', () => {
     assert.equal(hooks['[data-now-building]'].innerHTML, '');
   }
 });
+
+test('a banner with a blank id is remembered by its title', () => {
+  const { doc, hooks } = buildFixtureDoc();
+  const nowBuilding = { ...DATA.profile.nowBuilding, id: '', title: 'Next thing' };
+  renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
+  assert.equal(hooks['[data-now-building]'].dataset.id, 'Next thing');
+});

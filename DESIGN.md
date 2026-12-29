@@ -261,8 +261,8 @@ Three exceptions, asked for by Ahmed in December 2026:
   compressed number was 36 KB and reached 35.79 with the admin revamp, close
   enough that the next change would have been paid for by deleting comments
   again. Both moved on 30 December 2026 for the spinning portrait, the scroll
-  menu and the "now building" banner. Headroom is part of a budget; without it the number stops measuring the
-  page and starts measuring whoever edits next.
+  menu and the "now building" banner. Headroom is part of a budget; without it
+  the number stops measuring the page and starts measuring whoever edits next.
 - Banned and asserted against: `border-left`/`border-right` accent stripes over
   1px, `background-clip: text`, any teal (`#1d9bb8`, `#1a8fa8`, `#36b6d6`), and
   the token names `--paper`, `--cream`, `--sand`, `--bone`, `--linen`,

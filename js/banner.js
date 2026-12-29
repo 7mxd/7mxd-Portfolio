@@ -42,4 +42,6 @@ export async function initBanner(doc, getStorage) {
   const card = host.querySelector('.now-card');
   // Rejects if the banner is closed on its way down.
   await Promise.all(card.getAnimations().map((drop) => drop.finished)).catch(() => {});
+  // The admin preview rewrites the card on every edit; it should drop only once.
+  host.dataset.landed = '';
 }
