@@ -47,8 +47,8 @@ DATA = ROOT / "data"
 # world improve as their caches expire rather than being stranded on a card
 # that no longer matches the page. test/og-card.test.js reads this name back
 # out of this file and asserts index.html points at it, so the two cannot drift.
-CARD_NAME = "og-image-2026-09-07.png"
-OLDER_CARD_NAMES = ["og-image-2026-09.png", "og-image.png"]
+CARD_NAME = "og-image-2026-12-30.png"
+OLDER_CARD_NAMES = ["og-image-2026-09-07.png", "og-image-2026-09.png", "og-image.png"]
 
 SIZE = (1200, 630)
 CROP_SAFE_WIDTH = 550  # the 630px centre crop, less a little breathing room

@@ -17,7 +17,7 @@ work at every depth of attention:
 - **Recruiter, thirty-second scan.** Needs who he is, what role he wants, and
   one concrete piece of evidence, without scrolling past the fold twice.
 - **Hiring manager, two to five minute read.** Evaluating fit for Data
-  Scientist, Quantitative Developer, or Data Analyst. Wants methodology, tools,
+  Scientist, Data Analyst, or Data Engineer. Wants methodology, tools,
   outcomes, taste.
 - **Peer or collaborator.** Curious about craft and approach. Weird-in-a-good-way
   is welcome.
