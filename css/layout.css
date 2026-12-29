@@ -137,6 +137,65 @@ main {
   color: var(--ink-muted);
 }
 
+/* The menu that appears while scrolling (js/rail.js). Three states:
+     hidden   gone, and out of the tab order
+     moving   ticks, plus the name of the section being read
+     open     every name, once the page has stopped
+   Below 64rem it lies over the column, so each name brings its own plate. */
+.rail {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  z-index: 15;
+  transform: translateY(-50%);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+  transition: opacity 200ms ease, visibility 200ms;
+}
+.rail ul { margin: 0; padding: 0; list-style: none; }
+.rail[data-state="hidden"], .nav-open .rail { opacity: 0; visibility: hidden; }
+/* Unread names are only transparent while moving; do not let them eat taps. */
+.rail[data-state="moving"] { pointer-events: none; }
+
+.rail a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.rail-name {
+  padding: var(--space-1) var(--space-3);
+  background: var(--ground-raised);
+  border: var(--rule-width) solid var(--rule-accent);
+  border-radius: 999px;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.rail-tick {
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-muted);
+  transition: width 200ms ease;
+}
+.rail[data-state="moving"] a:not([aria-current]) .rail-name {
+  opacity: 0;
+  transform: translateX(0.5rem);
+}
+.rail a:hover { color: var(--accent); }
+.rail a[aria-current] { color: var(--accent); font-weight: 600; }
+.rail a[aria-current] .rail-tick { width: 1rem; background: var(--accent); }
+
+/* Wide enough for the names to sit in the empty margin beside the column. */
+@media (min-width: 64rem) {
+  .rail { right: var(--space-3); }
+  .rail a { min-height: 2.25rem; }
+  .rail-name { padding-inline: 0; background: none; border-color: transparent; }
+}
+
 /* Below 46rem the navigation collapses behind a toggle. */
 @media (max-width: 46rem) {
   /* Theme first, then hamburger, then the drawer on its own line. A preference

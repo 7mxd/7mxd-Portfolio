@@ -537,11 +537,21 @@ function renderChrome(doc, data) {
   const footerNameEl = doc.querySelector('[data-footer-name]');
   if (footerNameEl) footerNameEl.textContent = data.profile.name;
 
+  const navItems = data.settings.nav
+    .filter((item) => data.settings.sections?.[item.id]?.enabled !== false)
+    .map((item) => ({ href: `#${escapeHtml(item.id)}`, label: escapeHtml(item.label) }));
+
   const navList = doc.querySelector('[data-nav-links]');
   if (navList) {
-    navList.innerHTML = data.settings.nav
-      .filter((item) => data.settings.sections?.[item.id]?.enabled !== false)
-      .map((item) => `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.label)}</a></li>`)
+    navList.innerHTML = navItems
+      .map(({ href, label }) => `<li><a href="${href}">${label}</a></li>`)
+      .join('');
+  }
+
+  const railList = doc.querySelector('[data-rail-links]');
+  if (railList) {
+    railList.innerHTML = navItems
+      .map(({ href, label }) => `<li><a href="${href}"><span class="rail-name">${label}</span><span class="rail-tick" aria-hidden="true"></span></a></li>`)
       .join('');
   }
 

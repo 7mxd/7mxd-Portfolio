@@ -2,6 +2,7 @@ import { loadSiteData } from './data.js';
 import { buildTimeline } from './timeline.js';
 import { initTheme } from './theme.js';
 import { renderAll } from './render.js';
+import { initRail } from './rail.js';
 import { initSpin } from './spin.js';
 
 /** Mark keyboard users so focus rings appear only when they are useful. */
@@ -80,6 +81,7 @@ async function boot() {
     renderAll(document, data, buildTimeline(data));
     showCvUpdated(document, data.settings.cv.path);
     markScrollRows(document);
+    initRail(document);
     initSpin(document).intro();
   } catch (error) {
     console.error(error);

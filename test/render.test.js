@@ -50,6 +50,7 @@ function buildFixtureDoc() {
   const hooks = {
     '[data-nav-name]': new FakeElement(),
     '[data-nav-links]': new FakeElement(),
+    '[data-rail-links]': new FakeElement(),
     '[data-footer-year]': new FakeElement(),
     '[data-footer-name]': new FakeElement(),
   };
@@ -586,4 +587,10 @@ test('the portrait is a coin with a labelled flip button and the photograph inta
   assert.match(html, /<button type="button" class="coin-flip" aria-pressed="false" aria-label="[^"]+"><\/button>/);
   assert.match(html, /<div class="coin-disc">\s*<img class="hero-portrait"/);
   assert.match(html, /<svg class="coin-hint"[^>]*aria-hidden="true"/);
+});
+
+test('the scroll menu carries the same links as the bar', () => {
+  const { hooks } = renderFixture();
+  const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs(hooks['[data-rail-links]'].innerHTML), hrefs(hooks['[data-nav-links]'].innerHTML));
 });
