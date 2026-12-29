@@ -183,8 +183,8 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   unfocusable. The open menu is one raised panel, not a plate per name, because
   below 64rem it lies over the text. It adds to the hamburger and does not replace it.
 - **Portrait coin.** The photograph in front, a drawing of the same photograph
-  behind (`assets/brand/portrait-back.svg`, traced over it so the two line up:
-  red and white ghutra, agal, no glasses). The logo itself is unchanged. Drag
+  behind (`assets/brand/portrait-back.webp`, cropped so the two line up: red and
+  white ghutra, agal, no glasses). The logo itself is unchanged. Drag
   turns it, a tap or Enter flips it, a vertical swipe still scrolls. Reduced
   motion swaps sides instantly; print shows the photograph only.
 - **Hero.** Portrait beside the text, tops aligned. The portrait is a circle,

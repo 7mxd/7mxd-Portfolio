@@ -205,7 +205,7 @@ function coinMarkup(portrait) {
   return `<div class="hero-coin">
   <div class="coin-disc">
     ${portrait}
-    <img class="coin-back" src="assets/brand/portrait-back.svg" alt="" width="480" height="480" decoding="async">
+    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="640" height="640" decoding="async">
   </div>
   <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
   <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
