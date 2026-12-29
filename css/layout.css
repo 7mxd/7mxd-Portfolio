@@ -41,7 +41,12 @@
   height: 2.25rem;
   width: auto;
 }
-.nav-mark-name { white-space: nowrap; }
+.nav-mark-name {
+  white-space: nowrap;
+  font-family: var(--font-name);
+  font-weight: 400;
+  font-size: var(--text-base);
+}
 
 .nav-links {
   margin-left: auto;

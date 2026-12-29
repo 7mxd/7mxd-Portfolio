@@ -7,6 +7,10 @@
      Amiri for the Arabic name only. */
   --font-prose: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-meta: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* His Latin name only, picked against the lettering in
+     assets/brand/logo-wordmark.png. One weight exists, 400, and the file holds
+     only the letters of the name (test/fonts-name-subset.test.js). */
+  --font-name: "Gloock", "Iowan Old Style", Palatino, Georgia, serif;
   --font-arabic: "Amiri", "Noto Naskh Arabic", "Segoe UI", serif;
 
   --text-xs: 0.8125rem;

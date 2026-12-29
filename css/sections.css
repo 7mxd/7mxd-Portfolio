@@ -32,8 +32,11 @@
 .hero-text { flex: 1 1 20rem; }
 
 .hero-name {
+  font-family: var(--font-name);
+  /* The face ships one weight; h1's 600 would have the browser fake a bold. */
+  font-weight: 400;
   font-size: var(--text-2xl);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
 }
 
 /* His name in his own script, at full accent. It was --ink-muted, which filed
