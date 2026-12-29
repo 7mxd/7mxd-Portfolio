@@ -198,6 +198,20 @@ function pillItems(items) {
   }).join('');
 }
 
+/** The portrait as a two-sided coin; js/spin.js turns it. The button lies over
+ *  the coin rather than around it, because a button's contents are flattened to
+ *  its label and the photograph would lose its alt text. */
+function coinMarkup(portrait) {
+  return `<div class="hero-coin">
+  <div class="coin-disc">
+    ${portrait}
+    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="480" height="480" decoding="async">
+  </div>
+  <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
+  <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
+</div>`;
+}
+
 function renderHero(doc, profile, cv, orgs = []) {
   const links = [
     iconLink(`mailto:${profile.contact.email}`, profile.contact.email),
@@ -215,6 +229,7 @@ function renderHero(doc, profile, cv, orgs = []) {
   const portrait = profile.portrait
     ? `<img class="hero-portrait" src="${escapeHtml(profile.portrait.src)}"${portraitSrcset} alt="${escapeHtml(profile.portrait.alt)}" width="${Number(profile.portrait.width) || 0}" height="${Number(profile.portrait.height) || 0}" fetchpriority="high" decoding="async">`
     : '';
+  const coin = portrait ? coinMarkup(portrait) : '';
 
   // Pills place a scanner in three seconds without asking them to read a
   // sentence. They used to be one row of "x · y" labels where the dot meant
@@ -236,7 +251,7 @@ function renderHero(doc, profile, cv, orgs = []) {
     : '';
 
   doc.getElementById('hero').innerHTML = `
-${portrait}
+${coin}
 <div class="hero-text">
   <h1 class="hero-name">${escapeHtml(profile.name)}</h1>
   <p class="hero-name-ar" lang="ar" dir="rtl">${escapeHtml(profile.nameArabic)}</p>

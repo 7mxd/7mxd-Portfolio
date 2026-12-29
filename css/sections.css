@@ -11,22 +11,83 @@
   padding-block: var(--space-16) var(--space-12);
 }
 
+/* A two-sided coin (js/spin.js): the photograph in front, the logo drawing
+   behind. --coin is its diameter, so the phone and print sizes change one
+   number and the photograph, the drawing and the curved hint follow. */
+.hero-coin {
+  --coin: 11rem;
+  position: relative;
+  width: var(--coin);
+  height: var(--coin);
+  /* The rings sit outside the box, so keep them off the section edge. The
+     bottom also holds the hint, which hangs below the circle. */
+  margin: 6px 6px 1.75rem;
+  perspective: 50rem;
+}
+
+.coin-disc {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
 /* A circle, cropped to the face rather than centred on the frame: the source is
    a 827x1063 portrait, so a square crop centred at 50% 50% would cut the chin.
-   The two rings are one element: a band of the page ground, then a hairline.
-   No wrapper, no extra markup. */
-.hero-portrait {
-  width: 11rem;
-  height: 11rem;
+   The two rings are one element: a band of the page ground, then a hairline. */
+.hero-portrait,
+.coin-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 18%;
-  filter: saturate(0.96);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   /* Band in the page ground, then a hairline that actually contrasts. See
      --portrait-ring in css/tokens.css for why this is not --ground-raised. */
   box-shadow: 0 0 0 5px var(--ground), 0 0 0 6px var(--portrait-ring);
-  /* The rings sit outside the box, so keep them off the section edge. */
-  margin: 6px;
+}
+
+.hero-portrait {
+  object-position: 50% 18%;
+  filter: saturate(0.96);
+}
+
+.coin-back { transform: rotateY(180deg); }
+
+/* pan-y: a sideways drag turns the coin, a vertical swipe still scrolls. */
+.coin-flip {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.coin-flip:active { cursor: grabbing; }
+
+/* 240 units across a coin of 176, so the arc runs just outside the rings. */
+.coin-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--coin) * 240 / 176);
+  height: calc(var(--coin) * 240 / 176);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.coin-hint text {
+  fill: var(--ink-muted);
+  font-family: var(--font-meta);
+  font-size: 14px;
+  letter-spacing: 0.03em;
 }
 
 .hero-text { flex: 1 1 20rem; }
@@ -262,7 +323,9 @@
    space buy the ~70px that takes on a 393x660 iPhone viewport. */
 @media (max-width: 30rem) {
   .hero { padding-top: var(--space-6); gap: var(--space-4); }
-  .hero-portrait { width: 8.5rem; height: 8.5rem; }
+  .hero-coin { --coin: 8.5rem; }
+  /* The hint scales with the coin; this keeps its letters near 13px. */
+  .coin-hint text { font-size: 17px; }
 }
 /* The line is reserved before the date arrives from GitHub, so nothing below
    it jumps when it does. */
@@ -960,6 +1023,6 @@
   .year-group { padding-block: var(--space-6); }
 
   .hero { align-items: flex-start; }
-  .hero-portrait { width: 8rem; height: 8rem; }
+  .hero-coin { --coin: 8rem; }
   .contact-row { grid-template-columns: 6.25rem 1fr; }
 }

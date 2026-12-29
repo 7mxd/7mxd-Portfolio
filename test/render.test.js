@@ -266,7 +266,9 @@ test('the Saal.ai role\'s read-more link targets #work-saal-audit-platform', () 
 test('every rendered photograph carries non-empty alt, width, height and decoding', () => {
   const { sections } = renderFixture();
   const html = withoutOrgLogos(allSectionHtml(sections));
-  const imgs = html.match(/<img\b[^>]*>/g) || [];
+  // The drawing on the back of the portrait is not a photograph, and the coin's
+  // button already names it, so its alt is empty on purpose.
+  const imgs = (html.match(/<img\b[^>]*>/g) || []).filter((tag) => !tag.includes('class="coin-back"'));
   assert.ok(imgs.length > 0, 'no images rendered at all');
   for (const tag of imgs) {
     const alt = tag.match(/\balt="([^"]*)"/);
@@ -577,4 +579,11 @@ test('every link in a work row or a timeline row leads with an icon', () => {
       assert.match(a, /^<a [^>]*><svg/, `a link without an icon: ${a.replace(/<svg[^]*?<\/svg>/g, '')}`);
     }
   }
+});
+
+test('the portrait is a coin with a labelled flip button and the photograph intact', () => {
+  const html = renderFixture().sections.get('hero').innerHTML;
+  assert.match(html, /<button type="button" class="coin-flip" aria-pressed="false" aria-label="[^"]+"><\/button>/);
+  assert.match(html, /<div class="coin-disc">\s*<img class="hero-portrait"/);
+  assert.match(html, /<svg class="coin-hint"[^>]*aria-hidden="true"/);
 });

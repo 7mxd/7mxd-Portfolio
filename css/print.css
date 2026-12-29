@@ -54,7 +54,10 @@ main { max-width: none; padding: 0; }
 /* Both axes: sections.css sets height: 11rem, and a definite height beats
    aspect-ratio, so setting width alone printed a 98x176 oval with a quarter of
    the frame cropped away. */
-.hero-portrait { width: 2.6cm; height: 2.6cm; }
+.hero-coin { --coin: 2.6cm; margin-bottom: 6px; }
+/* Print the photograph, whichever side the coin was left on. */
+.coin-disc { transform: none !important; }
+.coin-back, .coin-flip, .coin-hint { display: none; }
 
 /* The rail is one abspos pseudo-element on the whole timeline, so a page break
    leaves its fragment painting to the physical page bottom — an inch of bare
