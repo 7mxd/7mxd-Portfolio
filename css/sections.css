@@ -627,7 +627,13 @@
    only to lone images left the grid uncapped, so a portrait in the spanning
    lead slot would have rendered half again as tall as the landscape it
    replaced. See --photo-cap in css/tokens.css for the number and why. */
-.gallery .figure img { max-height: var(--photo-cap); width: auto; }
+/* The width comes from the photograph's own shape (--ratio, js/blocks.js), not
+   `auto`: an auto width is zero until the file arrives, so every lazy photo was
+   2px tall and a jump to Skills stopped 2,500px short as they filled in. */
+.gallery .figure img {
+  max-height: var(--photo-cap);
+  width: min(100%, var(--photo-cap) * var(--ratio));
+}
 
 @media (min-width: 40rem) {
   .gallery.is-grid { grid-template-columns: 1fr 1fr; }
@@ -986,6 +992,8 @@
   font-family: var(--font-meta);
   font-size: var(--text-sm);
 }
+/* The email is one long word; at 320px it widened the whole page. */
+.contact-row a { min-width: 0; overflow-wrap: anywhere; }
 /* The mark sits with the label, not beside the address: next to
    "AhmedARadhi00@gmail.com" an envelope only repeats the word "Email" that is
    already in the column to its left. */
