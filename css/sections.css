@@ -319,10 +319,24 @@
 @media (prefers-reduced-motion: reduce) { .cv-button { transition: none; } }
 
 /* On a phone the CV and its date have to land on the first screen, since the
-   nav no longer carries a copy. A slightly smaller portrait and tighter top
-   space buy the ~70px that takes on a 393x660 iPhone viewport. */
+   nav no longer carries a copy. On a 393x660 iPhone viewport, under the "now
+   building" banner, that takes the names standing beside the portrait instead
+   of below it, plus a smaller portrait and tighter top space. */
 @media (max-width: 30rem) {
-  .hero { padding-top: var(--space-6); gap: var(--space-4); }
+  .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: 0;
+    padding-top: var(--space-4);
+  }
+  /* The names join the portrait's grid; everything after them runs full width. */
+  .hero-text { display: contents; }
+  .hero-text > * { grid-column: 1 / -1; }
+  .hero-coin { grid-row: 1 / span 2; }
+  .hero-text > .hero-name { grid-column: 2; align-self: end; }
+  .hero-text > .hero-name-ar { grid-column: 2; }
+  .hero-text > .hero-cv { justify-self: start; }
   .hero-coin { --coin: 8.5rem; }
   /* The hint scales with the coin; this keeps its letters near 13px. */
   .coin-hint text { font-size: 17px; }

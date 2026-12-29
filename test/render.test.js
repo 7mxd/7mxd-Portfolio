@@ -51,6 +51,7 @@ function buildFixtureDoc() {
     '[data-nav-name]': new FakeElement(),
     '[data-nav-links]': new FakeElement(),
     '[data-rail-links]': new FakeElement(),
+    '[data-now-building]': Object.assign(new FakeElement(), { dataset: {} }),
     '[data-footer-year]': new FakeElement(),
     '[data-footer-name]': new FakeElement(),
   };
@@ -593,4 +594,22 @@ test('the scroll menu carries the same links as the bar', () => {
   const { hooks } = renderFixture();
   const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(hrefs(hooks['[data-rail-links]'].innerHTML), hrefs(hooks['[data-nav-links]'].innerHTML));
+});
+
+test('the now-building banner names the project, links to it and can be closed', () => {
+  const host = renderFixture().hooks['[data-now-building]'];
+  assert.equal(host.hidden, false);
+  assert.equal(host.dataset.id, DATA.profile.nowBuilding.id);
+  assert.match(host.innerHTML, /<strong>Mote<\/strong>, a personal AI agent/);
+  assert.match(host.innerHTML, /href="https:\/\/github\.com\/7mxd\/mote"[^>]*><svg[\s\S]*See it on GitHub/);
+  assert.match(host.innerHTML, /class="now-close" aria-label="[^"]+"/);
+});
+
+test('no banner is rendered when it is switched off or absent', () => {
+  for (const nowBuilding of [undefined, { ...DATA.profile.nowBuilding, enabled: false }]) {
+    const { doc, hooks } = buildFixtureDoc();
+    renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
+    assert.equal(hooks['[data-now-building]'].hidden, true);
+    assert.equal(hooks['[data-now-building]'].innerHTML, '');
+  }
 });

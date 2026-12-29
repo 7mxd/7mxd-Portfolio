@@ -54,7 +54,7 @@ const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
 // back for the next change rather than making it pay by deleting comments.
 //
 // 50KB and 136KB since 30 December 2026, by Ahmed's decision: the portrait that
-// spins, the scroll menu and the "now building" banner are two new modules and
+// spins, the scroll menu and the "now building" banner are three new modules and
 // their styles, on a main that already sat at 42.2KB and 114.3KB.
 const WIRE_BUDGET = 50 * 1024;
 const PARSE_CEILING = 136 * 1024;
@@ -88,9 +88,9 @@ test('the stylesheets are split into five files', () => {
   assert.deepEqual(css, ['base.css', 'layout.css', 'print.css', 'sections.css', 'tokens.css']);
 });
 
-test('the ES modules are split into eight files', () => {
+test('the ES modules are split into nine files', () => {
   const js = readdirSync(`${root}js`).filter((f) => f.endsWith('.js')).sort();
-  assert.deepEqual(js, ['blocks.js', 'data.js', 'main.js', 'rail.js', 'render.js', 'spin.js', 'theme.js', 'timeline.js']);
+  assert.deepEqual(js, ['banner.js', 'blocks.js', 'data.js', 'main.js', 'rail.js', 'render.js', 'spin.js', 'theme.js', 'timeline.js']);
 });
 
 // The task-11 brief named this test 'no stylesheet mentions the retired

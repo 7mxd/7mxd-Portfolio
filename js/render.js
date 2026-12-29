@@ -561,6 +561,26 @@ function renderChrome(doc, data) {
   doc.title = data.settings.siteTitle;
 }
 
+/** The banner under the bar. js/banner.js hides it again for a reader who has
+ *  closed this project's. */
+function renderNowBuilding(doc, now) {
+  const host = doc.querySelector('[data-now-building]');
+  if (!host) return;
+  host.hidden = !(now?.enabled && now.title);
+  if (host.hidden) {
+    host.innerHTML = '';
+    return;
+  }
+  host.dataset.id = now.id ?? now.title;
+  const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
+  host.innerHTML = `
+    <div class="now-card">
+      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${now.text ? `, ${escapeHtml(now.text)}` : ''}
+        ${now.url ? iconLink(now.url, label) : ''}</p>
+      <button type="button" class="now-close" aria-label="Close this banner"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>`;
+}
+
 /** Hide any section switched off in settings, so an empty one never ships. */
 function applyVisibility(doc, settings) {
   for (const [id, config] of Object.entries(settings.sections ?? {})) {
@@ -571,6 +591,7 @@ function applyVisibility(doc, settings) {
 
 export function renderAll(doc, data, timeline) {
   renderChrome(doc, data);
+  renderNowBuilding(doc, data.profile.nowBuilding);
   renderHero(doc, data.profile, data.settings.cv, heroOrgs(data));
   renderAbout(doc, data.summary);
   renderPath(doc, timeline);

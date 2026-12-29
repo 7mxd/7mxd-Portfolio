@@ -2,6 +2,7 @@ import { loadSiteData } from './data.js';
 import { buildTimeline } from './timeline.js';
 import { initTheme } from './theme.js';
 import { renderAll } from './render.js';
+import { initBanner } from './banner.js';
 import { initRail } from './rail.js';
 import { initSpin } from './spin.js';
 
@@ -82,7 +83,9 @@ async function boot() {
     showCvUpdated(document, data.settings.cv.path);
     markScrollRows(document);
     initRail(document);
-    initSpin(document).intro();
+    // One thing moves at a time: the banner lands, then the portrait turns.
+    const spin = initSpin(document);
+    initBanner(document, () => window.localStorage).then(spin.intro);
   } catch (error) {
     console.error(error);
     const main = document.getElementById('main');
