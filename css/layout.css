@@ -139,8 +139,18 @@ main {
 
 /* The "now building" banner: a shade let down from under the bar, with a curved
    lower edge. It holds its space from the first paint and only its card moves,
-   so nothing below it jumps. */
-.now-building { font-family: var(--font-meta); font-size: var(--text-sm); }
+   so nothing below it jumps. It sticks there too, so that when the page scrolls
+   the card rolls back up behind the bar (js/banner.js) instead of being carried
+   off with the text. The empty box must not take clicks meant for what is
+   underneath. */
+.now-building {
+  position: sticky;
+  top: 3.8125rem;   /* the bar's height */
+  z-index: 18;
+  pointer-events: none;
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+}
 .now-card {
   display: flex;
   align-items: flex-start;
@@ -153,9 +163,13 @@ main {
   background: var(--accent-plate);
   border-bottom: var(--rule-width) solid var(--rule-accent);
   border-radius: 0 0 50% 50% / 0 0 1.5rem 1.5rem;
+  pointer-events: auto;
   animation: now-drop 700ms ease-out both;
+  transition: transform 320ms ease, visibility 320ms;
 }
-.now-building[data-landed] .now-card { animation: none; }
+.now-building[data-landed] .now-card,
+.now-building[data-lifted] .now-card { animation: none; }
+.now-building[data-lifted] .now-card { transform: translateY(-110%); visibility: hidden; }
 @keyframes now-drop {
   0% { transform: translateY(-110%); }
   60% { transform: translateY(0.5rem); }
@@ -181,63 +195,92 @@ main {
 .now-close:hover { color: var(--accent); }
 .now-close svg { width: 1.1rem; height: 1.1rem; }
 
-/* The menu that appears while scrolling (js/rail.js). Three states:
+/* The menu that appears while scrolling (js/rail.js): one line with a stop for
+   each section, filled as far as the section being read. Three states:
      hidden   gone, and out of the tab order
-     moving   ticks, plus the name of the section being read
-     open     every name, once the page has stopped
-   Below 64rem it lies over the column, so each name brings its own plate. */
+     moving   the line, plus the name of the section being read
+     open     every name, once the page has stopped, on one panel
+   Below 64rem it lies over the column, so the names need the panel's ground. */
 .rail {
+  --row: 2.75rem;
+  --dot: 0.5rem;
+  --edge: var(--space-3);
   position: fixed;
-  right: 0;
+  right: var(--space-2);
   top: 50%;
   z-index: 15;
   transform: translateY(-50%);
+  border: var(--rule-width) solid var(--rule-accent);
+  border-radius: 1.25rem;
+  background: var(--ground-raised);
   font-family: var(--font-meta);
   font-size: var(--text-sm);
-  transition: opacity 200ms ease, visibility 200ms;
+  transition: opacity 200ms ease, visibility 200ms, background-color 200ms ease, border-color 200ms ease;
 }
-.rail ul { margin: 0; padding: 0; list-style: none; }
+.rail ul { position: relative; margin: 0; padding: 0; list-style: none; }
 .rail[data-state="hidden"] { opacity: 0; visibility: hidden; }
 /* Unread names are only transparent while moving; do not let them eat taps. */
 .rail[data-state="moving"] { pointer-events: none; }
+.rail:not([data-state="open"]) { background-color: transparent; border-color: transparent; }
+
+/* The line, from the first stop's centre to the last's, and what is read of it. */
+.rail ul::before,
+.rail ul::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--row) / 2);
+  bottom: calc(var(--row) / 2);
+  right: calc(var(--edge) + var(--dot) / 2 - 1px);
+  width: 2px;
+  background: var(--rule-accent);
+}
+.rail ul::after {
+  background: var(--accent);
+  transform: scaleY(var(--read, 0));
+  transform-origin: top;
+  transition: transform 300ms ease;
+}
 
 .rail a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  min-height: 2.75rem;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  min-height: var(--row);
+  padding: 0 var(--edge) 0 var(--space-2);
   color: var(--ink-muted);
   text-decoration: none;
 }
 .rail-name {
-  padding: var(--space-1) var(--space-3);
-  background: var(--ground-raised);
-  border: var(--rule-width) solid var(--rule-accent);
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   transition: opacity 200ms ease, transform 200ms ease;
 }
 .rail-tick {
-  width: 0.625rem;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ink-muted);
-  transition: width 200ms ease;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+  background: var(--ground-raised);
+  transition: transform 200ms ease;
 }
-.rail[data-state="moving"] a:not([aria-current]) .rail-name {
+.rail li:has(~ li [aria-current]) .rail-tick,
+.rail [aria-current] .rail-tick { border-color: var(--accent); background: var(--accent); }
+.rail a[aria-current] .rail-tick { transform: scale(1.6); }
+.rail:not([data-state="open"]) a:not([aria-current]) .rail-name {
   opacity: 0;
   transform: translateX(0.5rem);
 }
-.rail a:hover { color: var(--accent); }
 .rail a[aria-current] { color: var(--accent); font-weight: 600; }
-.rail a[aria-current] .rail-tick { width: 1rem; background: var(--accent); }
+.rail a[aria-current] .rail-name { background: var(--accent-plate); }
+.rail a:hover { color: var(--accent); }
 
 /* Wide enough for the names to sit in the empty margin beside the column. */
 @media (min-width: 64rem) {
-  .rail { right: var(--space-3); }
-  .rail a { min-height: 2.25rem; }
-  .rail-name { padding-inline: 0; background: none; border-color: transparent; }
+  .rail { --row: 2.25rem; right: var(--space-3); }
 }
 
 /* Below 46rem the navigation collapses behind a toggle. */

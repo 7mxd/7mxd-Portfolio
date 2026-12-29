@@ -11,8 +11,8 @@
   padding-block: var(--space-16) var(--space-12);
 }
 
-/* A two-sided coin (js/spin.js): the photograph in front, the logo drawing
-   behind. --coin is its diameter, so the phone and print sizes change one
+/* A two-sided coin (js/spin.js): the photograph in front, the same
+   portrait drawn behind. --coin is its diameter, so the phone and print sizes change one
    number and the photograph, the drawing and the curved hint follow. */
 .hero-coin {
   --coin: 11rem;

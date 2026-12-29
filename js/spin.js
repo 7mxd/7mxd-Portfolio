@@ -1,7 +1,7 @@
 // js/spin.js
 //
-// The hero portrait is a two-sided coin: photograph in front, his logo drawing
-// behind. It turns once after load so a visitor learns that it moves, then
+// The hero portrait is a two-sided coin: photograph in front, the same portrait
+// drawn behind. It turns once after load so a visitor learns that it moves, then
 // follows a drag, or flips on a click, a tap, Enter or Space.
 //
 // Everything hangs off #hero, which survives a re-render. The admin preview

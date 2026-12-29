@@ -1,8 +1,9 @@
 // js/rail.js
 //
-// The section menu at the right edge. While the page moves it shows ticks and
-// the name of the section being read; when it stops, every name, for as long
-// as it takes to choose one; then it goes away. css/layout.css draws the three
+// The section menu at the right edge: a line with a stop for each section,
+// filled as far as the section being read. While the page moves it shows the
+// line and that section's name; when it stops, every name, for as long as it
+// takes to choose one; then it goes away. css/layout.css draws the three
 // states from data-state, and "hidden" is visibility: hidden, so an absent menu
 // cannot be tabbed into or tapped.
 //
@@ -47,6 +48,9 @@ export function initRail(doc) {
       .map(({ id, el }) => ({ id, top: el.getBoundingClientRect().top + y }));
     const atEnd = y + win.innerHeight >= doc.documentElement.scrollHeight - 2;
     const current = currentSection(sections, y + win.innerHeight * READING_LINE, atEnd);
+    // The stops are evenly spaced, so the line fills by count. 0 before the first.
+    const reached = links.findIndex((link) => link.hash === `#${current}`);
+    rail.style.setProperty('--read', Math.max(reached, 0) / (links.length - 1 || 1));
     for (const link of links) {
       if (link.hash === `#${current}`) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');

@@ -174,13 +174,17 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   and forcing it into a square box pays for empty columns. Collapses to a
   hamburger below 46rem.
 - **Now building.** A shade hanging from the bar with a curved lower edge, on
-  `--accent-plate`. In the page flow, so it reserves its space, never covers the
-  portrait and scrolls away. Closing it is remembered per project id.
-- **Scroll menu.** The nav's sections on the right edge. Ticks plus the current
-  name while scrolling, every name for about 2.5s after it stops, then hidden
-  and unfocusable. Plates behind the names below 64rem, where it overlaps the
-  text. It adds to the hamburger and does not replace it.
-- **Portrait coin.** The photograph in front, the logo drawing behind. Drag
+  `--accent-plate`. It reserves its space, so it never covers the portrait.
+  Scrolling down rolls it back up behind the bar; the top of the page lets it
+  down again. Closing it is remembered per project id.
+- **Scroll menu.** The nav's sections on the right edge: one line with a stop for
+  each, filled as far as the section being read. The line plus the current name
+  while scrolling, every name for about 2.5s after it stops, then hidden and
+  unfocusable. The open menu is one raised panel, not a plate per name, because
+  below 64rem it lies over the text. It adds to the hamburger and does not replace it.
+- **Portrait coin.** The photograph in front, a drawing of the same photograph
+  behind (`assets/brand/portrait-back.svg`, traced over it so the two line up:
+  red and white ghutra, agal, no glasses). The logo itself is unchanged. Drag
   turns it, a tap or Enter flips it, a vertical swipe still scrolls. Reduced
   motion swaps sides instantly; print shows the photograph only.
 - **Hero.** Portrait beside the text, tops aligned. The portrait is a circle,
@@ -243,7 +247,8 @@ is honoured throughout.
 
 Three exceptions, asked for by Ahmed in December 2026:
 
-- **The banner** drops from under the bar once, with one small bounce.
+- **The banner** drops from under the bar once, with one small bounce. It
+  slides up when the page is scrolled and down again at the top.
 - **The portrait** turns to the drawing and back once, after the banner has
   landed, so only one thing moves at a time. After that it moves only when
   the reader moves it.

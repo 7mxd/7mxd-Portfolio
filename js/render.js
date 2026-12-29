@@ -148,7 +148,7 @@ function gallery(images, context) {
   return `<div class="gallery ${modifier}" data-count="${images.length}"${region}>${figures}</div>`;
 }
 
-const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+const DOWNLOAD_ICON = `<svg ${STROKE}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
 
 /** The CV as the answer to the status line above it: the primary button, and
  *  under it the one thing a reader wants to know before tapping, which is how
@@ -205,7 +205,7 @@ function coinMarkup(portrait) {
   return `<div class="hero-coin">
   <div class="coin-disc">
     ${portrait}
-    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="480" height="480" decoding="async">
+    <img class="coin-back" src="assets/brand/portrait-back.svg" alt="" width="480" height="480" decoding="async">
   </div>
   <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
   <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
@@ -577,7 +577,7 @@ function renderNowBuilding(doc, now) {
     <div class="now-card">
       <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${now.text ? `, ${escapeHtml(now.text)}` : ''}
         ${now.url ? iconLink(now.url, label) : ''}</p>
-      <button type="button" class="now-close" aria-label="Close this banner"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      <button type="button" class="now-close" aria-label="Close this banner"><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>`;
 }
 
