@@ -34,8 +34,12 @@ export function placePanel({ element, panel, stage, side }) {
  *  of the column; its words do not. */
 export function tightRect(el) {
   const box = el.getBoundingClientRect();
-  const text = el.childElementCount === 0 && el.textContent.trim();
-  if (!text && box.width && box.height) return box;
+  if (box.width && box.height) {
+    const style = el.ownerDocument.defaultView.getComputedStyle(el);
+    const plain = el.textContent.trim() && !el.querySelector('img, svg') && parseFloat(style.borderTopWidth) === 0
+      && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(style.backgroundColor);
+    if (!plain) return box;
+  }
   const range = el.ownerDocument.createRange();
   range.selectNodeContents(el);
   const inner = range.getBoundingClientRect();

@@ -231,7 +231,7 @@ export function renderField(doc, field, record, ctx, pathPrefix = '') {
   wrap.appendChild(control);
   if (field.replacedBy) {
     wrap.appendChild(el(doc, 'p', { className: 'field-note',
-      textContent: 'Replaced by Links once that list is edited.' }));
+      textContent: hasLinks(record) ? 'Replaced by Links.' : 'Links takes over from this once that list is edited.' }));
   }
   wrap.dataset.path = path;
   return wrap;
@@ -434,6 +434,22 @@ function listControl(doc, field, record, ctx, path) {
 // field type.
 const RENDERABLE_IMAGE = /\.(png|jpe?g|svg|webp|gif|avif)$/i;
 
+/** The list of links a record reads instead of its older link fields. The three
+ *  names are the three places admin/schema.js keeps one. */
+const hasLinks = (record) => [record?.links, record?.links?.items, record?.linkItems, record?.items].some(Array.isArray);
+
+/** From a photograph to the words that describe it, which are easy to miss. */
+function altButton(doc, host) {
+  const button = el(doc, 'button', { type: 'button', className: 'text-button', textContent: 'Go to its alt text' });
+  button.addEventListener('click', () => {
+    const own = host.closest('[data-path]');
+    const path = own?.dataset.path.replace(/src$/, 'alt');
+    const field = [...own?.parentNode.querySelectorAll('[data-path]') ?? []].find((node) => node.dataset.path === path);
+    field?.querySelector('input, textarea')?.focus();
+  });
+  return button;
+}
+
 function imageControl(doc, field, record, ctx, id) {
   const host = el(doc, 'div');
   const rule = uploadRule(field.accept);
@@ -446,7 +462,7 @@ function imageControl(doc, field, record, ctx, id) {
     const value = record[field.name];
     const isImage = typeof value === 'string' && RENDERABLE_IMAGE.test(value);
     thumb.hidden = !isImage;
-    if (isImage) thumb.src = '../' + value;
+    if (isImage) { thumb.src = '../' + value; ctx.showHeld?.(thumb); }
   };
   showThumb();
   // The field's own declared filter, so the dialog offers what the field
@@ -471,8 +487,8 @@ function imageControl(doc, field, record, ctx, id) {
       inp.value = record[field.name] || '';
       showThumb();
       // Order matters. `input` goes first, while this node is still in the
-      // tree, so app.js's panel listener marks the collection dirty and feeds
-      // the preview; the rewrite goes second, because the group that answers
+      // tree, so the form's listener (admin/all-fields.js) puts the change in the
+      // draft; the rewrite goes second, because the group that answers
       // it may replace this very node.
       bump(host);
       announceRewrite(host, record);
@@ -494,5 +510,6 @@ function imageControl(doc, field, record, ctx, id) {
     }
   });
   host.append(inp, btn, picker, thumb);
+  if (field.name === 'src') host.append(altButton(doc, host));
   return host;
 }

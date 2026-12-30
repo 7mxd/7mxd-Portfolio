@@ -39,17 +39,17 @@ export function createPublishDialog(host, ctx) {
   const button = (text, onclick, props = {}) => make('button', { type: 'button', class: 'button', text, onclick, ...props });
   const close = () => dialog.close();
 
-  function shown(value, kind) {
-    if (kind === 'icon') return value === undefined || value === null ? 'Automatic' : value === 'none' ? 'No icon' : ICON_LABELS[value] ?? 'Your own';
-    if (typeof value === 'string') return value.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '') || 'Nothing';
-    return null;
+  function shown(value, address) {
+    if (/\.icon$/.test(address)) return !value || value === 'Automatic' ? 'Automatic' : value === 'none' ? 'No icon' : ICON_LABELS[value] ?? 'Your own';
+    if (typeof value !== 'string') return null;
+    if (value.startsWith('assets/')) return value.split('/').pop();
+    return value.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '') || 'Nothing';
   }
   function changeRow(change) {
-    const before = shown(change.before, change.kind);
-    const after = shown(change.after, change.kind);
-    const texts = before !== null || after !== null;
+    const before = shown(change.before, change.address);
+    const after = shown(change.after, change.address);
     return make('li', { class: 'change' }, [
-      make('div', { class: 'change-words' }, texts && change.kind !== 'moved' ? [
+      make('div', { class: 'change-words' }, change.kind === 'edited' && (before ?? after) !== null ? [
         make('strong', { text: change.label }),
         make('p', {}, [before !== null && make('del', { dir: 'auto', text: before }), ' ', make('ins', { dir: 'auto', text: after ?? 'Usual words' })])]
         : [make('strong', { text: sentence(change) })]),
