@@ -1,4 +1,4 @@
-import { validateUpload, sanitizeFilename } from './lib.js';
+import { validateUpload, sanitizeFilename, uploadRule } from './lib.js';
 
 // Every photograph on the site is one of these; every logo is a PNG and any
 // future icon can be an SVG. Route those two through admin/photos.js instead,
@@ -26,14 +26,35 @@ export function readFileBase64(file) {
  *  that asks for one. A photograph is still routed away first — attachPhoto
  *  resizes, uprights and derives five fields, and none of that applies here. */
 export async function pickAndUpload(client, file, accept) {
-  if (PHOTO_TYPES.includes(file.type)) {
+  const { folder = 'assets/' } = uploadRule(accept);
+  const isIcon = accept === 'icon';
+  if (PHOTO_TYPES.includes(file.type) && !isIcon) {
     throw new Error(PHOTO_ELSEWHERE);
   }
   const v = validateUpload({ type: file.type, size: file.size }, accept);
   if (!v.ok) throw new Error(v.error);
   const base64 = await readFileBase64(file);
-  const path = 'assets/' + sanitizeFilename(file.name);
-  let sha = null; try { const ex = await client.getFile(path); sha = ex.sha; } catch (_) {}
-  await client.putBinary(path, base64, sha, 'admin: upload ' + sanitizeFilename(file.name));
+  const name = sanitizeFilename(file.name);
+  // Two pictures called icon.png are two pictures. The one already there may be
+  // drawn somewhere else, so a second one is numbered, not written over it. A
+  // PDF keeps its name: people have been sent the address of the CV.
+  const isPdf = file.type === 'application/pdf';
+  const path = isPdf ? folder + name : await freePath(client, folder, name);
+  // A read that fails stops this. Without the version of the file that is
+  // there, publishing could only ever end in a conflict.
+  const { sha } = isPdf ? await client.getFile(path) : { sha: null };
+  await client.putBinary(path, base64, sha ?? null, 'admin: upload ' + path.slice(folder.length));
   return path;
+}
+
+const MAX_NAMES = 50;
+async function freePath(client, folder, name) {
+  const dot = name.lastIndexOf('.');
+  const base = (dot > 0 ? name.slice(0, dot) : dot === 0 ? '' : name) || 'icon';
+  const ext = dot >= 0 ? name.slice(dot) : '';
+  for (let n = 1; n <= MAX_NAMES; n++) {
+    const path = `${folder}${base}${n > 1 ? `-${n}` : ''}${ext}`;
+    if (!(await client.getFile(path)).sha) return path;
+  }
+  throw new Error(`Too many files called ${name}. Rename this one and try again.`);
 }

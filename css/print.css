@@ -57,7 +57,7 @@ main { max-width: none; padding: 0; }
 .hero-coin { --coin: 2.6cm; margin-bottom: 6px; }
 /* Print the photograph, whichever side the coin was left on. */
 .coin-disc { transform: none !important; }
-.now-building, .rail, .coin-back, .coin-flip, .coin-hint { display: none; }
+.now-building, .rail, .coin-back, .coin-flip, .coin-hint, .theme-toggle { display: none; }
 
 /* The rail is one abspos pseudo-element on the whole timeline, so a page break
    leaves its fragment painting to the physical page bottom — an inch of bare

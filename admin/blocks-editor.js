@@ -29,8 +29,7 @@ function blockItem(blocks, i, scope, registry, rerender, ctx, container) {
     // Dispatched from `container`, not from this strip. `rerender` clears
     // container.innerHTML, which detaches the strip and everything under it,
     // and an event fired from a detached node bubbles to nobody — so the edit
-    // never reached app.js, the collection was never marked dirty, and Save
-    // answered "Nothing to publish" while the reorder sat in memory. The
+    // never reached the draft while the reorder sat in memory. The
     // container survives the rerender because only its contents are replaced.
     b.onclick = () => { fn(); rerender(); container.dispatchEvent(new Event('input', { bubbles: true })); };
     return b;

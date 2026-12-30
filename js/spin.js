@@ -52,7 +52,7 @@ export function initSpin(doc) {
 
   const paint = () => {
     disc.style.transform = `rotateY(${angle}deg)`;
-    hero.querySelector('.coin-flip').setAttribute('aria-pressed', String(showsBack(angle)));
+    hero.querySelector('.coin-flip')?.setAttribute('aria-pressed', String(showsBack(angle)));
   };
 
   /** Point at the coin on the page now; a re-rendered one starts face up. */

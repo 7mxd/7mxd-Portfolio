@@ -45,6 +45,13 @@ class FakeElement {
   getAttribute(name) { return this._attrs[name]; }
 }
 
+/** What index.html holds around the sections. The renderer has to manage
+ *  without them; test/render-editable.test.js draws into the real document. */
+const STATIC_CHROME = new Set([
+  '.site-nav-wrap', '.site-nav', '.nav-mark', '.nav-mark-icon', '.nav-menu-toggle', '.nav-menu-toggle .sr-only',
+  '.theme-toggle', '.theme-toggle .sr-only', '.skip-link', '.site-footer',
+]);
+
 function buildFixtureDoc() {
   const sections = new Map(SECTION_IDS.map((id) => [id, new FakeElement()]));
   const hooks = {
@@ -61,6 +68,7 @@ function buildFixtureDoc() {
       return sections.get(id);
     },
     querySelector: (selector) => {
+      if (STATIC_CHROME.has(selector)) return null;
       if (!(selector in hooks)) throw new Error(`unexpected querySelector(${selector})`);
       return hooks[selector];
     },
@@ -363,7 +371,8 @@ test('a timeline entry\'s blocks actually render (entryMarkup must call renderBl
   const { sections } = renderWithTimeline(syntheticTimeline);
   const html = sections.get('path').innerHTML;
   assert.match(html, /class="block-link"/, 'entry.blocks did not render at all');
-  assert.match(html, /<a href="https:\/\/example\.test\/fixture">Fixture link<\/a>/);
+  // A block's link takes the Automatic icon like any other, unless one is chosen.
+  assert.match(html, /<a href="https:\/\/example\.test\/fixture"><svg class="link-icon is-external"[^]*?<\/svg>Fixture link<\/a>/);
 });
 
 test('the image block renderer neutralises a quote-breakout payload in width and height', async () => {

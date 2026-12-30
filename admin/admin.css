@@ -14,19 +14,6 @@
      instead of six short file names — most titles now clear two lines
      instead of three or four. */
   --admin-sidebar: 18rem;
-  /* The preview column's FLOOR, not its width. It was fixed at this value on
-     the reasoning that the site is a single ~46rem measure, so extra width
-     would only pad it with margin. That was wrong in one direction: the site
-     has breakpoints at 40rem and 46rem, and a 30rem frame renders the phone
-     layout, so the preview never showed the desktop page the visitor sees.
-     Below 46rem the surplus did nothing; above it the surplus buys the real
-     nav and the two-up gallery. It takes every spare pixel now, which also
-     retires the dead band the form's own max-width used to leave behind. */
-  --admin-preview: 30rem;
-  /* A form narrower than this is not a form. The middle track used to be a
-     bare 1fr, so between 701 and ~1050px it collapsed to a sliver with its
-     own scrollbar and nothing on screen admitted anything was wrong. */
-  --admin-form-min: 24rem;
 }
 
 * { box-sizing: border-box; }
@@ -70,40 +57,8 @@ body { font-family: var(--font-meta); }
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
-
-#topbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: var(--rule-width) solid var(--rule);
-  position: sticky;
-  top: 0;
-  background: var(--ground);
-  z-index: 5;
-}
-#topbar .spacer { flex: 1; }
-
-.brand {
-  font-family: var(--font-meta);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.who, .save-status {
-  font-family: var(--font-meta);
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
-}
-/* Success takes the accent's own emphasis step, the same one link-hover and
-   the benchmark row use. Error takes the danger family's equivalent step:
-   darker in light, lighter in dark, which is why it is -strong and not the
-   base --danger — this is the more prominent of the two error uses on the
-   page, the topbar status line, versus .err's quieter inline hint below. */
-.save-status[data-state="ok"] { color: var(--accent-strong); }
-.save-status[data-state="error"] { color: var(--danger-strong); }
 
 .btn {
   font-family: var(--font-meta);
@@ -118,63 +73,16 @@ body { font-family: var(--font-meta); }
 .btn.ghost { border-color: var(--rule); }
 .btn.ghost:hover { background: none; border-color: var(--accent); color: var(--accent); }
 
-.layout {
+body[data-view="fields"] :is(.page-only, #editor),
+body:not([data-view="fields"]) #fields { display: none; }
+#fields {
   display: grid;
-  grid-template-columns: var(--admin-sidebar) 1fr var(--admin-preview);
+  grid-template-columns: var(--admin-sidebar) 1fr;
   flex: 1;
   min-height: 0;
 }
-
-/* The wide stage. The form keeps its reading measure, but the measure is now
-   the TRACK's cap rather than a max-width on a box sitting inside a wider
-   track — which is what used to strand every pixel past 1504 as bare ground
-   between the form's scrollbar and the preview's border. Resolved widths:
-   1200 gives 288/432/480, 1600 gives 288/736/576, 1920 gives 288/736/896. */
-@media (min-width: 1200px) {
-  .layout {
-    grid-template-columns:
-      var(--admin-sidebar)
-      minmax(var(--admin-form-min), var(--measure-wide))
-      minmax(var(--admin-preview), 1fr);
-  }
-  /* Only here. Below this the layout drops to two columns, where an uncapped
-     panel would render single-line inputs the better part of a metre wide. */
-  #panel { max-width: none; }
-}
-
-/* Hidden above the breakpoint: the form and the preview both show at once,
-   so there is nothing to switch between. Below it, exactly one of #panel and
-   #preview-pane is visible at a time and this is what switches it — see the
-   media query at the bottom of this file. */
+/* Only a phone needs to choose between the path and the form. */
 .view-toggle { display: none; }
-
-/* The live render of the real page, kept in step with the form by
-   admin/app.js and admin/preview.js. A grid item stretches to the row's
-   full height by default, same as #collections and #panel beside it, so the
-   iframe's own height: 100% is enough to fill the column. */
-#preview-pane {
-  border-left: var(--rule-width) solid var(--rule);
-}
-/* :not([hidden]) for the same reason #login and #app above carry it: when the
-   preview never becomes ready, admin/preview.js hides the frame and puts a
-   notice in its place, and an unconditional `display` here would out-cascade
-   the user agent's [hidden] rule and leave the dead frame on screen under it. */
-#preview:not([hidden]) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-/* The bounded wait expiring. A preview that never arrives otherwise looks
-   exactly like one that is up to date — the same published page, sitting
-   still — so the pane says which it is, in words, and gets out of the way. */
-.preview-unavailable {
-  margin: 0;
-  padding: var(--space-6);
-  font-family: var(--font-meta);
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
-}
 
 /* The path can run past thirty rows once every job, course, project and
    certificate is on it — far more than the flat file list this replaced ever
@@ -252,15 +160,13 @@ body { font-family: var(--font-meta); }
   overflow: hidden;
 }
 
-/* "Unsaved" on a rail row, revealed by nav.js's markUnsaved. The word carries
-   the meaning on its own — colour only reinforces it — and --danger is the
-   right register because what is at stake is losing the edit, not a mistake in
-   it. No `display` here on purpose: nav.js toggles the mark with the [hidden]
-   attribute, and an unconditional display would out-cascade the user agent's
-   [hidden] rule and pin the mark on permanently. */
+/* "Changed" on a rail row, revealed by nav.js's markChanged. No `display` here
+   on purpose: nav.js toggles the mark with the [hidden] attribute, and an
+   unconditional display would out-cascade the user agent's [hidden] rule and
+   pin the mark on permanently. */
 .nav-dirty {
   margin-left: var(--space-2);
-  color: var(--danger);
+  color: var(--accent-strong);
 }
 
 .nav-add {
@@ -444,46 +350,20 @@ legend {
 
 .err { color: var(--danger); font-family: var(--font-meta); font-size: var(--text-xs); min-height: 1.2em; }
 
-/* showErrors (forms.js) appends this straight into the .field wrapper it
-   matched, as the last child after the label and control; .field's own flex
-   gap spaces it the same as every other child there, so it needs no margin
-   of its own. Colour alone never carries the error — the control beside it
-   also gets aria-invalid — this is the visible half of that pairing. */
+/* A line beside the control it is about, which also gets aria-invalid: colour
+   never carries the error alone. */
 .field-error { color: var(--danger); font-family: var(--font-meta); font-size: var(--text-xs); }
+.field-note { color: var(--ink-muted); font-family: var(--font-meta); font-size: var(--text-xs); }
 
 @media (max-width: 700px) {
-  /* Unwrapped, the topbar's six items — brand, who, status, two buttons, plus
-     the spacer — do not fit a 390px viewport at their minimum content widths
-     and force the whole page to scroll horizontally. Wrapping the row and
-     dropping the least essential item (the signed-in username; sign-in state
-     is otherwise obvious) keeps every control reachable without it. */
-  #topbar { flex-wrap: wrap; row-gap: var(--space-2); }
-  .who { display: none; }
   /* One row for the switch, one for whatever it selected. `display: none`
      takes the other two regions out of the grid entirely, so there are always
      exactly two grid items and 1fr means "the rest of the screen". */
-  .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  #fields { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   #collections { border-right: 0; }
-  #preview-pane { border-left: 0; }
 
-  /* The path, the form and the preview do not fit side by side, so exactly
-     one shows at a time — never two, never none. admin/app.js's setMobileView
-     stamps which one on <body> and moves aria-pressed between the three
-     buttons below, so the switch is announced the same way any other
-     pressed/unpressed control is, not left to be inferred from what changed
-     on screen.
-
-     The rail joined this group at the end of the project. It used to sit
-     above the form permanently, as a wrapping ROW — a rule inherited
-     unchanged from when it held six short file-name buttons. Rendered at
-     390x780 with the real navigation, that cost 324px, 41% of the phone
-     viewport, to show four of twenty-three entries, and squeezed the form
-     everyone actually types in into 339px underneath. The row direction did
-     not wrap anything either: The path's group is full width, so the sections
-     group beside it collapsed to its own content width, 116px, and the
-     selected row's plate ended a third of the way across while every row
-     above it ran the full width. Full screen each, one at a time, is both
-     more room and one less thing that looks wrong. */
+  /* The path and the form do not fit side by side, so exactly one shows.
+     admin/all-fields.js stamps which one on <body>. */
   .view-toggle {
     display: flex;
     /* Always the first row: it is the switch, and DOM order would otherwise
@@ -498,10 +378,9 @@ legend {
     border-color: var(--accent);
     color: var(--accent);
   }
-  #collections, #panel, #preview-pane { display: none; }
+  #collections, #panel { display: none; }
   body[data-mobile-view="path"] #collections { display: flex; }
   body[data-mobile-view="form"] #panel { display: block; }
-  body[data-mobile-view="preview"] #preview-pane { display: block; }
 }
 
 /* ---- Collapsible records -------------------------------------------------
@@ -628,3 +507,348 @@ fieldset:has(> .list[data-empty]) > legend { padding-left: 0; }
    commits it. See admin/nav.js for the defect that split them. */
 .nav-add-label { display: flex; flex-direction: column; gap: var(--space-1); }
 .nav-add-commit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---- The page editor ------------------------------------------------------
+   The bar, the page in its frame, the outlines over it and the panel beside
+   what is selected. The outlines are drawn over the frame, never in it, so
+   nothing about editing can move the page. */
+
+:root {
+  --admin-bar: 3.5rem;
+  --admin-panel: 22rem;
+  --admin-radius: 0.75rem;
+  --admin-radius-small: 0.5rem;
+  --admin-control: 2.25rem;
+  --admin-shadow: color-mix(in srgb, var(--admin-shade) 18%, transparent);
+  /* A shadow is dark in both themes; --ink is not. */
+  --admin-shade: black;
+}
+@media (pointer: coarse) {
+  :root { --admin-control: 2.75rem; }
+}
+
+#topbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--admin-bar);
+  padding: var(--space-1) var(--space-3);
+  background: var(--ground-raised);
+  border-bottom: var(--rule-width) solid var(--rule);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+}
+#topbar .spacer { flex: 1; }
+.bar-status { margin: 0; color: var(--ink-muted); font-size: var(--text-xs); }
+
+.tool, .button, .segment, .text-button, .chip, .menu-item, .crumb {
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--admin-control);
+  min-height: var(--admin-control);
+  padding: 0 var(--space-2);
+  border-radius: var(--admin-radius-small);
+}
+.glyph { flex: none; }
+.tool:hover:not(:disabled), .menu-item:hover { background: var(--accent-plate); }
+.tool:disabled, .button:disabled { color: var(--ink-muted); cursor: default; }
+.tool:disabled .glyph { opacity: 0.55; }
+.tool-small { min-width: 2rem; padding: 0; }
+.tool-small .tool-word, .panel-close .tool-word, .bar-more .tool-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--admin-control);
+  padding: 0 var(--space-3);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius-small);
+  background: var(--ground-raised);
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); }
+.button.quiet { border-color: transparent; }
+.button.danger { color: var(--danger-strong); }
+.button.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger-strong); }
+.button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--ground-raised); font-weight: 600; white-space: nowrap; }
+.button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ground-raised); }
+.button.primary:disabled { background: var(--accent-plate); border-color: var(--accent-plate); color: var(--ink-muted); }
+.text-button { padding: var(--space-1) 0; color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; text-align: left; }
+.text-button:hover { color: var(--accent-strong); }
+
+.segments {
+  display: inline-flex;
+  padding: 2px;
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius-small);
+}
+.segment { min-height: calc(var(--admin-control) - 6px); padding: 0 var(--space-3); border-radius: calc(var(--admin-radius-small) - 2px); }
+.segment[aria-pressed="true"] { background: var(--accent-plate); color: var(--accent-strong); font-weight: 600; }
+
+.menu:not([hidden]) {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  min-width: 16rem;
+  max-width: calc(100vw - 2 * var(--space-3));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--ground-raised);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius);
+  box-shadow: 0 0.5rem 1.5rem var(--admin-shadow);
+}
+.menu-item { min-height: var(--admin-control); padding: 0 var(--space-3); border-radius: var(--admin-radius-small); text-align: left; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--admin-control); padding: 0 var(--space-3); }
+.menu-note { margin: 0; padding: var(--space-2) var(--space-3); color: var(--ink-muted); font-size: var(--text-xs); }
+.menu-groups { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.bar-view { display: none; }
+#topbar .bar-narrow { display: none; }
+
+#editor { flex: 1; min-height: 0; display: flex; }
+.stage { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--ground-tint); }
+.stage-frame { position: absolute; top: 0; overflow: hidden; background: var(--ground); }
+.stage-frame[data-width="phone"] { box-shadow: 0 0 0 var(--rule-width) var(--rule); }
+/* "Less motion" gives everything a very short transition. What is measured right
+   after it is placed must have none at all. */
+#preview, .stage-frame, .panel, .outline { transition-property: none; }
+#preview { position: absolute; top: 0; left: 0; display: block; border: 0; transform-origin: 0 0; }
+.stage-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.preview-unavailable { margin: 0; padding: var(--space-6); color: var(--ink-muted); }
+
+.outline { position: absolute; top: 0; left: 0; border: 2px solid var(--accent); border-radius: 4px; }
+.outline-hover { border-width: 1px; }
+.outline-tag {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 2px);
+  max-width: 16rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--accent-strong);
+  color: var(--ground-raised);
+  font-family: var(--font-meta);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.outline[data-tag="below"] .outline-tag { bottom: auto; top: calc(100% + 2px); }
+.outline[data-tag="inside"] .outline-tag { bottom: auto; top: 2px; left: 2px; }
+
+.panel:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: var(--admin-panel);
+  max-width: calc(100% - 2 * var(--space-3));
+  max-height: calc(100% - 2 * var(--space-3));
+  background: var(--ground-raised);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius);
+  box-shadow: 0 0.75rem 2rem var(--admin-shadow);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+}
+.panel h2 { margin: 0; font-family: var(--font-meta); font-size: var(--text-base); font-weight: 600; color: var(--ink); }
+.panel-head { position: relative; padding: var(--space-3) var(--space-12) var(--space-2) var(--space-4); }
+.panel-close { position: absolute; top: var(--space-2); right: var(--space-2); padding: 0; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); color: var(--ink-muted); font-size: var(--text-xs); }
+.crumb { padding: var(--space-1) 0; color: var(--ink-muted); font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 0.2em; }
+/* The way up is a full target for a finger, without the row growing as tall. */
+@media (pointer: coarse) { .crumb { min-width: 2.75rem; min-height: 2.75rem; margin-block: -0.5rem; } }
+.crumb:hover { color: var(--accent-strong); }
+.panel-body { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
+.panel-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.panel-label { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
+.panel input:not([type="checkbox"], [type="radio"], [type="file"]), .panel textarea, .panel select {
+  width: 100%;
+  min-height: var(--admin-control);
+  padding: var(--space-2) var(--space-3);
+  border: var(--rule-width) solid var(--ink-muted);
+  border-radius: var(--admin-radius-small);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+}
+.panel textarea { resize: vertical; field-sizing: content; min-height: 5rem; max-height: 14rem; }
+.panel [aria-invalid="true"] { border-color: var(--danger); }
+.panel-check, .panel .check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--admin-control); }
+.panel-picture { max-width: 100%; max-height: 8rem; width: auto; height: auto; object-fit: contain; align-self: flex-start; border: var(--rule-width) solid var(--rule); border-radius: var(--admin-radius-small); background: var(--logo-ground); }
+.panel-upload, .panel-actions, .panel-adds, .panel-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.panel-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+/* Up and down stay side by side; what would be left alone in a row fills it. */
+.panel-buttons > :is(:only-child, [data-key="hide"]:has(+ [data-key="up"]), [data-key="down"] + [data-key="parent"], [data-key="hide"] + [data-key="delete"] + [data-key="parent"]) { grid-column: 1 / -1; }
+.panel-file, .panel-note, .panel .field-note { margin: 0; color: var(--ink-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.panel-foot { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--rule-width) solid var(--rule); }
+.panel-foot:not(:has(button, p)) { display: none; }
+.panel-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.panel-row { display: flex; align-items: center; gap: var(--space-1); min-height: var(--admin-control); border-bottom: var(--rule-width) solid var(--rule); }
+.panel-row:last-child { border-bottom: 0; }
+.panel-row-name { flex: 1; min-width: 0; min-height: var(--admin-control); padding: var(--space-1) 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); border: 0; background: none; color: var(--ink); font-family: var(--font-meta); font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.panel-row-name:hover { color: var(--accent-strong); }
+.panel-row-go { flex: none; color: var(--ink-muted); }
+.panel-row-go svg { display: block; width: 1rem; height: 1rem; }
+.panel-row-word { min-width: 0; display: flex; flex-direction: column; }
+.panel-row-word > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-row-state { color: var(--ink-muted); font-size: var(--text-xs); }
+.chip { min-height: var(--admin-control); padding: 0 var(--space-3); border: var(--rule-width) solid var(--rule-accent); border-radius: var(--admin-radius-small); color: var(--accent-strong); }
+.chip:hover { background: var(--accent-plate); }
+
+.icon-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.icon-picker legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
+.icon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.icon-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 3.75rem;
+  padding: var(--space-1);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius-small);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-meta);
+  font-size: var(--text-xs);
+  text-align: center;
+  cursor: pointer;
+}
+.icon-tile:hover { border-color: var(--accent); }
+.icon-tile:has(:checked) { border-color: var(--accent); background: var(--accent-plate); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent-strong); font-weight: 600; }
+.icon-tile:has(:focus-visible) { outline: var(--focus-width) solid var(--accent); outline-offset: 2px; }
+.icon-radio { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.icon-picture { display: flex; }
+.icon-picture svg, .icon-picture img { width: 1.375rem; height: 1.375rem; object-fit: contain; }
+.icon-name { line-height: 1.2; }
+.icon-swatch { display: inline-flex; padding: 2px; border-radius: 4px; }
+.icon-swatch[data-theme="light"] { background: white; }
+.icon-swatch[data-theme="dark"] { background: black; }
+.icon-swatch img { width: 1.125rem; height: 1.125rem; }
+.icon-all { display: none; }
+
+.toast:not([hidden]) {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  z-index: 8;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: calc(100vw - 2 * var(--space-4));
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-6);
+  border-radius: 1.5rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+  box-shadow: 0 0.5rem 1.5rem var(--admin-shadow);
+}
+/* Out of the way of a panel that is where it would be. */
+.toast.is-high:not([hidden]) { bottom: auto; top: calc(var(--admin-bar) + var(--space-3)); }
+.toast button { min-height: 2.25rem; border: 0; background: none; color: var(--ground); font-family: var(--font-meta); font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.toast :focus-visible { outline-color: var(--ground); }
+
+.dialog {
+  width: min(34rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: var(--space-6);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--admin-radius);
+  background: var(--ground-raised);
+  color: var(--ink);
+  font-family: var(--font-meta);
+  font-size: var(--text-sm);
+}
+.dialog[open] { display: flex; flex-direction: column; gap: var(--space-4); overflow-y: auto; }
+.dialog::backdrop { background: color-mix(in srgb, black 45%, transparent); }
+.dialog h2, .dialog h3 { margin: 0; font-family: var(--font-meta); color: var(--ink); }
+.dialog h2 { font-size: var(--text-lg); }
+.dialog h3 { font-size: var(--text-sm); color: var(--accent); }
+.dialog p { margin: 0; }
+.dialog ul { margin: 0; padding: 0; list-style: none; }
+.dialog-lead { color: var(--ink-muted); }
+.dialog-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.change { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: var(--rule-width) solid var(--rule); }
+.change-words { min-width: 0; overflow-wrap: anywhere; }
+.change-words strong { font-weight: 600; }
+.change-words del { color: var(--ink-muted); }
+.change-words ins { text-decoration: none; }
+.notes { padding: var(--space-3); border: var(--rule-width) solid var(--rule-accent); border-radius: var(--admin-radius-small); }
+.notes-problem { border-color: var(--danger); }
+.notes-problem h3 { color: var(--danger-strong); }
+.notes li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) 0; }
+.notes .text-button { flex: none; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.conflict { min-width: 0; margin: 0; padding: var(--space-3) 0; border: 0; border-bottom: var(--rule-width) solid var(--rule); }
+
+@media (max-width: 1100px) {
+  #topbar > .tool .tool-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .segment { padding: 0 var(--space-2); }
+}
+@media (max-width: 860px) {
+  #topbar .bar-wide { display: none; }
+  #topbar .bar-narrow:not([hidden]) { display: flex; align-items: center; }
+  .bar-view { display: inline-flex; }
+  body[data-view="fields"] #topbar .page-only { display: none; }
+}
+@media (max-width: 700px) {
+  /* The panel is a sheet: never more than half the screen, so the thing being
+     edited stays in sight above it. */
+  .panel:not([hidden]) {
+    position: fixed;
+    top: auto;
+    bottom: var(--admin-keyboard, 0px);
+    width: 100%;
+    max-width: none;
+    max-height: 50dvh;
+    border-width: var(--rule-width) 0 0;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .panel input:not([type="checkbox"], [type="radio"], [type="file"]), .panel textarea, .panel select { font-size: var(--text-base); }
+  #editor[data-typing] .panel { display: none; }
+  .icon-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .icon-grid:not([data-open]) .icon-tile[data-rest] { display: none; }
+  .icon-all { display: flex; }
+  .icon-grid[data-open] .icon-all { display: none; }
+  .toast:not([hidden]) { bottom: var(--space-4); width: max-content; }
+  body:has(.panel:not([hidden])) .toast { bottom: auto; top: calc(var(--admin-bar) + var(--space-2)); }
+}

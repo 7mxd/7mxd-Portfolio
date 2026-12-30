@@ -8,7 +8,7 @@ Personal portfolio for a data scientist in Abu Dhabi. Static site, no build step
 
 - HTML / CSS / Vanilla JS (ES2020+, loaded as ES modules from `js/main.js`)
 - Content stored in `data/*.json`, rendered client-side by the modules in `js/`
-- Admin UI under `admin/` for editing content via GitHub API
+- Visual editor under `admin/`: click the page to edit it, publish through the GitHub API
 - Tests via `node --test` (see `test/`)
 - Hosted on Vercel, served at the custom domain www.7mxd.me
 
@@ -30,25 +30,57 @@ js/                 data loading, timeline composition, renderers, theme
 data/               JSON content
 assets/             photographs, brand marks, logos, CV
 tools/              one-off image processing scripts
-admin/              content management UI
-test/               node --test suite
+admin/              visual editor
+test/               node --test suite, plus optional browser checks in test/browser/
 ```
 
 ## Content as data
 
 Anything Ahmed writes about himself lives in `data/*.json`: experience and
 education bullets, project descriptions, dates, the summary, milestone and
-metric copy. Section visibility is toggled via `data/settings.json`.
+metric copy.
 
-Structural interface labels are not content and stay in HTML and JS: section
-headings, navigation labels, and affordances like "Download CV" or "Read more
-about this work". The test is whether the string would still make sense on
-someone else's site with the JSON swapped in. See "Content vs. interface" in
-`CLAUDE.md` for the full ruling.
+Section headings, menu items and button and link labels are data too. The words
+used today are defaults in `js/render.js`, and `data/settings.json` holds any
+that were changed. It also holds the order of the sections and which are on. See
+"Content vs. interface" in `CLAUDE.md` for the full rule.
 
-The admin UI under `admin/` rebuilds each JSON file from `admin/schema.js`, so a
+The editor rebuilds each JSON file from `admin/schema.js`, so a
 new field has to be declared there as well as written to the data file, or it is
 dropped on the next save. `test/admin-roundtrip.test.js` enforces that.
+
+## Editing the page
+
+1. Open `/admin/` and sign in.
+2. Click anything on the page. Type in place, or use the panel beside it for
+   links, icons, photos, order and hiding. On a phone, tap once to select and
+   again to type.
+3. Check it with Desktop or Phone, Light or Dark, and View, which makes the page
+   work as it does for a visitor.
+4. Press Publish. It lists every change, and each one can be reverted there.
+
+- **All fields** shows every field as a form, including the page title, search
+  description and alt text. It shares the same draft.
+- **Hidden** lists what is hidden, with a button to show it again.
+- **Drafts** stay in this browser until Publish, uploads included. Nothing is
+  sent before that.
+- **Each publish is one commit** to `main` with only the changed files. The site
+  updates about a minute later.
+
+## Tests
+
+```bash
+npm test
+```
+
+An optional script drives the editor in a real browser against a fake GitHub. It
+needs Playwright and Chromium, which are not project dependencies. The variables
+it reads are explained at the top of the file.
+
+```bash
+node test/browser/visual-editor.mjs            # every scenario
+node test/browser/visual-editor.mjs publish    # only those with "publish" in the name
+```
 
 ## Design
 

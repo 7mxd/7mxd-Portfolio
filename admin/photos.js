@@ -112,42 +112,15 @@ function pathsForSlug(slug) {
   };
 }
 
-/** The slug a committed large-derivative path was built from, or null if the
- *  path isn't shaped like one (a blank field, or a hand-typed path). */
-export function slugOfLargePath(path) {
-  const m = typeof path === 'string' && /^assets\/photos\/derived\/(.+)-1600\.jpg$/.exec(path);
-  return m ? m[1] : null;
-}
-
-/** True when `existingSlug` is the exact slug a filename produces, or a
- *  numbered variant of it assigned by an earlier collision (`slug-2`,
- *  `slug-3`, ...). Slugs are sanitizeFilename output: lowercase letters,
- *  digits, and hyphens only, so embedding one in a RegExp needs no escaping. */
-export function sameSlugFamily(existingSlug, slug) {
-  return existingSlug === slug || new RegExp(`^${slug}-\\d+$`).test(existingSlug);
-}
-
 /** derivedPaths is a pure function of the filename alone, so two different
  *  photographs that happen to share a filename — an ordinary thing for a
  *  camera to do, and the admin's own test fixture (`IMG_2481 (1).HEIC`) is
  *  that shape — resolve to the same slug and would otherwise silently
- *  overwrite each other's derivatives. Telling "the owner re-uploading a
- *  replacement into this exact field" apart from "an unrelated photo that
- *  happens to collide" needs the record being edited and the server's
- *  existing files, so it lives here rather than in derivedPaths. */
-export async function resolvePaths(file, record, client) {
+ *  overwrite each other's derivatives. A replacement gets a new name as well:
+ *  written over the old file it would change nothing in the data, so there
+ *  would be nothing to publish, list or undo. */
+export async function resolvePaths(file, client) {
   const candidate = derivedPaths(file.name);
-  const currentSlug = slugOfLargePath(record.src);
-  // The field's current photo already lives under this filename's slug
-  // family — the plain slug, or a numbered variant an earlier collision
-  // assigned it. That's a replace, not a new upload: keep using exactly the
-  // variant it already occupies. Recomputing from the filename alone would
-  // only ever produce the *unsuffixed* candidate, which a stale collision may
-  // still have left occupied by someone else — bumping this record's own
-  // photo to yet another suffix and orphaning the pair it already has.
-  if (currentSlug && sameSlugFamily(currentSlug, candidate.slug)) {
-    return pathsForSlug(currentSlug);
-  }
   // Nobody's using this slug yet — safe to claim it as-is.
   if (!(await pathIsTaken(client, candidate.large))) return candidate;
   // The slug is taken by something else. Do not overwrite a stranger's
@@ -170,15 +143,14 @@ export async function attachPhoto(file, record, field, client) {
     throw new Error('This browser cannot read the photo\'s rotation. '
       + 'Rotate it in Photos first, then upload.');
   }
-  const paths = await resolvePaths(file, record, client);
+  const paths = await resolvePaths(file, client);
   const large = await encode(bitmap, CAPS[0]);
   const small = await encode(bitmap, CAPS[1]);
 
   for (const [path, out] of [[paths.large, large], [paths.small, small]]) {
-    let sha = null;
-    try { sha = (await client.getFile(path)).sha; } catch (_) { sha = null; }
+    const { sha } = await client.getFile(path);
     const b64 = toBase64(await out.blob.arrayBuffer());
-    await client.putBinary(path, b64, sha, `admin: add ${path.split('/').pop()}`);
+    await client.putBinary(path, b64, sha ?? null, `admin: add ${path.split('/').pop()}`);
   }
 
   // The site requires all five; typing them by hand is how they go wrong.

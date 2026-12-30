@@ -13,6 +13,11 @@ html {
      scrolling. */
   scroll-padding-top: 5rem;
 }
+/* With no bar there is nothing to clear. */
+html:has(.site-nav-wrap[hidden]) { scroll-padding-top: var(--space-4); }
+
+/* A display of its own would otherwise beat the attribute. */
+[hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -62,16 +62,15 @@ test('validateSiteData reports every missing top-level key by name', () => {
   assert.ok(result.errors.some((e) => e.includes('metrics')), result.errors.join('; '));
 });
 
-test('validateSiteData rejects a profile with no Arabic name', () => {
+test('validateSiteData takes a profile whose Arabic name and role are off the page', () => {
   const result = validateSiteData({
-    profile: { name: 'A', role: 'R', contact: { email: 'e@x.com' } },
+    profile: { name: 'A', contact: { email: 'e@x.com' } },
     summary: { content: 'x' },
     settings: { cv: { path: 'a.pdf' }, sections: {}, nav: [] },
     experience: { items: [] }, education: { items: [] }, projects: { items: [] },
     milestones: { items: [] }, metrics: { items: [] }, skills: { categories: [] }, registry: {},
   });
-  assert.equal(result.ok, false);
-  assert.ok(result.errors.some((e) => /nameArabic/.test(e)));
+  assert.deepEqual(result.errors, []);
 });
 
 // --- Ruling: normalizeImage must be wired into loadSiteData, not left dead. ---

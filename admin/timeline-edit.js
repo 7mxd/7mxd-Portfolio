@@ -41,7 +41,7 @@ export function newRecordFor(kindKey, seed = {}) {
  *  pushes straight onto its collection's list; a job is a role, and Add entry
  *  has no company to offer it yet, so it starts a new one and gives the role
  *  its only slot. Mutates `data` in place. Returns `record` unchanged — the
- *  caller (app.js) already holds the reference it needs to find the record
+ *  caller already holds the reference it needs to find the record
  *  again by identity, whether it ended up at the top of a list or nested
  *  inside the company this just created. */
 export function placeRecord(kindKey, record, data) {
@@ -64,7 +64,7 @@ export function placeRecord(kindKey, record, data) {
 }
 
 /** Where a record sits in its collection's data: an index into a flat list,
- *  or a company/role pair for experience's nested roles. app.js uses this to
+ *  or a company/role pair for experience's nested roles. all-fields.js uses this to
  *  find the DOM node forms.js built for a record — document order mirrors
  *  array order at every level forms.js and fields.js render lists in — so a
  *  scroll-to-selection or focus-the-new-record never needs the record's id

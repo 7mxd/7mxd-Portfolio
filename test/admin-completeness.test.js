@@ -70,6 +70,8 @@ test('every block type in the registry can be held by some collection', () => {
   }
   for (const [type, entry] of Object.entries(REGISTRY)) {
     if (type.startsWith('_')) continue;
+    // Off the Add menu on purpose: the page draws raw HTML as plain text.
+    if (type === 'html') continue;
     const reachable = (entry.scope || []).some((s) => scopes.has(s));
     assert.ok(reachable, `block type "${type}" has no collection that can hold it`);
   }

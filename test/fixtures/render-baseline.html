@@ -1,0 +1,328 @@
+<!-- order: hero about path numbers work skills contact -->
+<!-- title -->
+<title>Ahmed Radhi Portfolio</title>
+<!-- .skip-link -->
+<a href="#main" class="skip-link">Skip to main content</a>
+<!-- .site-nav-wrap -->
+<header class="site-nav-wrap">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="nav-mark" href="#main">
+      <!-- Nav-sized rasters, not the 250KB favicon master: css/layout.css draws
+           this at 2.25rem, so 72px covers 1x and 144px covers 2x and up.
+           test/assets-brand.test.js pins these dimensions to the real files. -->
+      <img class="nav-mark-icon" src="assets/brand/logo-icon-72.png" srcset="assets/brand/logo-icon-72.png 72w, assets/brand/logo-icon-144.png 144w" sizes="2.25rem" alt="" width="72" height="72" decoding="async">
+      <span class="nav-mark-name" data-nav-name="">Ahmed Alawi Radhi</span>
+    </a>
+    <button class="nav-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+      <span class="sr-only">Menu</span>
+      <span class="nav-menu-bar" aria-hidden="true"></span>
+      <span class="nav-menu-bar" aria-hidden="true"></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <ul class="nav-list" data-nav-links=""><li><a href="#about">About</a></li><li><a href="#path">Path</a></li><li><a href="#work">Work</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul>
+    </div>
+    <!-- Outside .nav-links on purpose. On a phone the links collapse into a
+         drawer, and a theme toggle buried in a drawer costs two taps for a
+         preference people flip once. Kept a sibling of the hamburger so it
+         stays in the bar; css/layout.css reorders it back beside the links
+         above 46rem. The CV has no nav copy: its one button sits in the hero
+         under the status line it answers (js/render.js). -->
+    <button type="button" class="theme-toggle" aria-pressed="false">
+      <span class="sr-only">Dark mode</span>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.5"></circle>
+        <path d="M12 1.8v2.4M12 19.8v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M1.8 12h2.4M19.8 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+    </button>
+  </nav>
+</header>
+<!-- [data-nav-name] -->
+<span class="nav-mark-name" data-nav-name="">Ahmed Alawi Radhi</span>
+<!-- [data-nav-links] -->
+<ul class="nav-list" data-nav-links=""><li><a href="#about">About</a></li><li><a href="#path">Path</a></li><li><a href="#work">Work</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul>
+<!-- [data-now-building] -->
+<aside class="now-building" aria-label="Now building" data-now-building="">
+    <div class="now-card">
+      <p class="now-text">Now building: <strong>Mote</strong>, <span class="now-long">a personal AI agent built from scratch without an agent framework, running on a local model.</span><span class="now-short">a personal AI agent built from scratch.</span>
+        <a href="https://github.com/7mxd/mote"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.015-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.36.81 1.1.81 2.22l-.015 3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3z"></path></svg><span>See it on GitHub</span></a></p>
+      <button type="button" class="now-close" aria-label="Close this banner"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div></aside>
+<!-- #hero -->
+<section id="hero" class="hero">
+<div class="hero-coin">
+  <div class="coin-disc">
+    <img class="hero-portrait" src="assets/photos/derived/portrait-formal-1600.jpg" srcset="assets/photos/derived/portrait-formal-800.jpg 622w, assets/photos/derived/portrait-formal-1600.jpg 827w" sizes="(max-width: 40rem) 8rem, 11rem" alt="Ahmed Alawi Radhi in a red and white ghutra against a plain background" width="827" height="1063" fetchpriority="high" decoding="async">
+    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="640" height="640" decoding="async">
+  </div>
+  <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
+  <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
+</div>
+<div class="hero-text">
+  <h1 class="hero-name">Ahmed Alawi Radhi</h1>
+  <p class="hero-name-ar" lang="ar" dir="rtl">أحمد علوي رضي</p>
+  <p class="hero-role">Data scientist in Abu Dhabi</p>
+  <p class="hero-tagline">I build data pipelines and the analysis that runs on top of them, and full stack web and mobile products end to end.</p>
+  <p class="hero-status">Open to Data Scientist, Data Analyst and Data Engineer roles.</p>
+  <div class="hero-cv">
+    <a class="cv-button" href="assets/ahmed_radhi_cv_2026.pdf" download="Ahmed_Radhi_CV.pdf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Download CV</span></a>
+    <p class="hero-cv-meta"><span data-cv-updated hidden>Updated <time></time></span></p>
+  </div>
+  <ul class="hero-orgs"><li class="org-pill"><span class="org-name"><span class="org-logo"><img class="entry-logo-light" src="assets/logos/join-future.png" alt="" decoding="async"><img class="entry-logo-dark" src="assets/logos/join-future.png" alt="" decoding="async"></span>Join Future</span><time datetime="2026-04"><span>Apr 2026 – Present</span></time></li><li class="org-pill"><span class="org-name"><span class="org-logo"><img class="entry-logo-light" src="assets/logos/saal-light.png" alt="" decoding="async"><img class="entry-logo-dark" src="assets/logos/saal-dark.png" alt="" decoding="async"></span>Saal.ai</span><time datetime="2024-03"><span>Mar 2024 – Sep 2026</span></time></li><li class="org-pill"><span class="org-name"><span class="org-logo is-plated"><img src="assets/logos/khalifa-university.png" alt="" decoding="async"></span>Khalifa University</span><time datetime="2018-08"><span>Aug 2018 – May 2023</span></time></li></ul><ul class="hero-pills"><li class="has-caption"><small><span>Bachelor of Science in</span> </small>Applied Mathematics and Statistics</li><li>Data Science &amp; Full Stack</li><li lang="ar" dir="rtl">علوم البيانات وتطوير فول ستاك</li></ul><ul class="hero-pills hero-tools"><li>Python</li><li>TypeScript</li><li>Flutter</li></ul>
+  <p class="hero-links"><a href="mailto:AhmedARadhi00@gmail.com"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3.5 7 12 13 20.5 7"></polyline></svg><span>AhmedARadhi00@gmail.com</span></a><a href="https://www.linkedin.com/in/ahmedaradhi/"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.04c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg><span>LinkedIn</span></a><a href="https://github.com/7mxd"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.015-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.36.81 1.1.81 2.22l-.015 3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3z"></path></svg><span>GitHub</span></a></p>
+</div></section>
+<!-- #about -->
+<section id="about" class="section" aria-labelledby="about-heading"><h2 class="section-heading" id="about-heading">About</h2><p class="prose">I am an Applied Mathematics and Statistics graduate from Khalifa University with two years across data science, data engineering, analytics, and full stack development. At Saal.ai I was the primary developer of a procurement audit platform that flags exceptions in ERP data. Since April 2026 I have freelanced for Join Future, building features for their salon management SaaS, and on my own I shipped Stmnt, an iOS app on the App Store.</p><p class="prose">The work I want pairs modelling with the engineering that makes a model usable.</p></section>
+<!-- #path -->
+<section id="path" class="section" aria-labelledby="path-heading"><h2 class="section-heading" id="path-heading">The path so far</h2><p class="section-note">2026 to 2018</p><div class="timeline">
+<section class="year-group" aria-labelledby="year-2026">
+  <h3 class="year-label" id="year-2026">2026</h3>
+  <ol class="entries"><li class="entry is-role">
+<time class="entry-badge" datetime="2026-04">Apr</time><div class="entry-body">
+<h3 class="entry-title">Freelance — Full Stack Developer</h3>
+<p class="entry-meta"><span class="entry-kind">Experience</span><span class="entry-logo"><img class="entry-logo-light" src="assets/logos/join-future.png" alt="" loading="lazy" decoding="async"><img class="entry-logo-dark" src="assets/logos/join-future.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Join Future W.L.L.</span><span class="entry-dates">Apr 2026 — present</span></p>
+<ul class="entry-bullets"><li>Main contributor to HiSalon, the company&#39;s multi-tenant salon management SaaS, and contributed to HiPay and HiChat, mostly through an agent-driven workflow with Claude Code.</li><li>Maintained GitHub Actions CI/CD: pull request test gates, AWS deploys, and Fastlane iOS releases.</li><li>On HiPay, a payment gateway, fixed the checkout and SDK for Apple Pay, BENEFIT, and Flooss.</li><li>On HiChat, a customer experience platform, fixed WhatsApp campaigns and phone number handling, and let agents reopen expired chats with approved templates.</li></ul><p class="entry-more"><a href="#work-hisalon"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"></path></svg><span>Read more: HiSalon</span></a></p>
+</div>
+</li><li class="entry is-project">
+<time class="entry-badge" datetime="2026-02">Feb</time><div class="entry-body">
+<h3 class="entry-title">Stmnt: Bank Statement Analyzer</h3>
+<p class="entry-meta"><span class="entry-kind">Project</span><span class="entry-org">Independent</span><span class="entry-dates">Feb 2026 — present</span></p>
+<ul class="entry-bullets"><li>Sole developer of an iOS app, published on the App Store, that reads bank statement PDFs from any bank and turns them into spending breakdowns, subscription tracking, and spending forecasts.</li><li>Built the pipeline that pulls transactions out of unstructured PDF text with Google Gemini, then categorises them, removes duplicates, and flags unusual spending across more than 35 currencies.</li><li>Developed the app in Flutter and Dart, working through an agent-driven workflow with Claude Code while owning the architecture and reviewing every change.</li></ul><p class="entry-more"><a href="#work-stmnt"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"></path></svg><span>Read more about this work</span></a><a href="https://stmnt.7mxd.me" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.2 9.5h17.6M3.2 14.5h17.6"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"></path></svg><span>Website</span></a><a href="https://apps.apple.com/app/stmnt/id6760298169" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.15 6.9c-.95 0-2.41-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.06 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.32 1.66-3.41-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.67 1.09-4.61 1.09zM15.53 3.83c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.72-.69 3.56-1.7"></path></svg><span>App Store</span></a></p>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2024">
+  <h3 class="year-label" id="year-2024">2024</h3>
+  <ol class="entries"><li class="entry is-milestone">
+<time class="entry-badge" datetime="2024-12">Dec</time><div class="entry-body">
+<h3 class="entry-title">Supervised Machine Learning: Regression and Classification</h3>
+<p class="entry-meta"><span class="entry-kind">Certificate</span><span class="entry-org">DeepLearning.AI</span></p>
+<p class="entry-more"><a href="https://coursera.org/share/2b689ab65972eff9afaf47aabb7fcc48" rel="noopener"><svg class="link-icon is-external" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-8.6 8.6"></path><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg><span>Verify</span></a></p>
+</div>
+</li><li class="entry is-role">
+<time class="entry-badge" datetime="2024-09">Sep</time><div class="entry-body">
+<h3 class="entry-title">Graduate Trainee — Data Science</h3>
+<p class="entry-meta"><span class="entry-kind">Experience</span><span class="entry-logo"><img class="entry-logo-light" src="assets/logos/saal-light.png" alt="" loading="lazy" decoding="async"><img class="entry-logo-dark" src="assets/logos/saal-dark.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Saal.ai</span><span class="entry-dates">Sep 2024 — Sep 2026</span></p>
+<ul class="entry-bullets"><li>Primary developer of a procurement audit platform on Microsoft Dynamics 365 ERP data, authoring 28 of its 38 exception checks across procure-to-pay, vendor master data, and access rights.</li><li>Flagged near-duplicate line items by pairing fuzzy and Levenshtein similarity with a cross-encoder NLP model, and containerised and scheduled the pipeline with Docker and APScheduler.</li><li>On other projects, created Power BI and Tableau dashboards for PoCs, built ETL pipelines from Jira user stories, designed ER diagrams, wrote documentation, and resolved client data issues.</li></ul><p class="entry-more"><a href="#work-saal-audit-platform"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"></path></svg><span>Read more: Procurement audit platform</span></a></p>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2024-04">Apr</time><div class="entry-body">
+<h3 class="entry-title">Dataiku ML Practitioner</h3>
+<p class="entry-meta"><span class="entry-kind">Certificate</span><span class="entry-org">Dataiku Academy</span></p>
+<p class="entry-more"><a href="https://verify.skilljar.com/c/ktmfhc5ta85n" rel="noopener"><svg class="link-icon is-external" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-8.6 8.6"></path><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg><span>Verify</span></a></p>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2024-04">Apr</time><div class="entry-body">
+<h3 class="entry-title">Dataiku Core Designer</h3>
+<p class="entry-meta"><span class="entry-kind">Certificate</span><span class="entry-org">Dataiku Academy</span></p>
+<p class="entry-more"><a href="https://verify.skilljar.com/c/vo8fob4zqahf" rel="noopener"><svg class="link-icon is-external" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-8.6 8.6"></path><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg><span>Verify</span></a></p>
+</div>
+</li><li class="entry is-role">
+<time class="entry-badge" datetime="2024-03">Mar</time><div class="entry-body">
+<h3 class="entry-title">Data Scientist Intern</h3>
+<p class="entry-meta"><span class="entry-kind">Experience</span><span class="entry-logo"><img class="entry-logo-light" src="assets/logos/saal-light.png" alt="" loading="lazy" decoding="async"><img class="entry-logo-dark" src="assets/logos/saal-dark.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Saal.ai</span><span class="entry-dates">Mar 2024 — Sep 2024</span></p>
+<ul class="entry-bullets"><li>Worked with MongoDB and PyMongo, and built a REST API with Flask, validated using Postman and documented with Swagger UI.</li><li>Applied Python and Pandas for data cleaning, transformation, and feature engineering, including a pipeline that improved predictive workflows within a microservices architecture.</li><li>Collaborated with UI/UX and frontend teams to take a dashboard from wireframe to production.</li></ul>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2023">
+  <h3 class="year-label" id="year-2023">2023</h3>
+  <ol class="entries"><li class="entry is-education">
+<time class="entry-badge" datetime="2023-05">May</time><div class="entry-body">
+<h3 class="entry-title">BSc in Applied Mathematics and Statistics</h3>
+<p class="entry-meta"><span class="entry-kind">Education</span><span class="entry-logo is-plated"><img src="assets/logos/khalifa-university.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Khalifa University</span><span class="entry-dates">2018 — 2023</span></p>
+<p class="entry-note">CGPA 3.30</p><div class="gallery is-grid" data-count="3" tabindex="0" role="group" aria-label="Photographs"><figure class="figure">
+<img src="assets/photos/derived/graduation-ceremony-certificate-1600.jpg" srcset="assets/photos/derived/graduation-ceremony-certificate-800.jpg 800w, assets/photos/derived/graduation-ceremony-certificate-1600.jpg 1600w" sizes="576px" alt="Ahmed receiving his degree certificate on stage at the Khalifa University graduation ceremony" width="1600" height="1067" style="--ratio: 1600 / 1067" loading="lazy" decoding="async">
+<figcaption>Graduation ceremony, Khalifa University, May 2023</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/egaming-competition-demo-1600.jpg" srcset="assets/photos/derived/egaming-competition-demo-800.jpg 800w, assets/photos/derived/egaming-competition-demo-1600.jpg 1066w" sizes="(min-width: 40rem) 18rem, 60vw" alt="Ahmed presenting his team&#39;s game at a whiteboard during the Sustainability E-gaming Competition" width="1066" height="711" style="--ratio: 1066 / 711" loading="lazy" decoding="async">
+<figcaption>Presenting at the Sustainability E-gaming Competition, June 2023</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/graduation-campus-certificate-1600.jpg" srcset="assets/photos/derived/graduation-campus-certificate-800.jpg 800w, assets/photos/derived/graduation-campus-certificate-1600.jpg 1290w" sizes="(min-width: 40rem) 18rem, 60vw" alt="Ahmed holding his Applied Mathematics and Statistics degree certificate on the Khalifa University campus" width="1290" height="850" style="--ratio: 1290 / 850" loading="lazy" decoding="async">
+<figcaption>Receiving the graduation certificate, Khalifa University, June 2023</figcaption></figure></div>
+</div>
+</li><li class="entry is-project">
+<time class="entry-badge" datetime="2023-05">May</time><div class="entry-body">
+<h3 class="entry-title">On a Generalization of Kernel RLS to Nonlinear State-Space Systems</h3>
+<p class="entry-meta"><span class="entry-kind">Project</span><span class="entry-org">Khalifa University</span><span class="entry-dates">Sep 2022 — May 2023</span></p>
+<p class="entry-more"><a href="#work-kernel-rls"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"></path></svg><span>Read more about this work</span></a><a href="https://github.com/7mxd/Senior-Research-Project-2022-2023" rel="noopener"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.015-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.36.81 1.1.81 2.22l-.015 3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3z"></path></svg><span>GitHub</span></a></p>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2023-05">May</time><div class="entry-body">
+<h3 class="entry-title">Golden Key International Honour Society</h3>
+<p class="entry-meta"><span class="entry-kind">Award</span><span class="entry-org">Khalifa University chapter</span></p>
+<p class="entry-note">Invitation-only, by nomination from the university chapter.</p><div class="gallery is-single" data-count="1"><figure class="figure">
+<img src="assets/photos/derived/honors-day-ceremony-1600.jpg" srcset="assets/photos/derived/honors-day-ceremony-800.jpg 800w, assets/photos/derived/honors-day-ceremony-1600.jpg 1600w" sizes="576px" alt="Ahmed receiving a certificate on stage beneath the Golden Key and Khalifa University logos" width="1600" height="1066" style="--ratio: 1600 / 1066" loading="lazy" decoding="async">
+<figcaption>Honors Day, Khalifa University, May 2023</figcaption></figure></div>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2023-04">Apr</time><div class="entry-body">
+<h3 class="entry-title">Feed and Reap Initiative</h3>
+<p class="entry-meta"><span class="entry-kind">Volunteering</span><span class="entry-org">Absher Ya Watan team, Abu Dhabi</span></p>
+<p class="entry-note">Ramadan meal packing and distribution.</p><div class="gallery is-single" data-count="1"><figure class="figure">
+<img src="assets/photos/derived/volunteering-meal-packing-1600.jpg" srcset="assets/photos/derived/volunteering-meal-packing-800.jpg 478w, assets/photos/derived/volunteering-meal-packing-1600.jpg 630w" sizes="229px" alt="Ahmed in a high-visibility volunteer vest packing meal boxes at a distribution hall" width="630" height="1055" style="--ratio: 630 / 1055" loading="lazy" decoding="async">
+<figcaption>Ramadan meal packing, April 2023</figcaption></figure></div>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2022">
+  <h3 class="year-label" id="year-2022">2022</h3>
+  <ol class="entries"><li class="entry is-milestone">
+<time class="entry-badge" datetime="2022-12">Dec</time><div class="entry-body">
+<h3 class="entry-title">Dean&#39;s List</h3>
+<p class="entry-meta"><span class="entry-kind">Award</span><span class="entry-org">Khalifa University</span></p>
+<p class="entry-note">Fall 2022 semester.</p><p class="entry-more"><a href="https://www.ku.ac.ae/student-life/honors-list" rel="noopener"><svg class="link-icon is-external" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-8.6 8.6"></path><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg><span>Khalifa University honors list</span></a></p>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2022-09">Sep</time><div class="entry-body">
+<h3 class="entry-title">Lead Peer Mentor</h3>
+<p class="entry-meta"><span class="entry-kind">Volunteering</span><span class="entry-org">Khalifa University</span></p>
+<p class="entry-note">Mentored a cohort of first-year students through Fall 2022 and Spring 2023.</p>
+</div>
+</li><li class="entry is-role">
+<time class="entry-badge" datetime="2022-07">Jul</time><div class="entry-body">
+<h3 class="entry-title">Data Analyst Intern</h3>
+<p class="entry-meta"><span class="entry-kind">Experience</span><span class="entry-logo is-plated"><img src="assets/logos/daman.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Daman, National Health Insurance Company</span><span class="entry-dates">Jul 2022 — Sep 2022</span></p>
+<ul class="entry-bullets"><li>Performed data analysis, visualisation, and reporting in Microsoft Power BI to support business intelligence initiatives.</li><li>Built dashboards to highlight key performance metrics, cost drivers, and trends.</li></ul>
+</div>
+</li><li class="entry is-milestone">
+<time class="entry-badge" datetime="2022-06">Jun</time><div class="entry-body">
+<h3 class="entry-title">Python for Data Analysis Workshop</h3>
+<p class="entry-meta"><span class="entry-kind">Certificate</span><span class="entry-org">Khalifa University</span></p>
+<p class="entry-more"><a href="https://drive.google.com/file/d/1IzXwQ8lx2Rj2VwG3-iEwWIf4-S-GVEpx/view" rel="noopener"><svg class="link-icon is-external" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"></path><path d="M20 4l-8.6 8.6"></path><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg><span>Verify</span></a></p>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2021">
+  <h3 class="year-label" id="year-2021">2021</h3>
+  <ol class="entries"><li class="entry is-milestone">
+<time class="entry-badge" datetime="2021-12">Dec</time><div class="entry-body">
+<h3 class="entry-title">Dean&#39;s List</h3>
+<p class="entry-meta"><span class="entry-kind">Award</span><span class="entry-org">Khalifa University</span></p>
+<p class="entry-note">Fall 2021 semester.</p><div class="gallery is-single" data-count="1"><figure class="figure">
+<img src="assets/photos/derived/honors-day-deans-list-1600.jpg" srcset="assets/photos/derived/honors-day-deans-list-800.jpg 600w, assets/photos/derived/honors-day-deans-list-1600.jpg 1200w" sizes="288px" alt="Ahmed holding the blue Dean&#39;s List certificate folder at Khalifa University&#39;s Honors Day, in front of the Honors Day and Golden Key backdrop" width="1200" height="1600" style="--ratio: 1200 / 1600" loading="lazy" decoding="async">
+<figcaption>Receiving the Fall 2021 Dean&#39;s List certificate, Honors Day, May 2023</figcaption></figure></div>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2019">
+  <h3 class="year-label" id="year-2019">2019</h3>
+  <ol class="entries"><li class="entry is-milestone">
+<time class="entry-badge" datetime="2019-07">Jul</time><div class="entry-body">
+<h3 class="entry-title">Mawhibatna Program volunteer</h3>
+<p class="entry-meta"><span class="entry-kind">Volunteering</span><span class="entry-org">Sandooq Al Watan</span></p>
+<p class="entry-note">Helped organise and run the programme day to day.</p>
+</div>
+</li></ol>
+</section>
+<section class="year-group" aria-labelledby="year-2018">
+  <h3 class="year-label" id="year-2018">2018</h3>
+  <ol class="entries"><li class="entry is-education">
+<span class="entry-badge is-undated"></span><div class="entry-body">
+<h3 class="entry-title">High School Diploma</h3>
+<p class="entry-meta"><span class="entry-kind">Education</span><span class="entry-logo is-plated"><img src="assets/logos/al-nahda.png" alt="" loading="lazy" decoding="async"></span><span class="entry-org">Al Nahda National Schools</span><span class="entry-dates">2015 — 2018</span></p>
+<p class="entry-note">Final grade 95.9%</p>
+</div>
+</li></ol>
+</section></div></section>
+<!-- #numbers -->
+<section id="numbers" class="section" aria-labelledby="numbers-heading"><h2 class="section-heading" id="numbers-heading">By the numbers</h2><div class="metrics">
+<div class="metric">
+  <p class="metric-value">28 / 38</p>
+  <p class="metric-label">exception checks on the Saal.ai audit platform written by me</p>
+</div>
+<div class="metric">
+  <p class="metric-value">35+</p>
+  <p class="metric-label">currencies handled by Stmnt</p>
+</div>
+<div class="metric">
+  <p class="metric-value">9</p>
+  <p class="metric-label">freshmen mentored at Khalifa University</p>
+</div></div></section>
+<!-- #work -->
+<section id="work" class="section" aria-labelledby="work-heading"><h2 class="section-heading" id="work-heading">Selected work</h2><article class="work" id="work-hisalon">
+<h3 class="work-title">HiSalon</h3>
+<p class="work-meta"><span class="work-org">Join Future</span><span class="work-dates">Apr 2026 — present</span></p>
+<ul class="work-links"><li><a href="https://hisalon.ai"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.2 9.5h17.6M3.2 14.5h17.6"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"></path></svg><span>Website</span></a></li><li><a href="https://app.hisalon.ai"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 9h18M6.5 6.75h.01M9 6.75h.01"></path></svg><span>Web app</span></a></li><li class="app-pill"><span>HiSalon</span><a href="https://apps.apple.com/app/hisalon/id6775216833" aria-label="HiSalon on the App Store"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.15 6.9c-.95 0-2.41-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.06 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.32 1.66-3.41-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.67 1.09-4.61 1.09zM15.53 3.83c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.72-.69 3.56-1.7"></path></svg></a><span class="app-sep" aria-hidden="true">/</span><a href="https://play.google.com/store/apps/details?id=ai.hisalon.hisalon_customer" aria-label="HiSalon on Google Play"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.44 5.56c-.67 1.17-1.35 2.33-2.03 3.5-.04-.02-.07-.03-.11-.04-1.82-.7-3.48-.8-4.42-.79-1.86.02-3.35.46-4.26.82-.08-.15-1.75-3.02-2.02-3.49a1.15 1.15 0 0 0-.14-.19c-.33-.36-.91-.49-1.38-.2-.47.28-.71.94-.39 1.5 1.95 3.37-.1-.22 1.95 3.36.02.03-.49.26-1.39 1.02C2.9 12.18.45 14.77 0 18.99h24c-.12-1.11-.37-2.1-.75-3.07-.74-1.91-1.84-3.29-2.74-4.18a12.1 12.1 0 0 0-2.13-1.69c.66-1.12 1.31-2.26 1.96-3.38.21-.36.19-.8-.01-1.12a1.1 1.1 0 0 0-.85-.53c-.52-.05-.94.31-1.05.54zm-.04 8.46c.39.59.32 1.33-.16 1.65-.48.32-1.19.1-1.58-.49-.39-.59-.32-1.33.16-1.65.47-.31 1.18-.11 1.58.49zM7.21 13.53c.48.32.55 1.06.16 1.65-.39.59-1.1.81-1.58.49-.48-.32-.55-1.06-.16-1.65.4-.6 1.11-.81 1.58-.49z"></path></svg></a></li><li class="app-pill"><span>HiSalon Admin</span><a href="https://apps.apple.com/app/hisalon-admin/id6792262728" aria-label="HiSalon Admin on the App Store"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.15 6.9c-.95 0-2.41-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.06 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.32 1.66-3.41-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.67 1.09-4.61 1.09zM15.53 3.83c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.72-.69 3.56-1.7"></path></svg></a><span class="app-sep" aria-hidden="true">/</span><a href="https://play.google.com/store/apps/details?id=ai.hisalon.admin" aria-label="HiSalon Admin on Google Play"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.44 5.56c-.67 1.17-1.35 2.33-2.03 3.5-.04-.02-.07-.03-.11-.04-1.82-.7-3.48-.8-4.42-.79-1.86.02-3.35.46-4.26.82-.08-.15-1.75-3.02-2.02-3.49a1.15 1.15 0 0 0-.14-.19c-.33-.36-.91-.49-1.38-.2-.47.28-.71.94-.39 1.5 1.95 3.37-.1-.22 1.95 3.36.02.03-.49.26-1.39 1.02C2.9 12.18.45 14.77 0 18.99h24c-.12-1.11-.37-2.1-.75-3.07-.74-1.91-1.84-3.29-2.74-4.18a12.1 12.1 0 0 0-2.13-1.69c.66-1.12 1.31-2.26 1.96-3.38.21-.36.19-.8-.01-1.12a1.1 1.1 0 0 0-.85-.53c-.52-.05-.94.31-1.05.54zm-.04 8.46c.39.59.32 1.33-.16 1.65-.48.32-1.19.1-1.58-.49-.39-.59-.32-1.33.16-1.65.47-.31 1.18-.11 1.58.49zM7.21 13.53c.48.32.55 1.06.16 1.65-.39.59-1.1.81-1.58.49-.48-.32-.55-1.06-.16-1.65.4-.6 1.11-.81 1.58-.49z"></path></svg></a></li></ul>
+<p class="block-text">A salon management platform for independent salons in the Gulf, in Arabic and English: a web app for the salon, a customer app for booking, and an admin app the owner and staff run the day from, all on one multi-tenant backend.</p><p class="block-text">I built its HR and payroll, gift cards, loyalty, offers, and a digital contract-signing flow, each across the NestJS and PostgreSQL backend, the React dashboard, and the two Flutter apps.</p>
+<div class="gallery is-grid" data-count="3" tabindex="0" role="group" aria-label="Photographs"><figure class="figure">
+<img src="assets/photos/derived/hisalon-01-discover-1600.jpg" srcset="assets/photos/derived/hisalon-01-discover-800.jpg 368w, assets/photos/derived/hisalon-01-discover-1600.jpg 736w" sizes="177px" alt="HiSalon customer app home screen with salon search, service filters, a featured barber, and a list of salons in Bahrain" width="736" height="1600" style="--ratio: 736 / 1600" loading="lazy" decoding="async">
+<figcaption>Finding a salon</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/hisalon-02-salon-loyalty-1600.jpg" srcset="assets/photos/derived/hisalon-02-salon-loyalty-800.jpg 368w, assets/photos/derived/hisalon-02-salon-loyalty-1600.jpg 736w" sizes="177px" alt="HiSalon salon page showing the salon&#39;s photo, rating, a loyalty card earning one point per dinar spent, and its gift cards" width="736" height="1600" style="--ratio: 736 / 1600" loading="lazy" decoding="async">
+<figcaption>Loyalty and gift cards</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/hisalon-03-book-appointment-1600.jpg" srcset="assets/photos/derived/hisalon-03-book-appointment-800.jpg 368w, assets/photos/derived/hisalon-03-book-appointment-1600.jpg 736w" sizes="177px" alt="HiSalon booking screen with a stylist picker, a row of days, and fifteen-minute time slots" width="736" height="1600" style="--ratio: 736 / 1600" loading="lazy" decoding="async">
+<figcaption>Booking a time</figcaption></figure></div>
+<p class="work-tags"><span>NestJS</span><span>PostgreSQL</span><span>TypeScript</span><span>React</span><span>Flutter</span><span>Claude Code</span></p>
+</article><article class="work" id="work-stmnt">
+<h3 class="work-title">Stmnt: Bank Statement Analyzer</h3>
+<p class="work-meta"><span class="work-org">Independent</span><span class="work-dates">Feb 2026 — present</span></p>
+<ul class="work-links"><li><a href="https://stmnt.7mxd.me"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.2 9.5h17.6M3.2 14.5h17.6"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"></path></svg><span>Website</span></a></li><li><a href="https://apps.apple.com/app/stmnt/id6760298169"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.15 6.9c-.95 0-2.41-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.06 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.32 1.66-3.41-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.67 1.09-4.61 1.09zM15.53 3.83c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.72-.69 3.56-1.7"></path></svg><span>App Store</span></a></li></ul>
+<p class="block-text">An iOS app, published on the App Store, that reads bank statement PDFs from any bank and turns them into spending breakdowns, subscription tracking, and forecasts. I am its sole developer.</p><p class="block-text">The pipeline pulls transactions out of unstructured PDF text, then categorises them, removes duplicates at both the file and transaction level, normalises the currencies a statement mixes, and flags unusual spending. Extraction runs through OpenRouter with Gemini as the primary model and a GPT model as a fallback, so a single provider outage or rate limit does not fail the import.</p><p class="block-text">Built in Flutter and Dart through an agent-driven workflow with Claude Code, while owning the architecture and reviewing every change. I ship updates most weeks.</p>
+<div class="gallery is-grid" data-count="3" tabindex="0" role="group" aria-label="Photographs"><figure class="figure">
+<img src="assets/photos/derived/stmnt-01-spending-by-category-1600.jpg" srcset="assets/photos/derived/stmnt-01-spending-by-category-800.jpg 369w, assets/photos/derived/stmnt-01-spending-by-category-1600.jpg 738w" sizes="177px" alt="Stmnt spending by category screen showing a donut chart and a ranked category breakdown" width="738" height="1600" style="--ratio: 738 / 1600" loading="lazy" decoding="async">
+<figcaption>Spending breakdown</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/stmnt-04-recurring-subscriptions-1600.jpg" srcset="assets/photos/derived/stmnt-04-recurring-subscriptions-800.jpg 369w, assets/photos/derived/stmnt-04-recurring-subscriptions-1600.jpg 738w" sizes="177px" alt="Stmnt recurring expenses screen listing detected monthly subscriptions and their amounts" width="738" height="1600" style="--ratio: 738 / 1600" loading="lazy" decoding="async">
+<figcaption>Detected subscriptions</figcaption></figure><figure class="figure">
+<img src="assets/photos/derived/stmnt-05-smart-forecast-1600.jpg" srcset="assets/photos/derived/stmnt-05-smart-forecast-800.jpg 369w, assets/photos/derived/stmnt-05-smart-forecast-1600.jpg 738w" sizes="177px" alt="Stmnt forecast screen plotting actual spending against predicted spending for the coming month" width="738" height="1600" style="--ratio: 738 / 1600" loading="lazy" decoding="async">
+<figcaption>Forecast against actuals</figcaption></figure></div>
+<p class="work-tags"><span>Flutter</span><span>Dart</span><span>OpenRouter</span><span>Gemini</span><span>Supabase</span><span>iOS</span><span>Xcode Cloud</span></p>
+</article><article class="work" id="work-saal-audit-platform">
+<h3 class="work-title">Procurement audit platform</h3>
+<p class="work-meta"><span class="work-org">Saal.ai</span><span class="work-dates">Sep 2024 — Sep 2026</span></p>
+
+<p class="block-text">A platform that ingests Microsoft Dynamics 365 ERP data from Azure Blob Storage and audits it across procure-to-pay, vendor master data, and user access rights. I was its primary developer and wrote most of the exception logic it runs.</p><p class="block-text">I designed the Delegation of Authority control set, which traces ERP workflow records to flag purchases approved by the wrong person, or approved at fewer levels than company spending limits require. I also built controls over payments and vendor master data, extending the platform from the ERP to treasury payment exports.</p><p class="block-text">Duplicate detection is the interesting part. Line item descriptions are free text, so exact matching finds almost nothing. The pipeline combines fuzzy and Levenshtein similarity with a cross-encoder transformer model to surface near duplicates that a human reviewer would recognise but a string comparison would miss.</p><p class="block-text">I containerised the pipeline with Docker, scheduled it with APScheduler, scaled it to run over one business entity or all of them, and added automatic retry with backoff on Azure ingestion. On the client-facing dashboard I replaced a pop-up with a standalone, shareable exception page and added an info panel explaining each check.</p><aside class="block-callout is-note">This is client audit software, so there are no screenshots.</aside>
+
+<p class="work-tags"><span>Python</span><span>Pandas</span><span>MongoDB</span><span>Azure Blob Storage</span><span>Docker</span><span>APScheduler</span><span>NLP</span><span>Dynamics 365</span></p>
+</article><article class="work" id="work-kernel-rls">
+<h3 class="work-title">On a Generalization of Kernel RLS to Nonlinear State-Space Systems</h3>
+<p class="work-meta"><span class="work-org">Khalifa University</span><span class="work-dates">Sep 2022 — May 2023</span></p>
+<ul class="work-links"><li><a href="https://github.com/7mxd/Senior-Research-Project-2022-2023"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.015-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.36.81 1.1.81 2.22l-.015 3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3z"></path></svg><span>GitHub</span></a></li><li><a href="assets/SRP_Kernel_RLS_Nonlinear_State_Space_2023.pdf"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg><span>Read the paper</span></a></li></ul>
+<p class="block-text">My senior research project at Khalifa University, supervised by Prof. Ibrahim Elfadel and Prof. Jorge Zubelli. I derived the ARMA learning algorithm from first principles, rewrote it as a least squares problem in two unknowns, and implemented least squares, recursive least squares, and kernel recursive least squares in MATLAB. I then extended the construction to nonlinear state-space systems using tensor products in a reproducing kernel Hilbert space.</p><table class="benchmark"><caption>Tested on the Santa Fe laser series, the standard benchmark for chaotic time-series prediction. NMSE is normalised mean squared error; lower is better.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">NMSE</th></tr></thead>
+<tbody><tr><th scope="row">Competition winner, 1993</th><td>0.028</td></tr><tr class="is-mine"><th scope="row">This work, iterative KRLS</th><td>0.043</td></tr><tr><th scope="row">Competition second place</th><td>0.080</td></tr></tbody></table>
+
+<p class="work-tags"><span>MATLAB</span><span>Kernel Methods</span><span>Time Series</span><span>State Space</span><span>RKHS</span></p>
+</article></section>
+<!-- #skills -->
+<section id="skills" class="section" aria-labelledby="skills-heading"><h2 class="section-heading" id="skills-heading">Skills</h2><p class="section-note">Bold marks the ones used most.</p><div class="skill-groups"><div class="skill-group">
+<h3 class="skill-group-name">Programming languages</h3>
+<ul class="skill-list"><li class="is-primary">Python</li><li>TypeScript</li><li>Dart</li><li>R</li><li>MATLAB</li><li>Java</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Libraries and frameworks</h3>
+<ul class="skill-list"><li class="is-primary">Pandas</li><li>NumPy</li><li>Matplotlib</li><li>Seaborn</li><li>scikit-learn</li><li>TensorFlow</li><li>Keras</li><li>PyMongo</li><li>Tidyverse</li><li>lubridate</li><li>caret</li><li>NestJS</li><li>React</li><li>Flutter</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Databases</h3>
+<ul class="skill-list"><li class="is-primary">MongoDB</li><li>PostgreSQL</li><li>Studio 3T</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Cloud and CI/CD</h3>
+<ul class="skill-list"><li class="is-primary">GitHub Actions</li><li class="is-primary">Azure Blob Storage</li><li>AWS (EC2, S3)</li><li>Docker</li><li>Fastlane</li><li>Jenkins</li><li>Railway</li><li>Vercel</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Analytics and BI</h3>
+<ul class="skill-list"><li class="is-primary">Power BI</li><li>Tableau</li><li>Dataiku</li><li>Minitab</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Developer tools</h3>
+<ul class="skill-list"><li class="is-primary">Claude Code</li><li class="is-primary">Git and GitHub</li><li>Jira</li><li>Linear</li><li>Jupyter</li><li>Postman</li><li>LaTeX</li></ul>
+</div><div class="skill-group">
+<h3 class="skill-group-name">Languages</h3>
+<ul class="skill-list"><li>Arabic <span class="skill-level">(Native)</span></li><li>English <span class="skill-level">(Fluent)</span></li><li>Spanish <span class="skill-level">(Beginner)</span></li></ul>
+</div></div></section>
+<!-- #contact -->
+<section id="contact" class="section" aria-labelledby="contact-heading"><h2 class="section-heading" id="contact-heading">Contact</h2><p class="prose">Abu Dhabi, United Arab Emirates</p><div class="contacts">
+<div class="contact-row">
+  <span class="contact-label"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3.5 7 12 13 20.5 7"></polyline></svg><span>Email</span></span>
+  <a href="mailto:AhmedARadhi00@gmail.com">AhmedARadhi00@gmail.com</a>
+</div>
+<div class="contact-row">
+  <span class="contact-label"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.04c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg><span>LinkedIn</span></span>
+  <a href="https://www.linkedin.com/in/ahmedaradhi/">linkedin.com/in/ahmedaradhi</a>
+</div>
+<div class="contact-row">
+  <span class="contact-label"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.015-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.36.81 1.1.81 2.22l-.015 3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3z"></path></svg><span>GitHub</span></span>
+  <a href="https://github.com/7mxd">github.com/7mxd</a>
+</div></div></section>
+<!-- [data-rail-links] -->
+<ul data-rail-links=""><li><a href="#about"><span class="rail-name">About</span><span class="rail-tick" aria-hidden="true"></span></a></li><li><a href="#path"><span class="rail-name">Path</span><span class="rail-tick" aria-hidden="true"></span></a></li><li><a href="#work"><span class="rail-name">Work</span><span class="rail-tick" aria-hidden="true"></span></a></li><li><a href="#skills"><span class="rail-name">Skills</span><span class="rail-tick" aria-hidden="true"></span></a></li><li><a href="#contact"><span class="rail-name">Contact</span><span class="rail-tick" aria-hidden="true"></span></a></li></ul>
+<!-- .site-footer -->
+<footer class="site-footer">
+  <p>© <span data-footer-year="">YEAR</span> <span data-footer-name="">Ahmed Alawi Radhi</span></p>
+</footer>

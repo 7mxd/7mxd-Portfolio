@@ -1,7 +1,7 @@
 import { loadSiteData } from './data.js';
 import { buildTimeline } from './timeline.js';
 import { initTheme } from './theme.js';
-import { renderAll } from './render.js';
+import { renderAll, fillCvDate } from './render.js';
 import { initBanner } from './banner.js';
 import { initRail } from './rail.js';
 import { initSpin } from './spin.js';
@@ -56,19 +56,21 @@ function markScrollRows(doc) {
 /** "Updated 14 Oct 2026" under the hero's CV button: the newest commit on main
  *  that touched the CV path settings.json names, so it moves with every new CV
  *  and can never go stale the way a hand-kept date would. Public API, no token;
- *  on any failure (offline, rate limit) the caption stays hidden. */
+ *  on any failure (offline, rate limit) the caption stays hidden.
+ *
+ *  The answer is left on the hero, so js/render.js can put it back when the
+ *  admin's preview draws the page again. */
 async function showCvUpdated(doc, cvPath) {
-  const slot = doc.querySelector('[data-cv-updated]');
-  if (!slot || !cvPath) return;
+  const hero = doc.getElementById('hero');
+  if (!hero || !cvPath) return;
   try {
     const res = await fetch(`https://api.github.com/repos/7mxd/7mxd-Portfolio/commits?sha=main&per_page=1&path=${encodeURIComponent(cvPath)}`);
     if (!res.ok) return;
     const iso = (await res.json())[0]?.commit?.committer?.date;
     if (!iso) return;
-    const time = slot.querySelector('time');
-    time.dateTime = iso.slice(0, 10);
-    time.textContent = new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    slot.hidden = false;
+    hero.dataset.cvDate = iso;
+    hero.dataset.cvFile = cvPath;
+    fillCvDate(doc);
   } catch { /* leave it hidden */ }
 }
 

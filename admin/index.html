@@ -40,37 +40,31 @@
   <section id="login" hidden>
     <div class="login-card">
       <h1>Content Manager</h1>
-      <p>Edit your portfolio content. Changes commit to <code>main</code> and publish your site.</p>
+      <p>Change your site here. Nothing is public until you press Publish.</p>
       <button id="signin" class="btn">Sign in with GitHub</button>
       <p id="login-error" class="err" role="alert"></p>
     </div>
   </section>
 
   <section id="app" hidden>
-    <header id="topbar">
-      <span class="brand">Content Manager</span>
-      <span id="who" class="who"></span>
-      <span class="spacer"></span>
-      <span id="save-status" class="save-status" aria-live="polite"></span>
-      <!-- Beside the status line, never inside it: that span is aria-live, so
-           a button parked in there would be re-announced on every status
-           change. Hidden until there is something to put back. -->
-      <button id="undo" class="btn ghost" hidden></button>
-      <button id="save" class="btn">Save</button>
-      <button id="signout" class="btn ghost">Sign out</button>
-    </header>
-    <div class="layout">
-      <nav id="collections" aria-label="Content navigation"></nav>
-      <div class="view-toggle" role="group" aria-label="View">
-        <button type="button" id="view-path-btn" class="btn ghost" aria-pressed="false">Path</button>
-        <button type="button" id="view-form-btn" class="btn ghost" aria-pressed="true">Form</button>
-        <button type="button" id="view-preview-btn" class="btn ghost" aria-pressed="false">Preview</button>
+    <header id="topbar"></header>
+    <main id="editor" class="page-only" aria-label="Your page">
+      <div class="stage">
+        <div class="stage-frame">
+          <iframe id="preview" src="/" title="Your page"></iframe>
+        </div>
+        <div class="stage-overlay" aria-hidden="true"></div>
       </div>
-      <main id="panel"></main>
-      <aside id="preview-pane" aria-label="Preview">
-        <iframe id="preview" src="/" title="Preview of the site"></iframe>
-      </aside>
+    </main>
+    <div id="fields">
+      <nav id="collections" aria-label="Content"></nav>
+      <div class="view-toggle" role="group" aria-label="Show">
+        <button type="button" class="btn ghost" data-view="path">Path</button>
+        <button type="button" class="btn ghost" data-view="form">Form</button>
+      </div>
+      <main id="panel" tabindex="-1" aria-label="All fields"></main>
     </div>
+    <p id="say" class="sr-only" role="status" aria-live="polite"></p>
   </section>
 
   <!-- Root-absolute for the reason the stylesheet above is: a 404 here is not

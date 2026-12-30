@@ -10,8 +10,8 @@ import { TIMELINE_KINDS } from './schema.js';
 
 const el = (doc, tag, props = {}) => Object.assign(doc.createElement(tag), props);
 
-/** The "unsaved changes" mark, built hidden on every row and revealed by
- *  markUnsaved below.
+/** The "Changed" mark, built hidden on every row and revealed by
+ *  markChanged below.
  *
  *  A word, not a dot and not a colour: twelve collections share one Save
  *  button, so which sections still hold unpublished work has to be legible
@@ -22,7 +22,7 @@ const el = (doc, tag, props = {}) => Object.assign(doc.createElement(tag), props
  *  unconditional one would out-cascade the user agent's [hidden] rule and the
  *  mark would never go away. */
 function dirtyMark(doc) {
-  const mark = el(doc, 'span', { className: 'nav-dirty', textContent: 'Unsaved' });
+  const mark = el(doc, 'span', { className: 'nav-dirty', textContent: 'Changed' });
   mark.hidden = true;
   return mark;
 }
@@ -41,7 +41,7 @@ function formatDate(entry) {
  *  reserves for ink (dates and entry titles are ink there too).
  *
  *  Nothing here decides what "kind" a row is — `entry.kindLabel` is expected
- *  to already be the display string (app.js computes it, resolving a
+ *  to already be the display string (all-fields.js computes it, resolving a
  *  milestone's own record for "Certificate"/"Award"/"Volunteering" where
  *  buildTimeline's composed entry only ever says "milestone"), so this stays
  *  a plain map from entry to markup with no knowledge of collections. */
@@ -58,8 +58,8 @@ function pathGroup(doc, entries, onSelect, onAdd) {
     meta.appendChild(dirtyMark(doc));
     btn.append(meta, el(doc, 'span', { className: 'nav-entry-title', textContent: entry.title }));
     btn.dataset.entryId = entry.id;
-    // Which file this row lives in, so markUnsaved can find every row that a
-    // given collection's unsaved edits belong to without re-resolving it.
+    // Which file this row lives in, so markChanged can find every row that a
+    // given collection's unpublished edits belong to without re-resolving it.
     if (entry.collection) btn.dataset.collection = entry.collection;
     btn.setAttribute('aria-current', 'false');
     btn.addEventListener('click', () => onSelect(entry));
@@ -127,7 +127,7 @@ function sectionsGroup(doc, sections, onSelect) {
  *  order, plus Add entry) followed by the sections that aren't on it.
  *  `onSelect` is called with whichever item was clicked — a timeline entry
  *  (carrying `.source`) or a section descriptor (`{ name, label }`); telling
- *  those apart and opening the right collection is app.js's job, since
+ *  those apart and opening the right collection is all-fields.js's job, since
  *  that's also where resolveEntry and the one-model-per-collection state
  *  live. `onAdd` is called with a TIMELINE_KINDS key. */
 export function renderNav(doc, { sections, entries, onSelect, onAdd }) {
@@ -137,7 +137,7 @@ export function renderNav(doc, { sections, entries, onSelect, onAdd }) {
   return frag;
 }
 
-/** Reveals the "Unsaved" mark on every row whose collection has unpublished
+/** Reveals the "Changed" mark on every row whose collection has unpublished
  *  edits. `isDirty` is called with a collection name.
  *
  *  Switching sections is frictionless and warns about nothing, so before this
@@ -145,7 +145,7 @@ export function renderNav(doc, { sections, entries, onSelect, onAdd }) {
  *  the preview — which reads every model and therefore showed the change as
  *  though it were already live. Nothing said otherwise, and the browser's own
  *  unload warning is dismissed by someone who did just press Save. */
-export function markUnsaved(root, isDirty) {
+export function markChanged(root, isDirty) {
   for (const btn of root.querySelectorAll('[data-collection]')) {
     const mark = btn.querySelector('.nav-dirty');
     if (mark) mark.hidden = !isDirty(btn.dataset.collection);

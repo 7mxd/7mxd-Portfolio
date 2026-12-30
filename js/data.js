@@ -40,7 +40,7 @@ export function normalizeImage(img) {
 }
 
 const SHAPES = {
-  profile: (v) => (v && v.name && v.role && v.contact ? null : 'profile needs name, role, contact'),
+  profile: (v) => (v && v.name && v.contact ? null : 'profile needs name, contact'),
   summary: (v) => (v && typeof v.content === 'string' ? null : 'summary needs content'),
   // nav and sections are checked here because js/render.js's renderChrome
   // dereferences settings.nav.filter and iterates settings.sections without a
@@ -71,9 +71,6 @@ export function validateSiteData(data) {
     const problem = SHAPES[key](data[key]);
     if (problem) errors.push(problem);
   }
-  if (data && data.profile && !data.profile.nameArabic) {
-    errors.push('profile.nameArabic is required');
-  }
   return { ok: errors.length === 0, errors };
 }
 
@@ -88,7 +85,12 @@ export function validateSiteData(data) {
  *  going through `loadSiteData`'s fetch. `loadSiteData` calls this after
  *  `validateSiteData` passes. */
 export function normalizeSiteImages(data) {
-  const normalizeList = (images) => (images ?? []).map(normalizeImage);
+  // A hidden image keeps its place in the data.
+  const keepHidden = (image) => (image.hidden
+    ? { ...normalizeImage(image), hidden: true }
+    : normalizeImage(image));
+
+  const normalizeList = (images) => (images ?? []).map((image) => keepHidden(image));
 
   const normalizeItemImages = (section) =>
     section && Array.isArray(section.items)
@@ -96,7 +98,7 @@ export function normalizeSiteImages(data) {
       : section;
 
   const profile = data && data.profile
-    ? { ...data.profile, portrait: data.profile.portrait ? normalizeImage(data.profile.portrait) : data.profile.portrait }
+    ? { ...data.profile, portrait: data.profile.portrait ? keepHidden(data.profile.portrait) : data.profile.portrait }
     : data && data.profile;
 
   const experience = data && data.experience && Array.isArray(data.experience.items)

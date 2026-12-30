@@ -139,7 +139,7 @@ test('a new benchmark block starts with the shape its rows declare', () => {
 
 test('every field type in the registry is one the renderer implements', () => {
   const IMPLEMENTED = new Set(['string', 'text', 'code', 'url', 'number',
-    'boolean', 'select', 'image', 'object', 'list', 'blocks']);
+    'boolean', 'select', 'image', 'icon', 'object', 'list', 'blocks']);
   for (const [type, entry] of Object.entries(REGISTRY)) {
     if (type.startsWith('_')) continue;
     for (const f of entry.fields || []) {
@@ -170,4 +170,10 @@ test('removing a row leaves focus where the row was', () => {
   assert.equal(destinationIndex('remove', 3, 7), 3);
   assert.equal(destinationIndex('remove', 7, 7), 6, 'removing the last row steps back');
   assert.equal(destinationIndex('remove', 0, 0), -1, 'an emptied list has no row to focus');
+});
+
+test('a new record leaves out a field whose empty value would mean "show nothing"', () => {
+  const fields = [{ name: 'label', type: 'string', keepEmpty: true }, { name: 'icon', type: 'icon' },
+    { name: 'links', type: 'list', keepEmpty: true, fields: [] }, { name: 'url', type: 'string' }];
+  assert.deepEqual(blankValue({ type: 'object', fields }), { url: '' });
 });

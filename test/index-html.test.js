@@ -15,10 +15,14 @@ const settings = JSON.parse(read('data/settings.json'));
 const manifest = JSON.parse(read('manifest.json'));
 const profile = JSON.parse(read('data/profile.json'));
 
+// The admin escapes what it writes here, so an "&" in a title is "&amp;" in the tag.
+const plain = (text) => text.replace(/&(lt|gt|quot|#39|amp);/g,
+  (_, name) => ({ lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' })[name]);
+
 const metaContent = (attr, name) => {
   const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`));
   assert.ok(m, `no <meta ${attr}="${name}"> in index.html`);
-  return m[1];
+  return plain(m[1]);
 };
 
 test('the description a share preview shows is what the page itself says', () => {
@@ -27,11 +31,14 @@ test('the description a share preview shows is what the page itself says', () =>
   // page twice — once describing a role that had ended, once narrowed to a
   // single project — and both times nobody noticed until a preview was seen in
   // the wild. Deriving it from the hero removes the chance to write it wrong.
-  assert.equal(
-    settings.meta.description,
-    `${profile.role}. ${profile.tagline}`,
-    'settings.meta.description no longer matches the role line and tagline the hero renders',
-  );
+  // `descriptionOwn` says one was written by hand in the editor, on purpose.
+  if (settings.meta.descriptionOwn !== true) {
+    assert.equal(
+      settings.meta.description,
+      `${profile.role}. ${profile.tagline}`,
+      'settings.meta.description no longer matches the role line and tagline the hero renders',
+    );
+  }
   // Google truncates a snippet around 155-160 characters, so a longer tagline
   // means the last clause never reaches a reader.
   assert.ok(
@@ -56,13 +63,13 @@ test('the social titles come from settings.meta.title, and <title> from siteTitl
   // the tab renames itself in front of the visitor.
   const title = html.match(/<title>([^<]*)<\/title>/);
   assert.ok(title, 'no <title> in index.html');
-  assert.equal(title[1], settings.siteTitle);
+  assert.equal(plain(title[1]), settings.siteTitle);
 });
 
 test('the canonical and og:url come from settings.meta.url', () => {
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/);
   assert.ok(canonical, 'no canonical link in index.html');
-  assert.equal(canonical[1], settings.meta.url);
+  assert.equal(plain(canonical[1]), settings.meta.url);
   assert.equal(metaContent('property', 'og:url'), settings.meta.url);
 });
 

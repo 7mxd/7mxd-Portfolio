@@ -144,6 +144,10 @@ test('the schema declares no field the data files do not carry, beyond documente
     'light', 'dark',    // theme-specific logo variants; only Saal.ai supplies them
     'ios', 'webapp', 'github', 'extra', // per-project link slots
     'images', 'blocks', 'tags', 'caption', 'workRef', 'level', 'grade',
+    // Written by the visual editor on the first edit; until then the page uses
+    // today's words, order and links.
+    'hidden', 'icon', 'leadIn', 'linkLabel', 'links', 'items', 'linkItems', 'readMore', 'photoBack',
+    'shortName', 'heading', 'topBar', 'sectionOrder', 'labels', 'updatedHidden', 'linkHidden', 'descriptionOwn', 'workOnly',
   ]);
 
   const namesIn = (value) => {
