@@ -85,7 +85,7 @@ async function boot() {
     initRail(document);
     // One thing moves at a time: the banner lands, then the portrait turns.
     const spin = initSpin(document);
-    initBanner(document, () => window.localStorage).then(spin.intro);
+    initBanner(document).then(spin.intro);
   } catch (error) {
     console.error(error);
     const main = document.getElementById('main');

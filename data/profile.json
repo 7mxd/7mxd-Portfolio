@@ -24,7 +24,6 @@
   "status": "Open to Data Scientist, Data Analyst and Data Engineer roles.",
   "nowBuilding": {
     "enabled": true,
-    "id": "mote",
     "title": "Mote",
     "text": "a personal AI agent built from scratch without an agent framework, running on a local model.",
     "url": "https://github.com/7mxd/mote"

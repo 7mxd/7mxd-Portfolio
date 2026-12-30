@@ -20,7 +20,7 @@ show what he is building now.
    hamburger stays: it is the only menu at the top of the page.
 4. **Banner.** Hangs from the nav bar with a curved lower edge and names one
    current project. Its content is `nowBuilding` in `data/profile.json`.
-   Closing it is remembered per project id.
+   Closing it lasts until the page is reloaded.
 5. **Name font.** A display face for the Latin name only, chosen against the
    lettering in `assets/brand/logo-wordmark.png`. The Arabic name is unchanged.
 

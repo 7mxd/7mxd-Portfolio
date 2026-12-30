@@ -561,8 +561,7 @@ function renderChrome(doc, data) {
   doc.title = data.settings.siteTitle;
 }
 
-/** The banner under the bar. js/banner.js hides it again for a reader who has
- *  closed this project's. */
+/** The banner under the bar. js/banner.js closes it. */
 function renderNowBuilding(doc, now) {
   const host = doc.querySelector('[data-now-building]');
   if (!host) return;
@@ -571,7 +570,6 @@ function renderNowBuilding(doc, now) {
     host.innerHTML = '';
     return;
   }
-  host.dataset.id = now.id || now.title;
   const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
   host.innerHTML = `
     <div class="now-card">

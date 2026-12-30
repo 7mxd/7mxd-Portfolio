@@ -63,11 +63,8 @@ export const COLLECTIONS = [
       { name:'lang', label:'Language (ar for Arabic)', type:'string' } ] },
     { name:'tools', label:'Tool pills', type:'list', itemField:{ name:'tool', label:'Tool', type:'string' } },
     { name:'status', label:'Availability line', type:'text' },
-    // `id` is what a reader's browser remembers when they close the banner, so
-    // a new project needs a new id or those readers never see it.
     { name:'nowBuilding', label:'Now building banner', type:'object', fields:[
       { name:'enabled', label:'Enabled', type:'boolean' },
-      { name:'id', label:'Id (change it for each new project)', type:'string' },
       { name:'title', label:'Project name', type:'string' },
       { name:'text', label:'Text after the name', type:'text' },
       { name:'url', label:'Link', type:'string' } ] },
