@@ -119,20 +119,22 @@ marks read on it.
 
 ## Typography
 
-Four families, two of which set only his name.
+Five families, three of which set only his name.
 
 | Role | Family | Fallbacks |
 |---|---|---|
 | Prose, headings | Source Serif 4 | Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif |
 | Nav, metadata, labels, years | Public Sans | system UI stack |
-| The Latin name only (`--font-name`) | Gloock | see `css/tokens.css` |
+| The Latin name in the hero (`--font-name`) | Cinzel | see `css/tokens.css` |
+| The Latin name beside the logo (`--font-logo`) | Pinyon Script | see `css/tokens.css` |
 | The Arabic name only | Amiri | Noto Naskh Arabic, Segoe UI, serif |
 
 Amiri is subsetted with Google Fonts' `&text=` parameter to the ten glyphs of
 `أحمد علوي رضي`, which reduces it to a negligible download.
-Gloock is subsetted the same way to the letters of `Ahmed Alawi Radhi`. It was
-picked beside the logo wordmark, as the closest match to that heavy,
-high-contrast lettering. It ships one weight, so the name is set at 400.
+Cinzel and Pinyon Script are subsetted the same way to the letters of `Ahmed
+Alawi Radhi`. Ahmed picked both from a sheet of samples: engraved capitals for
+the hero, and a signature beside the logo, close to the face and centred on its
+height. One weight of each is loaded, 500 and 400. Neither sets anything else.
 
 Loading is `font-display: swap` with hand-picked fallbacks and **no metric
 matching**. There are no `@font-face` overrides, so some reflow remains on slow

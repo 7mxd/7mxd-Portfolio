@@ -55,8 +55,8 @@ plain and by letting photographs carry the page.
 
 - Photographs are load-bearing. Zero images is a bug, not restraint.
 - No display-serif affectation, no monospace metadata labels, no card grids. The
-  one display face is `--font-name`, for his Latin name only, because it matches
-  his logo lettering.
+  two display faces, `--font-name` and `--font-logo`, are for his Latin name
+  only, and both are his own pick.
 - The background is a near-white that may carry chroma toward the accent's
   hue and no other. `--ground` stays at near-zero chroma; `--ground-tint`
   washes the top 46rem of the document. Never a cream, sand, or beige, never
@@ -88,9 +88,9 @@ what marks a link, which is why blue pills do not read as buttons.
 ### Typography
 
 Source Serif 4 for prose. Public Sans for navigation, metadata, and labels.
-Amiri for the Arabic name only, subsetted to its ten glyphs. Gloock
-(`--font-name`) for the Latin name only, in the hero and beside the logo,
-subsetted to its letters.
+Amiri for the Arabic name only, subsetted to its ten glyphs. Cinzel
+(`--font-name`) for the Latin name in the hero, and Pinyon Script (`--font-logo`)
+for it beside the logo, both subsetted to its letters.
 
 ### Motion
 

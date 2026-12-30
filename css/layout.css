@@ -43,12 +43,22 @@
 }
 .nav-mark-name {
   white-space: nowrap;
-  font-family: var(--font-name);
+  font-family: var(--font-logo);
   font-weight: 400;
-  font-size: var(--text-base);
+  /* A script's small letters are tiny for its size, so it is set larger than
+     the links to read at the same height. On a phone it takes what the logo and
+     the two buttons leave (12.5rem), and the name is 7.85em long; any larger
+     and the menu button drops to a second row. */
+  font-size: min(1.625rem, calc((100vw - 12.5rem) / 7.85));
+  line-height: 1;
+  /* The icon's canvas is empty for 0.61rem right of the face. This takes that
+     back, so the signature starts beside the face and not beside the canvas. */
+  margin-left: -0.75rem;
+  /* The name has no descenders, so its letters sit high in their own line box.
+     This centres the letters themselves on the height of the face. */
+  position: relative;
+  top: 0.155em;
 }
-/* The narrowest phones: at full size the name pushes the menu to a second row. */
-@media (max-width: 22.49rem) { .nav-mark-name { font-size: var(--text-sm); } }
 
 .nav-links {
   margin-left: auto;
