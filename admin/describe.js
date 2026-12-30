@@ -244,6 +244,7 @@ const RULES = [
     note: 'It stays at the top of the page.',
     parts: ['settings.topBar.logo', 'settings.topBar.name', 'settings.nav', 'settings.labels.skipLink', 'settings.labels.menuButton', 'settings.labels.themeSwitch'] })],
   ['settings.topBar.logo', (at) => ({ name: 'Logo', kind: 'image', parents: ['settings.topBar'],
+    builtIn: 'assets/brand/logo-icon-72.png',
     fields: [{ address: at, label: 'Image', type: 'image' }], hide: empty(at),
     note: 'It links to the top of the page.' })],
   ['settings.topBar.name', (at, n, data) => ({ name: 'Name in the top bar', crumb: 'Name', kind: 'text', parents: ['settings.topBar'],
@@ -307,7 +308,7 @@ const RULES = [
     adds: [add('profile.fields', 'Add field', 'pill'), add('profile.tools', 'Add tool', 'tool'), linksAdd('profile.links')] })],
   ['profile.portrait', (at) => ({ name: 'Photo', kind: 'image', parents: ['profile'], fields: photoFields(at), hide: flag(`${at}.hidden`),
     parts: ['profile.photoBack', 'settings.labels.coinHint', 'settings.labels.coinFlip'] })],
-  ['profile.photoBack', (at) => ({ name: 'Drawing on the back', crumb: 'Back', kind: 'image', parents: ['profile.portrait', 'profile'],
+  ['profile.photoBack', (at) => ({ name: 'Drawing on the back', crumb: 'Back', kind: 'image', builtIn: 'assets/brand/portrait-back.webp', parents: ['profile.portrait', 'profile'],
     fields: photoFields(at), hide: flag(`${at}.hidden`), note: 'Without it the photo does not turn.' })],
   ['profile.name', (at, n, data) => {
     const own = getIn(data.settings, ['topBar', 'name']) != null;

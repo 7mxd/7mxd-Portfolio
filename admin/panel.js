@@ -26,7 +26,7 @@ export function partState(address, data) {
     const items = valueAt(part.items, viewOf(data)) ?? [];
     return items.length ? String(items.length) : 'None yet';
   }
-  if (part.kind === 'image') return valueAt(address, data) ? 'Shown' : 'None yet';
+  if (part.kind === 'image') return valueAt(address, data) ? 'Shown' : part.builtIn ? 'The usual picture' : 'None yet';
   if (part.kind === 'record' || part.kind === 'section' || part.kind === 'toggle') return '';
   return 'Not shown';
 }
@@ -198,6 +198,10 @@ export function createPanel(host, ctx) {
 
   /** A picture or a file, with a button that replaces it. */
   function fileField(field, { value, words, accept, onFile, onClear }) {
+    // A picture the site has without any data: shown, and there to go back to.
+    const usual = field.address === address ? part.builtIn : undefined;
+    if (usual && value) onClear = () => edit(store, address, undefined);
+    value ||= usual;
     const id = newId('panel');
     const busy = problem?.key === field.address && problem.busy;
     const file = make('input', { type: 'file', accept, hidden: true });
@@ -212,7 +216,7 @@ export function createPanel(host, ctx) {
     const failed = problem?.key === field.address ? problem.message : '';
     return make('div', { class: 'panel-field' }, [make('span', { class: 'panel-label', text: field.label }),
       make('div', { class: 'panel-upload' }, [shown, button, file,
-        value && onClear ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|clear`, text: 'Remove', onclick: onClear }) : null]),
+        value && onClear ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|clear`, text: usual ? 'Use the usual picture' : 'Remove', onclick: onClear }) : null]),
       field.hint && make('p', { class: 'field-note', text: field.hint }),
       make('p', { class: 'field-error', role: 'alert', hidden: !failed, text: failed })]);
   }

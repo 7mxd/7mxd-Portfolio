@@ -185,3 +185,8 @@ test('a field with no place of its own is found on the part that holds it', () =
   assert.equal(holderOf('settings.meta.description', data), null);
   assert.equal(holderOf('profile.portrait.width', data), null);
 });
+
+test('the pictures the site has without any data are the files it draws', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8') + readFileSync(new URL('../js/render.js', import.meta.url), 'utf8');
+  for (const address of ['settings.topBar.logo', 'profile.photoBack']) assert.ok(html.includes(describe(address, {}).builtIn), address);
+});

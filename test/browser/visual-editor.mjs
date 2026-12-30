@@ -710,6 +710,39 @@ scenarios['photos in All fields'] = async (open) => {
   assert.ok(await record.getByText('Replaced by Links.', { exact: true }).count());
 };
 
+scenarios['a photo on its way holds Publish'] = async (open) => {
+  const e = await open({ colorScheme: 'dark' });
+  await e.press('profile.role');
+  await e.page.keyboard.type('Analyst');
+  await e.settle();
+  let go;
+  const wait = new Promise((resolve) => { go = resolve; });
+  await e.page.route('https://api.github.com/**/contents/**', async (route) => { await wait; await route.fallback(); });
+  await e.press('profile.portrait', { force: true });
+  const [chooser] = await Promise.all([e.page.waitForEvent('filechooser'), e.panel.getByRole('button', { name: 'Replace photo' }).click()]);
+  await chooser.setFiles(join(ROOT, 'assets/Khalifa_University_Logo.png'));
+  const publish = e.bar.getByRole('button', { name: /^(Publish|Adding)/ });
+  await e.page.waitForTimeout(300);
+  await e.shot('98-uploading');
+  assert.equal(await publish.textContent(), 'Adding a file…');
+  assert.ok(await publish.isDisabled());
+  go();
+  await e.bar.getByRole('button', { name: 'Publish 2' }).waitFor();
+  await e.bar.getByRole('button', { name: 'Dark', exact: true }).click();
+  await e.settle();
+  await e.shot('99-dark');
+
+  // The site's own picture is what is there until another takes its place.
+  await e.panel.getByRole('button', { name: /^Drawing on the back/ }).click();
+  await e.settle();
+  assert.match(await e.panel.locator('.panel-picture').getAttribute('src'), /portrait-back/);
+  await pick(e, () => e.panel.getByRole('button', { name: 'Replace photo' }).click());
+  await e.shot('99-back');
+  await e.panel.getByRole('button', { name: 'Use the usual picture' }).click();
+  await e.settle();
+  assert.equal(await count(e), 2);
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {
   const require = createRequire(process.env.PLAYWRIGHT_FROM ? `${process.env.PLAYWRIGHT_FROM}/` : import.meta.url);
   const { chromium } = require('playwright');
