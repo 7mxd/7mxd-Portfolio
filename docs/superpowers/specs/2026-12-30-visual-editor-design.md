@@ -233,6 +233,12 @@ until the page is loaded again.
 
 **Dates that place an entry** cannot be emptied. Hide or delete the entry instead.
 
+**Dates as shown** follow the start and end, in the same step of undo, until he
+writes them himself. No flag is stored: the text is automatic when it reads
+exactly as its dates would be written ("Apr 2026 — present", or years alone).
+The panel says which it is, and "Follow the dates" goes back to automatic. A
+project has no end date, so only the start of its text follows.
+
 ## Safety
 
 - One `safeUrl` in the renderer allows `https:`, `http:`, `mailto:`, `tel:`,

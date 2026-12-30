@@ -194,7 +194,7 @@ export function buildTimeline({ experience = {}, education = {}, projects = {}, 
 }
 
 /** "Apr 2026", "2018" for a year-only date, "Present" passed through. */
-function spanLabel(value) {
+export function spanLabel(value) {
   const text = String(value ?? '').trim();
   if (/^present$/i.test(text)) return 'Present';
   const match = DATE.exec(text);

@@ -840,6 +840,48 @@ scenarios['a CV of the same name'] = async (open) => {
   assert.equal(await count(e), 0);
 };
 
+scenarios['the shown dates follow'] = async (open) => {
+  const e = await open();
+  const roles = e.data('experience').items.flatMap((company, i) => company.roles.map((role, j) => [role, `experience.items[${i}].roles[${j}]`]));
+  const [, at] = roles.find(([role]) => role.displayDate === 'Apr 2026 — present');
+  const box = (name) => e.panel.getByLabel(name, { exact: true });
+  const words = () => e.part(`${at}.displayDate`).textContent();
+  await e.press(`${at}.displayDate`);
+  await e.panel.getByLabel('Still going').uncheck();
+  await box('End').fill('2026-12');
+  await box('End').press('Tab');
+  await e.settle();
+  assert.equal(await box('Dates as shown').inputValue(), 'Apr 2026 — Dec 2026');
+  assert.equal(await words(), 'Apr 2026 — Dec 2026');
+  await e.shot('110-dates-follow');
+  // His own words stay, and there is a way back.
+  await box('Dates as shown').fill('Spring 2026');
+  await box('Dates as shown').press('Enter');
+  await box('Start').fill('2026-03');
+  await box('Start').press('Tab');
+  await e.settle();
+  assert.equal(await words(), 'Spring 2026');
+  await e.shot('111-dates-own');
+  await e.panel.getByRole('button', { name: 'Follow the dates: Mar 2026 — Dec 2026' }).click();
+  await e.settle();
+  assert.equal(await words(), 'Mar 2026 — Dec 2026');
+
+  // The same in the forms, typed letter by letter and in one step.
+  await e.bar.getByRole('button', { name: 'All fields' }).click();
+  await e.page.locator('#collections').getByRole('button', { name: /Experience/ }).first().click();
+  const path = at.replace('experience.', '');
+  const field = (key) => e.page.locator(`#panel [data-path="${path}.${key}"] input`);
+  await field('endDate').evaluate((node) => { for (let up = node; up; up = up.parentElement) if (up.tagName === 'DETAILS') up.open = true; });
+  await field('endDate').fill('');
+  await field('endDate').pressSequentially('2027-02');
+  assert.equal(await field('displayDate').inputValue(), 'Mar 2026 — Feb 2027');
+  await field('title').fill('A new title');
+  assert.equal(await field('displayDate').inputValue(), 'Mar 2026 — Feb 2027');
+  await e.bar.getByRole('button', { name: 'Undo' }).click();
+  await e.bar.getByRole('button', { name: 'Undo' }).click();
+  assert.equal(await field('displayDate').inputValue(), 'Mar 2026 — Dec 2026', 'one step back');
+};
+
 scenarios['a file whose place is gone'] = async (open) => {
   const e = await open();
   const photos = e.data('projects').items[0].images;
