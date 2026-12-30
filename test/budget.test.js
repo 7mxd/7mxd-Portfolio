@@ -53,23 +53,23 @@ const kb = (n) => `${(n / 1024).toFixed(1)}KB`;
 // came to 41.4KB gzipped and about 112KB parsed. 44KB and 120KB put headroom
 // back for the next change rather than making it pay by deleting comments.
 //
-// 54KB and 144KB since 30 December 2026, by Ahmed's decision: the portrait that
-// spins, the scroll menu and the "now building" banner are three new modules and
-// their styles, on a main that already sat at 42.2KB and 114.3KB. They landed at 50.4KB
-// against a first raise to 50KB; the second, the same day, is the finger swipe,
-// the menu's tap-to-open and some room. He agreed to it on condition that readers
-// do not feel it: 4KB is a few milliseconds, less than a tenth of the portrait.
-const WIRE_BUDGET = 54 * 1024;
-const PARSE_CEILING = 144 * 1024;
+// 100KB and 272KB since 30 December 2026, by Ahmed's decision. The portrait that
+// spins, the scroll menu and the "now building" banner took main from 42.2KB and
+// 114.3KB to about 52KB and 141KB, and he chose one large raise over several
+// small ones, provided readers do not feel it. A limit is not a target: they
+// download what is there, not what is allowed. Filling it would add roughly a
+// quarter of a second on a slow phone connection, so say so before doing that.
+const WIRE_BUDGET = 100 * 1024;
+const PARSE_CEILING = 272 * 1024;
 
-test('CSS plus JS stays inside the 54KB transfer budget', () => {
+test('CSS plus JS stays inside the 100KB transfer budget', () => {
   assert.ok(
     wireBytes <= WIRE_BUDGET,
     `${kb(wireBytes)} gzipped of ${kb(WIRE_BUDGET)} — this is what a reader downloads`,
   );
 });
 
-test('CSS plus JS stays inside the 144KB parse ceiling', () => {
+test('CSS plus JS stays inside the 272KB parse ceiling', () => {
   // Compression hides growth from the transfer budget, so this catches the case
   // the wire number cannot: a lot of highly repetitive code that gzips away to
   // nothing but still has to be read and applied.

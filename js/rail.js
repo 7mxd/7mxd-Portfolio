@@ -7,13 +7,15 @@
 //   open     every name
 //   hidden   visibility: hidden, so it cannot be tabbed into or tapped
 // Where there is a margin beside the column, stopping opens it. Where there is
-// not, names would land on the text being read, so only a tap opens it.
+// not, names would land on the text being read, so only a tap opens it, and
+// data-arrived shows one name for a moment as its section is reached.
 //
 // It adds to the bar's own menu and does not replace it: a menu that exists
 // only while scrolling cannot be found by someone who has not scrolled.
 
 const STILL_MS = 160;     // this long without a scroll event means it stopped
 const LINGER_MS = 2500;
+const ARRIVED_MS = 1600;  // long enough to read one word, then off the text
 const TOP_ZONE = 80;      // px from the top where the bar's menu is enough
 const READING_LINE = 0.35;
 
@@ -39,6 +41,8 @@ export function initRail(doc) {
   const rail = doc.querySelector('.rail');
   const win = doc.defaultView;
   let timer = 0;
+  let arrivedTimer = 0;
+  let last = '';
   const beside = win.matchMedia('(min-width: 64rem)');   // as in css/layout.css
   let hovered = false;
   let wasOpen = false;
@@ -53,6 +57,14 @@ export function initRail(doc) {
   // would then never leave a phone.
   const held = () => hovered || rail.querySelector(':focus-visible');
   const hideSoon = () => later(() => { if (!held()) setState('hidden'); }, LINGER_MS);
+
+  const announce = (current) => {
+    if (current === last) return;
+    last = current;
+    win.clearTimeout(arrivedTimer);
+    rail.toggleAttribute('data-arrived', Boolean(current));
+    arrivedTimer = win.setTimeout(() => rail.removeAttribute('data-arrived'), ARRIVED_MS);
+  };
 
   const markCurrent = () => {
     // Read each time: the admin preview re-renders both the links and sections.
@@ -70,6 +82,7 @@ export function initRail(doc) {
     const line = y + height * READING_LINE;
     const current = currentSection(sections, line, atEnd);
     rail.style.setProperty('--read', readingProgress(sections, line, atEnd).toFixed(3));
+    announce(current);
     for (const link of links) {
       if (link.hash === `#${current}`) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
@@ -81,6 +94,7 @@ export function initRail(doc) {
     if (win.scrollY < TOP_ZONE && !held()) {
       win.clearTimeout(timer);
       setState('hidden');
+      last = '';   // so the first section is named again on the way down
       return;
     }
     markCurrent();

@@ -179,11 +179,12 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   down again. All three moves take 700ms. Closing it is remembered per project id.
 - **Scroll menu.** The nav's sections on the right edge: one line with a stop for
   each, filling continuously as each section is read. No ground and no border,
-  so it must never sit on text. From 64rem the names have the empty margin: the
+  so it must not stay on text. From 64rem the names have the empty margin: the
   current one while scrolling, all of them for about 2.5s after it stops. Below
-  that only the line shows, inside the page gutter; a tap brings the names and
-  fades the page behind them, a second tap picks one. Then hidden and
-  unfocusable. It adds to the hamburger and does not replace it.
+  that only the line shows, inside the page gutter, and each section's name
+  appears beside its stop for 1.6s as the section is reached. A tap brings all
+  the names and fades the page behind them, a second tap picks one. Then hidden
+  and unfocusable. It adds to the hamburger and does not replace it.
 - **Portrait coin.** The photograph in front, a drawing of the same photograph
   behind (`assets/brand/portrait-back.webp`, cropped so the two line up: red and
   white ghutra, agal, no glasses). The logo itself is unchanged. Drag
@@ -260,8 +261,8 @@ Three exceptions, asked for by Ahmed in December 2026:
 ## Constraints
 
 - No build step, no bundler, no runtime dependencies. Plain ES modules.
-- CSS plus JS under **54 KB gzipped**, which is what a reader downloads, with a
-  144 KB uncompressed parse ceiling behind it. Both enforced by
+- CSS plus JS under **100 KB gzipped**, which is what a reader downloads, with a
+  272 KB uncompressed parse ceiling behind it. Both enforced by
   `test/budget.test.js`. It was one 80 KB uncompressed number until that became
   the binding constraint on the project and three pieces of work ended with
   comments being deleted to fit — a comment gzips to roughly a quarter of
