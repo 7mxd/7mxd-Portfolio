@@ -41,7 +41,7 @@ function formatDate(entry) {
  *  reserves for ink (dates and entry titles are ink there too).
  *
  *  Nothing here decides what "kind" a row is — `entry.kindLabel` is expected
- *  to already be the display string (app.js computes it, resolving a
+ *  to already be the display string (all-fields.js computes it, resolving a
  *  milestone's own record for "Certificate"/"Award"/"Volunteering" where
  *  buildTimeline's composed entry only ever says "milestone"), so this stays
  *  a plain map from entry to markup with no knowledge of collections. */
@@ -127,7 +127,7 @@ function sectionsGroup(doc, sections, onSelect) {
  *  order, plus Add entry) followed by the sections that aren't on it.
  *  `onSelect` is called with whichever item was clicked — a timeline entry
  *  (carrying `.source`) or a section descriptor (`{ name, label }`); telling
- *  those apart and opening the right collection is app.js's job, since
+ *  those apart and opening the right collection is all-fields.js's job, since
  *  that's also where resolveEntry and the one-model-per-collection state
  *  live. `onAdd` is called with a TIMELINE_KINDS key. */
 export function renderNav(doc, { sections, entries, onSelect, onAdd }) {

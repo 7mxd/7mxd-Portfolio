@@ -175,38 +175,3 @@ export function renderForm(container, collection, model, ctx) {
     container.appendChild(listCollection(collection, model, ctx));
   }
 }
-
-/** Errors belong beside the control that caused them. The save bar used to show
- *  one path like `experience.items[0].roles[2].title` and leave the reader to
- *  find it. `doc` is a parameter rather than the global `document` for the
- *  same reason `renderField` takes one: a later task renders a second
- *  document for a live preview, and the global isn't safe to assume once
- *  that exists. An error whose path matches no control is silently dropped
- *  (a path composition bug would otherwise ship as a mysteriously blank
- *  error), so a wrong path here is worth chasing down, not shrugging off. */
-export function showErrors(doc, container, errors) {
-  container.querySelectorAll('.field-error').forEach((n) => n.remove());
-  container.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
-  let first = null;
-  for (const err of errors) {
-    const field = container.querySelector(`[data-path="${CSS.escape(err.path)}"]`);
-    if (!field) continue;
-    const msg = doc.createElement('p');
-    msg.className = 'field-error';
-    msg.textContent = err.message;
-    field.appendChild(msg);
-    const control = field.querySelector('input, textarea, select');
-    if (control) control.setAttribute('aria-invalid', 'true');
-    // A record can be collapsed, and a message inside a closed <details> is
-    // not rendered at all: without this, Save would report "3 problems to fix"
-    // and point at nothing, and the focus below would land on a hidden control
-    // and silently stay where it was. Every ancestor is opened, not just the
-    // nearest, because a nested list inside a record is two deep.
-    for (let n = field.parentElement; n; n = n.parentElement) {
-      if (n.tagName === 'DETAILS') n.open = true;
-    }
-    if (!first) first = control || field;
-  }
-  if (first) first.focus?.();
-  return errors.length;
-}

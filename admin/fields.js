@@ -61,14 +61,11 @@ export function writeField(field, record, raw) {
 /** Reorder in place. Out-of-range targets are a no-op rather than an error:
  *  the up control on the first row and the down control on the last one are
  *  ordinary clicks, not mistakes. */
-/** Say that a row was removed, so something above can offer to put it back.
+/** Say that a row was removed, so the page can name it beside an Undo.
  *
- *  Removal is a bare splice with no confirm and no undo anywhere in the admin.
- *  The record's last saved state is one commit back on main, so it is
- *  recoverable, but only by leaving the tool. This event is dispatched from
- *  the still-connected list host and handled once in app.js: a closure-local
- *  undo would die with the next redraw, and blocks-editor.js rebuilds its
- *  whole container, so there is no node down here that reliably survives. */
+ *  Dispatched from the still-connected list host and handled once in
+ *  all-fields.js: blocks-editor.js rebuilds its whole container, so no node
+ *  down here reliably survives to offer the undo itself. */
 export function announceRemoval(host, detail) {
   host.dispatchEvent?.(new CustomEvent('field:removed', { bubbles: true, detail }));
 }
