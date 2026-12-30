@@ -61,6 +61,7 @@ dropped on the next save. `test/admin-roundtrip.test.js` enforces that.
 
 - **All fields** shows every field as a form, including the page title, search
   description and alt text. It shares the same draft.
+- **Dates as shown** follow the start and end dates until you write your own.
 - **Hidden** lists what is hidden, with a button to show it again.
 - **Drafts** stay in this browser until Publish, uploads included. Nothing is
   sent before that.

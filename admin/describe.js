@@ -9,6 +9,7 @@
  *  Pure: no DOM, no network. The answers follow from the data alone.
  */
 import { parseAddress, getIn, paragraphsOf } from './address.js';
+import { datesText, followsDates } from './shown-dates.js';
 import { TIMELINE_KINDS } from './schema.js';
 import { buildTimeline } from '../js/timeline.js';
 import {
@@ -142,6 +143,15 @@ const LABEL_KIND = { kindRole: 'Experience', kindEducation: 'Education', kindPro
 
 const text = (address, label, extra) => ({ address, label, type: 'text', ...extra });
 const date = (address, label, extra) => ({ address, label, type: 'date', ...extra });
+/** Says whether the text follows the dates, and offers the way back when it does not. */
+function shownDates(at, record, kind) {
+  const follows = followsDates(kind, record ?? {});
+  // A project has no end date to write the whole text from.
+  const usual = follows || (kind === 'project' && record?.displayDate) ? '' : datesText(kind, record);
+  return text(`${at}.displayDate`, 'Dates as shown', { usual: usual || undefined,
+    hint: !follows && !record?.displayDate ? 'Not shown on the page.' : !follows ? 'Your own words. A change of dates leaves them as they are.'
+      : kind === 'project' ? 'Follows the start date until you write your own.' : 'Follows the start and end until you write your own.' });
+}
 const flag = (address) => ({ address, value: true, shown: undefined });
 const empty = (address) => ({ address, value: '', shown: undefined });
 const photoFields = (at) => [
@@ -199,7 +209,7 @@ function entryRule(at, data, { titleKey = 'title' } = {}) {
     fields: [
       field(titleKey, 'Title', { required: titleKey === 'title' }),
       org, ...dates,
-      field('displayDate', 'Dates as shown'),
+      shownDates(at, record, kind),
       ...(kind === 'education' ? [field('grade', 'Note'), { address: `${at}.hero`, label: 'Show in the header', type: 'boolean' }] : []),
       ...(isRole || isProject || kind === 'education' ? [] : [field('note', 'Note', { multiline: true })]),
       ...(isProject ? [{ address: `${at}.timeline`, label: 'Show on the timeline', type: 'boolean' }]
@@ -414,7 +424,7 @@ const RULES = [
     sharedWith: record.startsWith('projects') && valueAt(`${up(at)}.timeline`, data) === true ? ['timeline', 'Selected work'] : undefined })]),
   ...['experience.items[].roles[]', 'education.items[]', 'projects.items[]'].map((record) => [`${record}.displayDate`, (at, n, data) => ({
     name: 'Dates', kind: 'text', parents: [up(at)], text: { address: at },
-    fields: [text(at, 'Dates as shown'), date(`${up(at)}.startDate`, 'Start', {
+    fields: [shownDates(up(at), valueAt(up(at), data), record.startsWith('exp') ? 'job' : record.startsWith('edu') ? 'education' : 'project'), date(`${up(at)}.startDate`, 'Start', {
       required: !record.startsWith('edu') && !(record.startsWith('projects') && valueAt(`${up(at)}.timeline`, data) !== true) }),
       ...(record.startsWith('projects') ? [] : [date(`${up(at)}.endDate`, 'End',
         { present: record.startsWith('exp'), required: record.startsWith('edu') })])],

@@ -3,7 +3,7 @@
  *  admin/describe.js and everything it does goes through admin/edits.js. */
 import { blockTypesForScope } from './blocks-model.js';
 import { defaultText, describe, shownText, valueAt, viewOf } from './describe.js';
-import { addTo, createTextSession, edit, fontWarning, keepPlace, matchMenu, moveBy, remove, setBold, show } from './edits.js';
+import { addTo, createTextSession, edit, fontWarning, keepPlace, matchMenu, month, moveBy, remove, setBold, show } from './edits.js';
 import { createIconPicker } from './icon-picker.js';
 import { uploadRule } from './lib.js';
 import { pickAndUpload } from './media.js';
@@ -105,7 +105,9 @@ export function createPanel(host, ctx) {
     const own = valueAt(field.address, store.data);
     const node = wrap({ ...field, hint: field.hint ?? (field.type === 'url' ? opens(value) : undefined), error: check(value) || undefined }, input, id, [
       usual && own !== undefined && own !== usual && !rule.item && !(part.actions ?? []).some((action) => action.address === field.address) ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|usual`,
-        text: `Use the usual words: ${short(usual, 30)}`, onclick: () => { edit(store, field.address, undefined); ctx.announce('Usual words back.'); } }) : null]);
+        text: `Use the usual words: ${short(usual, 30)}`, onclick: () => { edit(store, field.address, undefined); ctx.announce('Usual words back.'); } }) : null,
+      field.usual ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|dates`, text: `Follow the dates: ${field.usual}`,
+        onclick: () => { edit(store, field.address, field.usual); ctx.announce(`Dates as shown: ${field.usual}.`); } }) : null]);
     const error = node.querySelector('.field-error');
     const font = part.text?.address === field.address && part.font;
     const letters = font && make('p', { class: 'panel-note', role: 'status' });
@@ -153,14 +155,23 @@ export function createPanel(host, ctx) {
         problem = { key: field.address, message: 'This date places the entry on the timeline, so it cannot be empty. Hide or delete the entry to take it off the page.' };
       } else {
         problem = null;
-        edit(store, field.address, text || (field.present ? 'Present' : undefined));
+        setDate(field, text || (field.present ? 'Present' : undefined));
       }
       refresh();
     };
     input.addEventListener('change', save);
     return wrap({ ...field, hint: field.hint ?? 'Year and month, like 2026-05.' }, input, id, [field.present ? checkbox(`${field.address}|present`, 'Still going', now, (on) => {
-      edit(store, field.address, on ? 'Present' : String(new Date().getFullYear()));
+      setDate(field, on ? 'Present' : month(new Date()));
     }) : null]);
+  }
+
+  /** The shown dates may follow, in another field: say so to who cannot see it. */
+  function setDate(field, value) {
+    const shown = field.address.replace(/[^.]+$/, 'displayDate');
+    const before = valueAt(shown, store.data);
+    edit(store, field.address, value);
+    const after = valueAt(shown, store.data);
+    if (after !== before) ctx.announce(`Dates as shown: ${after}.`);
   }
 
   function checkbox(key, label, checked, onChange) {

@@ -7,6 +7,7 @@
 import { deepEqual } from './lib.js';
 import { normalise } from './forms-model.js';
 import { getCollection } from './schema.js';
+import { followShownDates } from './shown-dates.js';
 import { diffChanges, revertChange, derivedDescription } from './changes.js';
 import { parseAddress, formatAddress, fieldAt, getIn, setIn, insertIn, paragraphsOf, setParagraph,
   insertParagraph, moveParagraph } from './address.js';
@@ -71,7 +72,12 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft, l
       && Object.values(entry.files).every(({ before, after }) => deepEqual(before, after))) past.pop();
   }
 
-  function commit(next, { type, address, undoTo = address, redoTo = address, key, label, part }) {
+  /** The files of the open step as they were before it. */
+  const stepStart = () => Object.fromEntries(Object.entries(step.entry.files).map(([name, { before }]) => [name, before]));
+
+  function commit(edited, { type, address, undoTo = address, redoTo = address, key, label, part }) {
+    const same = !batch && key !== undefined && step?.key === key;
+    const next = freeze(followShownDates(data, edited, same ? { ...data, ...stepStart() } : data));
     const settled = locked.includes('settings') ? next : followDescription(data, next);
     const names = touched(data, settled).filter((name) => !deepEqual(data[name], settled[name]));
     // Putting a locked file back to what it was is always allowed.
@@ -86,7 +92,6 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft, l
       if (names.length) { data = settled; batch.address ??= address; }
       return;
     }
-    const same = key !== undefined && step?.key === key;
     if (!same) endStep();
     if (!names.length) return;
     data = settled;

@@ -44,6 +44,24 @@ export function createAllFields(ctx) {
     if (loadErrors[name]) return;
     mine = true;
     try { store.replace(name, modelToData(getCollection(name), models[name]), { step }); } finally { mine = false; }
+    showDates(name);
+  }
+
+  /** The shown dates follow the start and end. The form is being typed in, so
+   *  only that value and its box change. */
+  function showDates(name) {
+    const walk = (record, saved, path) => {
+      if (!record || !saved) return;
+      for (const [key, value] of Object.entries(saved)) {
+        const at = /^\d+$/.test(key) ? `${path}[${key}]` : path ? `${path}.${key}` : key;
+        if (key === 'displayDate' && record[key] !== value) {
+          record[key] = value;
+          const box = current?.name === name && [...panel.querySelectorAll('[data-path]')].find((node) => node.dataset.path === at)?.querySelector('input');
+          if (box) box.value = value;
+        } else if (['items', 'roles'].includes(key) || /^\d+$/.test(key)) walk(record[key], value, at);
+      }
+    };
+    if (['experience', 'education', 'projects'].includes(name)) walk(models[name], store.data[name], '');
   }
 
   // --- The list on the left -----------------------------------------------------------

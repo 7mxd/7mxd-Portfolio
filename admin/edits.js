@@ -10,6 +10,7 @@ import { formatAddress, parseAddress, setIn, paragraphsOf } from './address.js';
 import { describe, valueAt, shownText, sameDate } from './describe.js';
 import { newBlock } from './blocks-model.js';
 import { deepEqual } from './lib.js';
+import { datesText } from './shown-dates.js';
 import { newRecordFor, placeRecord } from './timeline-edit.js';
 import { SECTION_IDS, DEFAULT_HEADINGS, sectionOrder } from '../js/render.js';
 
@@ -166,7 +167,7 @@ function uniqueId(base, data) {
   return id;
 }
 
-const month = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+export const month = (now) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
 function blockFor(registry, type) {
   const block = pruned(newBlock(registry, type));
@@ -210,6 +211,7 @@ export function addTo(store, { list, make, kindKey }, { type, registry, photo, i
   const seed = { id: uniqueId(title.toLowerCase().replace(/ /g, '-'), store.data),
     ...(key === 'education' ? { degree: title, institution: 'New organisation', startDate: date, endDate: date }
       : ['job', 'project'].includes(key) ? { title, startDate: date } : { title, date }) };
+  if (seed.startDate) seed.displayDate = datesText(key, seed);
   const record = pruned(newRecordFor(key, seed));
   if (make === 'work') delete record.timeline;
   if (make === 'role') return put(record);
