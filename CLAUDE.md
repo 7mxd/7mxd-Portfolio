@@ -7,7 +7,7 @@ Static personal portfolio hosted on Vercel. Pure HTML/CSS/JS, no framework, no b
 - HTML / CSS / Vanilla JS (ES2020+, loaded as ES modules from `js/main.js`)
 - Data in `data/`: `profile.json`, `summary.json`, `education.json`, `experience.json`, `skills.json`, `projects.json`, `settings.json`, plus `milestones.json`, `metrics.json`, and `blocks-registry.json`
 - Images and logos in `assets/`
-- Hosted on Vercel at the custom domain www.7mxd.me. A lightweight admin UI lives under `admin/`.
+- Hosted on Vercel at the custom domain www.7mxd.me. The visual editor lives under `admin/`: the page itself, edited in place, published as a commit to `main`.
 
 ## Running locally
 
@@ -20,8 +20,8 @@ python -m http.server 8000
 
 ## Important conventions
 
-- **Content is data, not code.** Copy, project lists, experience dates live in `data/*.json`. Do not hard-code strings in HTML or JS, extend the JSON schema instead. (See "Content vs. interface" under Design Context for exactly where that line falls.)
-- **Section visibility** is controlled by `data/settings.json` (each section has an `enabled` flag).
+- **Content is data, not code.** Copy, project lists, experience dates live in `data/*.json`. Do not hard-code strings in HTML or JS, extend the JSON schema instead. Headings and labels are data too, with defaults in `js/render.js`. (See "Content vs. interface" under Design Context for exactly where that line falls.)
+- **Section order, headings and on/off** are controlled by `data/settings.json`: `sectionOrder`, `sections.<id>.heading` and `sections.<id>.enabled`. The hero always comes first. A section missing from `sectionOrder` follows in its usual place.
 - **Accessibility is non-negotiable.** Existing foundations include skip link, `prefers-reduced-motion`, `prefers-contrast: high`, keyboard-usage detection (`html.using-keyboard`), screen-reader announcements for theme/menu changes. Preserve all of these across any redesign.
 - **Both themes must work.** Light is primary; dark mode is a derived palette, not an afterthought.
 - **Print styles matter.** A recruiter printing the page should still get a clean one-page document.
@@ -100,22 +100,36 @@ three respect `prefers-reduced-motion`. See DESIGN.md before adding a fourth.
 
 ### Content vs. interface
 
-"Content is data, not code" (above) has a precise boundary, ruled explicitly
-because earlier work kept re-litigating it:
+Ahmed changed this rule in December 2026, with the visual editor. Labels used to
+be fixed in code. Now almost every word a visitor sees is data he can edit.
 
 - **Author's content lives in `data/*.json`.** Anything Ahmed writes about
-  himself — experience and education bullets, project descriptions, dates,
-  the summary, milestone and metric copy. If it reads as something *he*
-  said, it is data.
-- **Structural interface labels live in HTML/JS.** Section headings ("Work",
-  "Skills"), navigation labels, button and link affordances ("Download CV",
-  "View on GitHub"), and anything else that names a piece of UI rather than
-  describing Ahmed. These do not become a JSON field just because the
-  content-is-data rule exists; a label is not content, it is chrome.
+  himself: bullets, project descriptions, dates, the summary, milestone and
+  metric copy.
+- **Headings, menu items, button and link labels are data with a default in
+  code.** Today's words are in `DEFAULT_LABELS` and `DEFAULT_HEADINGS` in
+  `js/render.js`. His own words go in `settings.labels.<key>`,
+  `settings.sections.<id>.heading` and `settings.nav[].label`. A link or banner
+  keeps its label with the link or banner.
+- **Missing means the default. An empty string means show nothing.** Two
+  exceptions. The labels in `NEVER_EMPTY` (skip link, menu button, theme switch,
+  banner close, coin) fall back to the default, because a control needs a name.
+  An emptied heading keeps its default name for screen readers only.
+- **Hiding is `hidden: true`**, left out of the file when the thing is shown.
+- **Still fixed in code:** the footer's copyright year, text worked out from
+  dates (year badges, spans, the "Updated" date), the icons on the menu, theme
+  and close buttons, and the landmark names in `index.html`.
 
-When in doubt: would this string still make sense on a completely different
-person's site with the JSON swapped in? If yes, it is an interface label. If
-it depends on who Ahmed is or what he did, it is content.
+A new fixed word goes in `DEFAULT_LABELS`, not straight into the markup.
+
+A new element on the page needs three things, or the editor cannot reach it:
+
+1. Its data address, stamped in the renderer with `mark(address)` or
+   `mark.el(element, address)`. Published pages carry no stamps.
+2. Its field in `admin/schema.js`. The editor rebuilds each file from that
+   schema, so **an undeclared field is deleted on the next save**.
+   `test/admin-roundtrip.test.js` guards this.
+3. Its entry in `admin/describe.js`: name, controls and actions.
 
 ### Content rules
 

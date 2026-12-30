@@ -1,6 +1,6 @@
 # Visual editor: edit the portfolio on the page itself
 
-Status: approved by Ahmed on 2026-12-30.
+Status: approved by Ahmed on 2026-12-30. Built, awaiting merge.
 Mockups: [desktop link](2026-12-30-visual-editor-mockups/desktop-link.png),
 [desktop section heading](2026-12-30-visual-editor-mockups/desktop-heading.png),
 [desktop publish](2026-12-30-visual-editor-mockups/desktop-publish.png),
@@ -77,15 +77,16 @@ parents ("Selected work › SkySolver › App Store link"), and each parent can 
 pressed. Escape goes up one level, then deselects.
 *Why: nested things are otherwise hard to reach, above all on touch.*
 
-**Controls.** On desktop, a panel beside the element, never over it, flipping
-sides when there is no room. On a phone, a bottom sheet of at most half the
+**Controls.** On desktop, a panel beside the element: right, then left, below,
+above. When none has room it docks at the right edge, in the corner that covers
+least of the element. On a phone, a bottom sheet of at most half the
 height that leaves the page scrollable, with the element scrolled above it. One
 sheet at a time; it has a Close button.
 *Why: NN/g advises against stacked sheets, and a page that stays visible is the
 point of editing in place.*
 
 **Text.** On desktop, one click selects and puts the cursor in the text. On a
-phone the first tap selects and a second tap, or "Edit text", opens the
+phone the first tap selects and a second tap, or "Type in the page", opens the
 keyboard, so exploring does not keep raising it. Enter finishes a single line,
 Escape cancels. Text is plain: pasted formatting is dropped.
 
@@ -110,7 +111,7 @@ see is what visitors get.
 field is one step. Hiding or deleting also shows "Banner hidden. Undo".
 
 **Shared elements.** Selecting the name says "Also shown in: top bar, footer".
-The top bar's name offers "Use a different name here". Hero and Contact links are
+The same panel offers "Use a different name in the top bar". Hero and Contact links are
 one list and say so.
 
 **Derived text.** The "Updated" date, pill dates and year badges come from other
@@ -120,7 +121,7 @@ data. Selecting one says where from and has a button to go there.
 tab so the editor is never lost. The theme switch does not change the theme
 remembered for the public site in this browser.
 
-**Widths.** Phone is a true 375 px frame. Desktop fills the window; under
+**Widths.** Phone is a true 375 px frame, or the phone's own width on a phone. Desktop fills the window; under
 1024 px wide it is a 1280 px page scaled down.
 
 **All fields.** Today's forms, unchanged in reach, sharing the same draft, undo
@@ -157,21 +158,25 @@ take the live one. It never overwrites silently.
 ## Data changes
 
 **Rule: a missing value means today's words.** An empty string saved in one of
-these fields means "show nothing". On/off is stored as `hidden: true` and left
+these fields means "show nothing". The names of controls (skip link, menu button,
+theme switch, banner close, coin) fall back to today's words instead, and an
+empty heading keeps its name for screen readers. On/off is stored as `hidden: true` and left
 out when shown. `admin/forms-model.js` must learn both, because today it drops
 empty strings and writes `false` for every missing yes/no, which would rewrite
 files nobody edited. The existing `enabled` flags stay as they are.
 
 | Data | New fields |
 |---|---|
-| `profile.nowBuilding` | `leadIn`, `linkLabel`, `icon` |
+| `profile.nowBuilding` | `leadIn`, `linkLabel`, `icon`, `linkHidden` |
 | `settings.topBar` | `hidden`, `name`, `logo` (image) |
 | `settings.sections.<id>` | `heading` |
 | `settings.sectionOrder` | list of section ids; unknown ids ignored, missing ones added in today's order |
 | `settings.nav[]` | `hidden` |
 | `settings.labels` | the other fixed words, one key each |
 | `profile.links[]` | `label` (Contact's left column), `text` (Contact's right column; missing means the address without `https://`), `heroText` (missing means `label`), `url`, `icon`, `hidden` |
-| `profile.photoBack` | image on the back of the coin |
+| `profile.portrait` | `hidden` |
+| `profile.photoBack` | image on the back of the coin, `hidden` |
+| `settings.cv` | `icon`, `hidden`, `updatedHidden` |
 | project `links.items[]` | `label`, `url`, `icon`, `hidden`, `workOnly` |
 | role, education and milestone `linkItems[]` | `label`, `url`, `icon`, `hidden` |
 | role, project and milestone "Read more" | `readMore.{label,icon,hidden}` |
@@ -242,10 +247,11 @@ In a browser, with the fake client: the App Store example at both widths and
 themes, then hide the banner and undo; keyboard only; a phone-size run. Public
 page screenshots before and after at 375 and 1280 px in both themes must match.
 
-The budget limits do not change. The public side is expected to grow by about
-2 KB compressed.
+The budget limits do not change. The public side grew more than the 2 KB
+first expected: public CSS and JS are 60.9 KB gzipped and 167.9 KB raw, up from
+52.6 and 142.7.
 
-`CLAUDE.md` ("Content vs. interface"), `DESIGN.md` and `README.md` change to say
+`CLAUDE.md` ("Content vs. interface"), `DESIGN.md` and `README.md` now say
 that headings and labels are editable, with today's words as defaults in code.
 
 ## Left to the builder

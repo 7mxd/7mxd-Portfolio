@@ -169,18 +169,25 @@ an entry.
 
 No card grids. Sections are separated by a single hairline rule, not by boxes.
 
+The hero comes first. The other sections can be put in any order, renamed or
+turned off. A heading left empty is not drawn, but screen readers still get the
+section's usual name.
+
 ## Components
 
 - **Nav.** Sticky, translucent with a backdrop blur, hairline bottom rule. Logo
   mark sized by height with width following, since the artwork is a half-face
   and forcing it into a square box pays for empty columns. Collapses to a
-  hamburger below 46rem. It can be hidden: the skip link stays, the theme switch
+  hamburger below 46rem. The logo and the name can each be changed or hidden, and
+  the bar can use a different name from the hero. The whole bar can be hidden too: the skip link stays, the theme switch
   moves to the footer, and the banner hangs from the top of the page.
 - **Now building.** A shade hanging from the bar with a curved lower edge, on
   `--accent-plate`. It reserves its space, so it never covers the portrait.
   Scrolling down rolls it back up behind the bar; the top of the page lets it
-  down again. All three moves take 700ms. Closing it is remembered per project id.
-- **Scroll menu.** The nav's sections on the right edge: one line with a stop for
+  down again. All three moves take 700ms. The lead-in, link label and icon can be
+  changed. Closing it is remembered per project id.
+- **Scroll menu.** The nav's sections on the right edge, always in the page's
+  order even when the menu's order differs: one line with a stop for
   each, filling continuously as each section is read. No ground and no border,
   so it must not stay on text. From 64rem the names have the empty margin: the
   current one while scrolling, all of them for about 2.5s after it stops. Below
@@ -193,7 +200,8 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   white ghutra, agal, no glasses). The logo itself is unchanged. Drag
   turns it, a tap or Enter flips it, a vertical swipe still scrolls. A finger on a
   Mac's touchscreen arrives as sideways scrolling, so that turns it too. Reduced
-  motion swaps sides instantly; print shows the photograph only.
+  motion swaps sides instantly; print shows the photograph only. Without the drawing the
+  photograph does not turn.
 - **Hero.** Portrait beside the text, tops aligned. The portrait is a circle,
   `object-fit: cover` at `object-position: 50% 18%` because the source is a
   tall portrait and a centred square crop cuts the chin. One ring, drawn as a
@@ -204,7 +212,11 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   component only ever read as two rings in dark, by accident. Below it: name,
   Arabic name at `dir="rtl"`, role line, tagline, availability plate, Download
   CV with its "Updated" caption, then three pill rows (organisations with their
-  spans set into the border, fields, tools), contact links.
+  spans set into the border, fields, tools), contact links. The links are one
+  list shared with the Contact section. The fixed words can be changed or
+  hidden.
+- **Link icons.** Chosen from the address unless set: none, a built-in icon, or
+  an uploaded one.
 - **Availability.** The one statement on a plate: `--accent-plate` with a
   `--rule-accent` hairline and a 0.375rem radius, no motion. It was deliberately
   unmarked, on the reasoning that a chip reads as a fourth pill and a dot is
@@ -262,6 +274,31 @@ Three exceptions, asked for by Ahmed in December 2026:
   landed, so only one thing moves at a time. After that it moves only when
   the reader moves it.
 - **The scroll menu** fades in while the page scrolls and out afterwards.
+
+## Editor
+
+The canvas is the public page in a frame, drawn by the site's own renderer.
+There is no second version of the page to keep in step. Every editing control
+sits outside the frame, so the page never carries editor styling.
+
+- **Outline.** Hover and selection are outlines drawn over the frame. They never
+  move the page. The selected piece shows its name and its parents, and each
+  parent can be pressed.
+- **Panel.** Beside the selected piece: right, then left, below, above. When none
+  has room it docks at the right edge, in the corner that covers least of it.
+- **Phone sheet.** Under 700px the panel is a bottom sheet of at most half the
+  height. The page shrinks to the space above it. The sheet goes away while
+  typing in the page.
+- **Text.** A click types in place. On touch the first tap selects and the second
+  types, so exploring does not raise the keyboard.
+- **Order.** Move up and Move down buttons, no dragging. Timeline entries follow
+  their dates.
+- **Edit and View.** View removes the outlines and the page works as it does for
+  a visitor.
+- **Hidden pieces.** Not drawn, so the page always looks as it will be published.
+  The toolbar counts them and lists them with a Show button.
+- **Publish list.** Every change in words, grouped by section, each with Revert.
+  Problems that must be fixed block it. Warnings do not.
 
 ## Constraints
 
