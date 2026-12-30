@@ -39,6 +39,12 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
       ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "script-src 'none'; object-src 'none'" }
+      ]
     }
   ]
 }

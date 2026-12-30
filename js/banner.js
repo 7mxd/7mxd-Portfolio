@@ -10,6 +10,16 @@ export function isLifted(scrollY, lifted) {
   return scrollY > (lifted ? 8 : 24);
 }
 
+/** Where a keyboard reader goes when the banner closes: the start of the bar, or
+ *  the main content on a page that hides the bar or its logo and name. */
+export function focusTarget(doc) {
+  const home = doc.querySelector('.nav-mark');
+  if (home && !home.hidden && !doc.querySelector('.site-nav-wrap')?.hidden) return home;
+  const main = doc.getElementById('main');
+  main.setAttribute('tabindex', '-1');
+  return main;
+}
+
 /** Call straight after renderAll. Resolves when the banner has finished
  *  dropping, or at once when there is nothing to wait for. */
 export async function initBanner(doc) {
@@ -20,7 +30,7 @@ export async function initBanner(doc) {
     if (!event.target.closest('.now-close')) return;
     host.hidden = true;
     // The focused button has just gone. A keyboard click has detail 0.
-    if (event.detail === 0) doc.querySelector('.nav-mark').focus({ preventScroll: true });
+    if (event.detail === 0) focusTarget(doc).focus({ preventScroll: true });
   });
 
   // On a wide screen it sticks under the bar, so leaving is a move of its own.

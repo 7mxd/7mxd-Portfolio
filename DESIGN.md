@@ -174,7 +174,8 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
 - **Nav.** Sticky, translucent with a backdrop blur, hairline bottom rule. Logo
   mark sized by height with width following, since the artwork is a half-face
   and forcing it into a square box pays for empty columns. Collapses to a
-  hamburger below 46rem.
+  hamburger below 46rem. It can be hidden: the skip link stays, the theme switch
+  moves to the footer, and the banner hangs from the top of the page.
 - **Now building.** A shade hanging from the bar with a curved lower edge, on
   `--accent-plate`. It reserves its space, so it never covers the portrait.
   Scrolling down rolls it back up behind the bar; the top of the page lets it

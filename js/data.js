@@ -95,8 +95,13 @@ export function normalizeSiteImages(data) {
       ? { ...section, items: section.items.map((item) => ({ ...item, images: normalizeList(item.images) })) }
       : section;
 
+  // The portrait can be hidden without losing its place in the data.
+  const portrait = (image) => (image.hidden
+    ? { ...normalizeImage(image), hidden: true }
+    : normalizeImage(image));
+
   const profile = data && data.profile
-    ? { ...data.profile, portrait: data.profile.portrait ? normalizeImage(data.profile.portrait) : data.profile.portrait }
+    ? { ...data.profile, portrait: data.profile.portrait ? portrait(data.profile.portrait) : data.profile.portrait }
     : data && data.profile;
 
   const experience = data && data.experience && Array.isArray(data.experience.items)

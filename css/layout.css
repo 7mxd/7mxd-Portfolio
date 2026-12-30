@@ -40,6 +40,8 @@
 .nav-mark-icon {
   height: 2.25rem;
   width: auto;
+  max-width: 9rem;
+  object-fit: contain;
 }
 .nav-mark-name {
   white-space: nowrap;
@@ -156,6 +158,8 @@ main {
   font-size: var(--text-sm);
   color: var(--ink-muted);
 }
+/* The theme switch comes here when the bar is hidden. */
+.site-footer .theme-toggle { margin: var(--space-4) 0 0; }
 
 /* The "now building" banner: a shade let down from under the bar, with a curved
    lower edge. It holds its space from the first paint and only its card moves,
@@ -194,6 +198,7 @@ main {
 .now-building[data-landed] .now-card { animation: none; }
 @media (min-width: 64rem) {
   .now-building { position: sticky; top: 3.8125rem; }   /* the bar's height */
+  .site-nav-wrap[hidden] ~ .now-building { top: 0; }
   .now-building[data-lifted] .now-card {
     animation: none;
     transform: translateY(-110%);
@@ -214,7 +219,7 @@ main {
 .now-short { display: none; }
 .now-text { margin: 0; text-align: center; text-wrap: balance; }
 .now-text a { margin-left: var(--space-1); white-space: nowrap; }
-.now-text svg { width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.125em; }
+.now-text .link-icon { width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.125em; }
 .now-close {
   flex: none;
   display: inline-flex;

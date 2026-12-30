@@ -317,7 +317,7 @@
   .cv-button:hover { background: var(--accent-strong); }
 }
 .cv-button:active { background: var(--accent-strong); color: var(--ground); }
-.cv-button svg { width: 1.05rem; height: 1.05rem; flex: none; }
+.cv-button svg, .cv-button img { width: 1.05rem; height: 1.05rem; flex: none; }
 .cv-button span { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .cv-button { transition: none; } }
 
@@ -387,6 +387,8 @@
      on the baseline it shares. */
   transform: translateY(0.5px);
 }
+/* An uploaded icon: in the line, as the drawn ones are, though images are blocks. */
+img.link-icon { display: inline-block; object-fit: contain; }
 /* The outbound marker is a signal, not a brand: smaller and quieter than a
    logo, and it follows the label rather than leading it. */
 .link-icon.is-external {
@@ -779,6 +781,7 @@
 .block-metric-label { font-weight: 400; }
 
 .block-link { font-family: var(--font-meta); font-size: var(--text-sm); }
+.block-link .link-icon, .block-thesis .link-icon { margin-right: 0.35em; vertical-align: -0.125em; }
 
 .block-honor {
   font-family: var(--font-meta);

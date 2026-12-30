@@ -1,5 +1,79 @@
-import { escapeHtml, renderBlocks, imageMarkup, srcsetAttr } from './blocks.js';
+import { escapeHtml, renderBlocks, imageMarkup, srcsetAttr, safeUrl, markedText } from './blocks.js';
 import { heroOrgs } from './timeline.js';
+
+export { safeUrl };
+
+/** The page's fixed words. `settings.labels` holds any that have been changed:
+ *  a missing one reads as here, and an empty one is not shown. */
+export const DEFAULT_LABELS = {
+  skipLink: 'Skip to main content', menuButton: 'Menu', themeSwitch: 'Dark mode',
+  bannerClose: 'Close this banner', coinHint: 'Drag to spin',
+  coinFlip: 'Show the drawing of the portrait',
+  downloadCv: 'Download CV', cvUpdated: 'Updated',
+  skillsLegend: 'Bold marks the ones used most.', readMore: 'Read more',
+  // "Experience", not "Work": the page already has a Work section and it holds
+  // projects, so a role labelled Work would point at the wrong one. It is also
+  // the word the data file uses, and it sits with Education rather than against it.
+  kindRole: 'Experience', kindEducation: 'Education', kindProject: 'Project',
+  kindCertification: 'Certificate', kindAward: 'Award', kindVolunteering: 'Volunteering',
+  thesis: 'Thesis', method: 'Method',
+};
+
+/** Controls a screen reader knows only by these words, so they are never empty. */
+const NEVER_EMPTY = new Set(['skipLink', 'menuButton', 'themeSwitch', 'bannerClose', 'coinFlip']);
+
+export const DEFAULT_HEADINGS = {
+  about: 'About', path: 'The path so far', numbers: 'By the numbers',
+  work: 'Selected work', skills: 'Skills', contact: 'Contact',
+};
+
+/** The sections that can be moved, in their usual order. The hero always leads. */
+export const SECTION_IDS = Object.keys(DEFAULT_HEADINGS);
+
+/** The order to draw the sections in. An id the page does not know is ignored,
+ *  and one the list leaves out follows in its usual order. */
+export function sectionOrder(settings) {
+  const asked = Array.isArray(settings?.sectionOrder) ? settings.sectionOrder : [];
+  return [...new Set([...asked.filter((id) => SECTION_IDS.includes(id)), ...SECTION_IDS])];
+}
+
+/** Marking, for the visual editor.
+ *
+ *  renderAll can be given `mark(address)`, which returns an attribute string
+ *  that begins with a space. It is put on every element the editor can change.
+ *  `mark.el(element, address)` does the same for the elements that index.html
+ *  already holds. Published, nothing is marked and no element is added.
+ *
+ *  An address is the value's place in the data FILE, counted before anything
+ *  hidden is dropped or sorted: `experience.items[0].roles[1].bullets[2]`. It
+ *  may name a value that is not in the file yet, because the page draws a
+ *  default there. One string drawn in parts takes `#n`: `summary.content#1` is
+ *  the second of its paragraphs, counting only the ones with text.
+ *
+ *  Both are held here for the length of one renderAll and then dropped. */
+const NO_MARK = Object.assign(() => '', { el() {} });
+let mark = NO_MARK;
+let settings = {};
+
+/** One of the fixed words, as text. */
+function word(key) {
+  const own = settings.labels?.[key];
+  if (own == null || (NEVER_EMPTY.has(key) && !String(own).trim())) return DEFAULT_LABELS[key];
+  return String(own);
+}
+
+const part = (address, html) => markedText(mark, address, html);
+/** The same for a word from settings.labels. */
+const labelPart = (key) => part(`settings.labels.${key}`, escapeHtml(word(key)));
+
+/** The same as an attribute's value, where no element can go. */
+const labelText = (key) => escapeHtml(word(key));
+
+/** Mark an <svg> or <img> that is already a string. */
+const stamp = (html, address) => html.replace(/^<(svg|img)/, (tag) => tag + mark(address));
+
+/** Everything not hidden, with its index in the file. */
+const visible = (list) => (list ?? []).map((item, index) => [item, index]).filter(([item]) => item && !item.hidden);
 
 /** How wide a gallery image actually renders, per context and per slot.
  *
@@ -34,8 +108,13 @@ const GALLERY_SLOTS = {
 /** The hero portrait is 11rem wide, 8rem below the 40rem breakpoint. */
 const PORTRAIT_SIZES = '(max-width: 40rem) 8rem, 11rem';
 
-function heading(id, text) {
-  return `<h2 class="section-heading" id="${id}-heading">${escapeHtml(text)}</h2>`;
+/** An empty heading is not shown, but the section still needs its name. */
+function heading(id) {
+  const own = settings.sections?.[id]?.heading ?? DEFAULT_HEADINGS[id];
+  const attrs = mark(`settings.sections.${id}.heading`);
+  return String(own).trim()
+    ? `<h2 class="section-heading" id="${id}-heading"${attrs}>${escapeHtml(own)}</h2>`
+    : `<h2 class="sr-only" id="${id}-heading"${attrs}>${DEFAULT_HEADINGS[id]}</h2>`;
 }
 
 /** Link icons.
@@ -81,25 +160,123 @@ const ICONS = {
     + `<path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"></path></svg>`,
 };
 
-/** The icon a link earns. `kind` names it where the destination is known from
- *  the data (a project's App Store or website URL); everything else is inferred
- *  from the href, and anything outbound with no better mark gets the arrow. */
-function outboundIcon(href, kind) {
-  if (kind && ICONS[kind]) return ICONS[kind];
-  const url = String(href ?? '');
-  if (/^https?:\/\/(www\.)?linkedin\.com/i.test(url)) return ICONS.linkedin;
-  if (/^https?:\/\/(www\.)?github\.com/i.test(url)) return ICONS.github;
-  if (/^mailto:/i.test(url)) return ICONS.mail;
-  if (/^https?:\/\/apps\.apple\.com\//i.test(url)) return ICONS.apple;
-  if (/^https?:\/\/play\.google\.com\//i.test(url)) return ICONS.android;
-  if (/\.pdf$/i.test(url)) return ICONS.doc;
-  if (url.startsWith('#')) return ICONS.down;
-  return /^https?:/i.test(url) ? ICONS.external : '';
+/** Every built-in icon, for the editor's picker. */
+export const ICON_NAMES = Object.keys(ICONS);
+
+/** The icon a link earns when none is chosen, or '' for none. `kind` is what the
+ *  data already knows about it: the name of an icon, or `project` for a link in
+ *  Selected Work, where a plain web address is a web app. Everything else is
+ *  read from the address, and anything outbound with no better mark gets the
+ *  arrow. */
+export function automaticIcon(url, kind) {
+  if (kind && Object.hasOwn(ICONS, kind)) return kind;
+  const href = String(url ?? '');
+  if (/^https?:\/\/(www\.)?linkedin\.com/i.test(href)) return 'linkedin';
+  if (/^https?:\/\/(www\.)?github\.com/i.test(href)) return 'github';
+  if (/^mailto:/i.test(href)) return 'mail';
+  if (/^https?:\/\/apps\.apple\.com\//i.test(href)) return 'apple';
+  if (/^https?:\/\/play\.google\.com\//i.test(href)) return 'android';
+  if (/\.pdf$/i.test(href)) return 'doc';
+  if (href.startsWith('#')) return 'down';
+  if (!/^https?:/i.test(href)) return '';
+  return kind === 'project' ? 'window' : 'external';
 }
 
-/** An anchor with its icon, for the rows where links sit together. */
-function iconLink(href, label, kind) {
-  return `<a href="${escapeHtml(href)}">${outboundIcon(href, kind)}<span>${escapeHtml(label)}</span></a>`;
+/** An uploaded icon. It is only ever an image, so a script in an SVG stays dead. */
+const iconFile = (value) => {
+  const path = safeUrl(value) ?? '';
+  return /^\/?assets\/icons\/[^?#]+$/.test(path) && !path.includes('..') ? path : '';
+};
+
+/** An icon by its name or by the path of an uploaded one; '' for anything else. */
+export function iconMarkup(icon) {
+  if (Object.hasOwn(ICONS, icon ?? '')) return ICONS[icon];
+  const file = iconFile(icon);
+  return file ? `<img class="link-icon" src="${escapeHtml(file)}" alt="" width="24" height="24" decoding="async">` : '';
+}
+
+/** What a link shows: the saved choice, `none` for nothing, and Automatic for a
+ *  missing choice or one the page does not know. `fallback` stands in for
+ *  Automatic where the page has its own drawing. */
+function chosenIcon(choice, url, { kind, address, fallback } = {}) {
+  if (choice === 'none') return '';
+  const html = iconMarkup(choice) || (fallback ?? iconMarkup(automaticIcon(url, kind)));
+  return stamp(html, address);
+}
+
+/** An address as a reader would say it. Derived from the link itself, so it can
+ *  never drift out of step with it the way a hand-typed copy could. */
+function displayUrl(url) {
+  return String(url ?? '').replace(/^(mailto:|tel:|https?:\/\/(www\.)?)/i, '').replace(/\/+$/, '');
+}
+
+/** A link with its icon. `at` is the link's own address; its label and icon are
+ *  `.label` and `.icon` under it unless `labelAt` and `iconAt` say otherwise.
+ *
+ *  An address the page may not follow leaves the label as plain text. A link
+ *  with no label keeps its icon and takes `name` for a screen reader, and one
+ *  with neither is not drawn. */
+function linkMarkup({ url, label, icon }, at, {
+  kind, rel = '', name = displayUrl(url), labelAt = `${at}.label`, iconAt = `${at}.icon`,
+} = {}) {
+  const text = escapeHtml(label);
+  const href = safeUrl(url);
+  if (href === null) return text ? `<span${mark(at)}>${part(labelAt, text)}</span>` : '';
+  const glyph = chosenIcon(icon, href, { kind, address: iconAt });
+  if (!text && !glyph) return '';
+  const spoken = text ? '' : ` aria-label="${escapeHtml(name)}"`;
+  return `<a href="${escapeHtml(href)}"${rel && ` rel="${rel}"`}${spoken}${mark(at)}>${glyph}`
+    + (text ? `<span${mark(labelAt)}>${text}</span>` : '') + '</a>';
+}
+
+/** The page's lists of links.
+ *
+ *  Each starts from fields that existed before the lists did, and is saved whole
+ *  the first time it is edited. These return the saved list when there is one
+ *  and otherwise that starting list in the saved shape, always as new objects,
+ *  so an address like `profile.links[0].label` means the same before and after. */
+const copyList = (list) => list.filter(Boolean).map((item) => ({ ...item }));
+
+/** The hero's links and the Contact rows, which are one list. */
+export function profileLinks(profile) {
+  if (Array.isArray(profile?.links)) return copyList(profile.links);
+  const { email, linkedin, github } = profile?.contact ?? {};
+  return [
+    email && { label: 'Email', url: `mailto:${email}`, heroText: email },
+    linkedin && { label: linkedin.label, url: linkedin.url },
+    github && { label: github.label, url: github.url },
+  ].filter(Boolean);
+}
+
+/** One order everywhere. `workOnly` keeps a link off the timeline. */
+export function projectLinks(project) {
+  const links = project?.links ?? {};
+  if (Array.isArray(links.items)) return copyList(links.items);
+  return [
+    links.webapp && { label: 'Website', url: links.webapp, icon: 'globe' },
+    links.ios && { label: 'App Store', url: links.ios, icon: 'apple' },
+    links.github && { label: 'GitHub', url: links.github },
+    ...(links.extra ?? []).map((extra) => ({ label: extra.label, url: extra.url, workOnly: true })),
+  ].filter(Boolean);
+}
+
+/** One app's stores. */
+export function appLinks(app) {
+  if (Array.isArray(app?.links)) return copyList(app.links);
+  return [
+    app?.ios && { label: 'App Store', url: app.ios, icon: 'apple' },
+    app?.android && { label: 'Google Play', url: app.android, icon: 'android' },
+  ].filter(Boolean);
+}
+
+/** A timeline entry's links, "Read more" apart. `kind` is role, education or
+ *  project; anything else is a milestone, whose one link gives way to a
+ *  "Read more" when it has both. */
+export function entryLinks(record, kind) {
+  if (kind === 'project') return projectLinks(record);
+  if (Array.isArray(record?.linkItems)) return copyList(record.linkItems);
+  if (kind === 'role' || kind === 'education' || record?.workRef || !record?.link) return [];
+  return [{ label: record.link.label, url: record.link.url }];
 }
 
 /** In a timeline gallery with an odd number of photographs the LEAD image spans
@@ -137,15 +314,15 @@ export function sizesFor(slot, image) {
  *  a grid and does not scroll. The alternative is a resize listener toggling
  *  the attribute — more moving parts, and the kind of thing that breaks quietly
  *  later. A labelled stop that does nothing is the cheaper of the two failures. */
-function gallery(images, context) {
+function gallery(images, context, address) {
   if (!images || images.length === 0) return '';
   const scrolls = images.length > 1;
   const modifier = scrolls ? 'is-grid' : 'is-single';
   const region = scrolls ? ' tabindex="0" role="group" aria-label="Photographs"' : '';
   const figures = images
-    .map((img, i) => imageMarkup(img, sizesFor(slotFor(context, i, images.length), img)))
+    .map((img, i) => imageMarkup(img, sizesFor(slotFor(context, i, images.length), img), { mark, address: `${address}[${i}]` }))
     .join('');
-  return `<div class="gallery ${modifier}" data-count="${images.length}"${region}>${figures}</div>`;
+  return `<div class="gallery ${modifier}" data-count="${images.length}"${region}${mark(address)}>${figures}</div>`;
 }
 
 const DOWNLOAD_ICON = `<svg ${STROKE}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
@@ -155,25 +332,57 @@ const DOWNLOAD_ICON = `<svg ${STROKE}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 
  *  fresh it is. The date is filled by js/main.js from the file's git history,
  *  so it cannot drift from the PDF. */
 function heroCv(cv) {
-  if (!cv?.path) return '';
+  const href = safeUrl(cv?.path);
+  if (href === null || cv.hidden) return '';
+  const icon = chosenIcon(cv.icon, href, { address: 'settings.cv.icon', fallback: DOWNLOAD_ICON });
+  const text = word('downloadCv');
+  const label = text ? `<span${mark('settings.labels.downloadCv')}>${escapeHtml(text)}</span>` : '';
+  const spoken = text ? '' : ` aria-label="${DEFAULT_LABELS.downloadCv}"`;
+  const button = label || icon
+    ? `<a class="cv-button" href="${escapeHtml(href)}" download="${escapeHtml(cv.downloadName ?? '')}"${spoken}${mark('settings.cv')}>${icon}${label}</a>`
+    : '';
+  const updated = word('cvUpdated') ? `${labelPart('cvUpdated')} ` : '';
+  const date = cv.updatedHidden
+    ? ''
+    : `<p class="hero-cv-meta"><span data-cv-updated hidden>${updated}<time${mark('settings.cv.path')}></time></span></p>`;
   return `<div class="hero-cv">
-    <a class="cv-button" href="${escapeHtml(cv.path)}" download="${escapeHtml(cv.downloadName ?? '')}">${DOWNLOAD_ICON}<span>Download CV</span></a>
-    <p class="hero-cv-meta"><span data-cv-updated hidden>Updated <time></time></span></p>
+    ${button}
+    ${date}
   </div>`;
+}
+
+/** Write the CV's date under the button. js/main.js looks it up once and leaves
+ *  it on the hero, which outlives a re-render, with the file it belongs to: the
+ *  date of one CV must not appear under another. */
+export function fillCvDate(doc) {
+  const hero = doc.getElementById('hero');
+  const { cvDate, cvFile } = hero?.dataset ?? {};
+  if (!cvDate) return;
+  const slot = hero.querySelector('[data-cv-updated]');
+  if (!slot || hero.querySelector('.cv-button')?.getAttribute('href') !== cvFile) return;
+  const time = slot.querySelector('time');
+  time.setAttribute('datetime', cvDate.slice(0, 10));
+  time.textContent = new Date(cvDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  slot.hidden = false;
 }
 
 /** One mark inside an organisation pill. Same two-<img> light/dark swap as the
  *  timeline's orgLogoMarkup (see the comment there for why not <picture>); a
  *  single-variant mark sits on --logo-ground, which is transparent in light
  *  and a pale plate in dark, where a navy mark would otherwise vanish. */
-function orgPillLogo(logo) {
-  if (!logo) return '';
-  if (logo.light && logo.dark) {
-    return `<span class="org-logo"><img class="entry-logo-light" src="${escapeHtml(logo.light)}" alt="" decoding="async">`
-      + `<img class="entry-logo-dark" src="${escapeHtml(logo.dark)}" alt="" decoding="async"></span>`;
+function orgPillLogo(logo, address) {
+  const { light, dark, only } = logoFiles(logo);
+  if (light) {
+    return `<span class="org-logo"${mark(address)}><img class="entry-logo-light" src="${escapeHtml(light)}" alt="" decoding="async">`
+      + `<img class="entry-logo-dark" src="${escapeHtml(dark)}" alt="" decoding="async"></span>`;
   }
-  const only = logo.default || logo.light || logo.dark;
-  return only ? `<span class="org-logo is-plated"><img src="${escapeHtml(only)}" alt="" decoding="async"></span>` : '';
+  return only ? `<span class="org-logo is-plated"${mark(address)}><img src="${escapeHtml(only)}" alt="" decoding="async"></span>` : '';
+}
+
+/** Either a light and dark pair, or the one file that stands for both. */
+function logoFiles(logo) {
+  const [light, dark, any] = [logo?.light, logo?.dark, logo?.default].map(safeUrl);
+  return light && dark ? { light, dark } : { only: any || light || dark };
 }
 
 /** Where he has been, as pills with the span set into the bottom border. The
@@ -181,55 +390,67 @@ function orgPillLogo(logo) {
  *  not as a separate fact; a <time> carries the machine-readable start. */
 function heroOrgsMarkup(orgs) {
   if (!orgs.length) return '';
-  return `<ul class="hero-orgs">${orgs.map((o) => `<li class="org-pill">`
-    + `<span class="org-name">${orgPillLogo(o.logo)}${escapeHtml(o.name)}</span>`
-    + (o.span ? `<time datetime="${escapeHtml(o.start)}"><span>${escapeHtml(o.span)}</span></time>` : '')
+  return `<ul class="hero-orgs">${orgs.map((o) => `<li class="org-pill"${mark(o.address)}>`
+    + `<span class="org-name">${orgPillLogo(o.logo, `${o.address}.logo`)}${part(`${o.address}.shortName`, escapeHtml(o.name))}</span>`
+    + (o.span ? `<time datetime="${escapeHtml(o.start)}"${mark(o.startAddress)}><span>${escapeHtml(o.span)}</span></time>` : '')
     + `</li>`).join('')}</ul>`;
 }
 
 /** A caption is the pill's lead-in, set into its top border the way an
  *  organisation's span sits in the bottom one. It comes first in the markup
  *  so it is also read first: "Bachelor of Science in Applied Mathematics…". */
-function pillItems(items) {
-  return items.map((p) => {
-    const attrs = p.lang === 'ar' ? ' lang="ar" dir="rtl"' : '';
-    if (!p.caption) return `<li${attrs}>${escapeHtml(p.label)}</li>`;
-    return `<li class="has-caption"${attrs}><small><span>${escapeHtml(p.caption)}</span> </small>${escapeHtml(p.label)}</li>`;
+function pillItems(items, address) {
+  return items.map((p, i) => {
+    const at = `${address}[${i}]`;
+    const attrs = (p.lang === 'ar' ? ' lang="ar" dir="rtl"' : '') + mark(at);
+    const label = typeof p === 'string' ? escapeHtml(p) : part(`${at}.label`, escapeHtml(p.label));
+    if (!p.caption) return `<li${attrs}>${label}</li>`;
+    return `<li class="has-caption"${attrs}><small><span${mark(`${at}.caption`)}>${escapeHtml(p.caption)}</span> </small>${label}</li>`;
   }).join('');
 }
 
 /** The portrait as a two-sided coin; js/spin.js turns it. The button lies over
  *  the coin rather than around it, because a button's contents are flattened to
  *  its label and the photograph would lose its alt text. */
-function coinMarkup(portrait) {
+function coinMarkup(portrait, back) {
+  if (back?.hidden) return `<div class="hero-coin">${portrait}</div>`;
+  const own = safeUrl(back?.src);
+  const candidates = own ? srcsetAttr(back) : '';
+  const srcset = candidates ? ` srcset="${candidates}" sizes="${PORTRAIT_SIZES}"` : '';
+  const hint = labelText('coinHint');
   return `<div class="hero-coin">
   <div class="coin-disc">
     ${portrait}
-    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="640" height="640" decoding="async">
+    <img class="coin-back" src="${escapeHtml(own ?? 'assets/brand/portrait-back.webp')}"${srcset} alt="${escapeHtml(own ? back.alt : '')}" width="${(own && Number(back.width)) || 640}" height="${(own && Number(back.height)) || 640}" decoding="async"${mark('profile.photoBack')}>
   </div>
-  <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
-  <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
+  <button type="button" class="coin-flip" aria-pressed="false" aria-label="${labelText('coinFlip')}"${mark('settings.labels.coinFlip')}></button>
+  ${hint && `<svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%"${mark('settings.labels.coinHint')}>${hint}</textPath></text></svg>`}
 </div>`;
 }
 
+/** One line of the hero, or nothing when it is empty. */
+const line = (text, html) => (String(text ?? '').trim() ? html(escapeHtml(text)) : '');
+
 function renderHero(doc, profile, cv, orgs = []) {
-  const links = [
-    iconLink(`mailto:${profile.contact.email}`, profile.contact.email),
-    profile.contact.linkedin ? iconLink(profile.contact.linkedin.url, profile.contact.linkedin.label) : '',
-    profile.contact.github ? iconLink(profile.contact.github.url, profile.contact.github.label) : '',
-  ].filter(Boolean).join('');
+  const links = visible(profileLinks(profile)).map(([item, i]) => {
+    const at = `profile.links[${i}]`;
+    return linkMarkup({ ...item, label: item.heroText ?? item.label }, at,
+      { name: item.label || displayUrl(item.url), labelAt: `${at}.${item.heroText == null ? 'label' : 'heroText'}` });
+  }).join('');
 
   // index.html preloads this image and must offer the browser the identical
   // candidate list, or it downloads one file for the preload and a different
   // one for the <img>. test/render.test.js pins the two together.
-  const portraitCandidates = profile.portrait ? srcsetAttr(profile.portrait) : '';
+  const front = profile.portrait?.hidden ? null : profile.portrait;
+  const portraitSrc = safeUrl(front?.src);
+  const portraitCandidates = portraitSrc ? srcsetAttr(front) : '';
   const portraitSrcset = portraitCandidates
     ? ` srcset="${portraitCandidates}" sizes="${PORTRAIT_SIZES}"`
     : '';
-  const portrait = profile.portrait
-    ? `<img class="hero-portrait" src="${escapeHtml(profile.portrait.src)}"${portraitSrcset} alt="${escapeHtml(profile.portrait.alt)}" width="${Number(profile.portrait.width) || 0}" height="${Number(profile.portrait.height) || 0}" fetchpriority="high" decoding="async">`
+  const portrait = portraitSrc
+    ? `<img class="hero-portrait" src="${escapeHtml(portraitSrc)}"${portraitSrcset} alt="${escapeHtml(front.alt)}" width="${Number(front.width) || 0}" height="${Number(front.height) || 0}" fetchpriority="high" decoding="async"${mark('profile.portrait')}>`
     : '';
-  const coin = portrait ? coinMarkup(portrait) : '';
+  const coin = portrait ? coinMarkup(portrait, profile.photoBack) : '';
 
   // Pills place a scanner in three seconds without asking them to read a
   // sentence. They used to be one row of "x · y" labels where the dot meant
@@ -237,31 +458,30 @@ function renderHero(doc, profile, cv, orgs = []) {
   // list, city and country), so each needed decoding. Now each row holds one
   // kind of fact: places (with their spans), fields, then tools.
   const fields = profile.fields ?? [];
-  const tools = (profile.tools ?? []).map((label) => ({ label }));
+  const tools = profile.tools ?? [];
   const pills = heroOrgsMarkup(orgs)
-    + (fields.length ? `<ul class="hero-pills">${pillItems(fields)}</ul>` : '')
-    + (tools.length ? `<ul class="hero-pills hero-tools">${pillItems(tools)}</ul>` : '');
+    + (fields.length ? `<ul class="hero-pills"${mark('profile.fields')}>${pillItems(fields, 'profile.fields')}</ul>` : '')
+    + (tools.length ? `<ul class="hero-pills hero-tools"${mark('profile.tools')}>${pillItems(tools, 'profile.tools')}</ul>` : '');
 
   // The ask, as its own element. It was the fourth sentence of an eleven-line
   // About paragraph, which is no place for the one thing the page wants the
   // reader to act on. It sits on a plate — see .hero-status in
   // css/sections.css for why a plate, and not the dot this once ruled out.
-  const status = profile.status
-    ? `<p class="hero-status">${escapeHtml(profile.status)}</p>`
-    : '';
+  const status = line(profile.status, (t) => `<p class="hero-status"${mark('profile.status')}>${t}</p>`);
 
   doc.getElementById('hero').innerHTML = `
 ${coin}
 <div class="hero-text">
-  <h1 class="hero-name">${escapeHtml(profile.name)}</h1>
-  <p class="hero-name-ar" lang="ar" dir="rtl">${escapeHtml(profile.nameArabic)}</p>
-  <p class="hero-role">${escapeHtml(profile.role)}</p>
-  <p class="hero-tagline">${escapeHtml(profile.tagline)}</p>
+  <h1 class="hero-name"${mark('profile.name')}>${escapeHtml(profile.name)}</h1>
+  ${line(profile.nameArabic, (t) => `<p class="hero-name-ar" lang="ar" dir="rtl"${mark('profile.nameArabic')}>${t}</p>`)}
+  ${line(profile.role, (t) => `<p class="hero-role"${mark('profile.role')}>${t}</p>`)}
+  ${line(profile.tagline, (t) => `<p class="hero-tagline"${mark('profile.tagline')}>${t}</p>`)}
   ${status}
   ${heroCv(cv)}
   ${pills}
-  <p class="hero-links">${links}</p>
+  ${links && `<p class="hero-links"${mark('profile.links')}>${links}</p>`}
 </div>`;
+  fillCvDate(doc);
 }
 
 function renderAbout(doc, summary) {
@@ -272,9 +492,9 @@ function renderAbout(doc, summary) {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p class="prose">${escapeHtml(p)}</p>`)
+    .map((p, i) => `<p class="prose"${mark(`summary.content#${i}`)}>${escapeHtml(p)}</p>`)
     .join('');
-  doc.getElementById('about').innerHTML = `${heading('about', 'About')}${paragraphs}`;
+  doc.getElementById('about').innerHTML = `${heading('about')}${paragraphs}`;
 }
 
 /** The organisation's mark, as a small anchor ahead of its name in the meta
@@ -291,17 +511,16 @@ function renderAbout(doc, summary) {
  *  attribute the visitor can toggle, not the OS preference a media condition
  *  would see. Marks with no dark variant (the three third-party logos, all dark
  *  ink) get a light chip behind them instead. */
-function orgLogoMarkup(logo) {
-  if (!logo) return '';
-  if (logo.light && logo.dark) {
-    return `<span class="entry-logo">`
-      + `<img class="entry-logo-light" src="${escapeHtml(logo.light)}" alt="" loading="lazy" decoding="async">`
-      + `<img class="entry-logo-dark" src="${escapeHtml(logo.dark)}" alt="" loading="lazy" decoding="async">`
+function orgLogoMarkup(logo, address) {
+  const { light, dark, only } = logoFiles(logo);
+  if (light) {
+    return `<span class="entry-logo"${mark(address)}>`
+      + `<img class="entry-logo-light" src="${escapeHtml(light)}" alt="" loading="lazy" decoding="async">`
+      + `<img class="entry-logo-dark" src="${escapeHtml(dark)}" alt="" loading="lazy" decoding="async">`
       + `</span>`;
   }
-  const only = logo.default || logo.light || logo.dark;
   if (!only) return '';
-  return `<span class="entry-logo is-plated"><img src="${escapeHtml(only)}" alt="" loading="lazy" decoding="async"></span>`;
+  return `<span class="entry-logo is-plated"${mark(address)}><img src="${escapeHtml(only)}" alt="" loading="lazy" decoding="async"></span>`;
 }
 
 /** What kind of thing a path entry is, in words rather than a colour legend —
@@ -312,58 +531,102 @@ function orgLogoMarkup(logo) {
  *  for "milestone" itself since kindLabel() below resolves through that
  *  instead. Exported so admin/app.js's nav imports this rather than keeping
  *  a second copy. */
-// "Experience", not "Work": the page already has a Work section and it holds
-// projects, so a role labelled Work would point at the wrong one. It is also
-// the word the data file uses, and it sits with Education rather than against it.
 export const KIND_LABELS = {
-  role: 'Experience', education: 'Education', project: 'Project',
-  certification: 'Certificate', award: 'Award', volunteering: 'Volunteering',
+  role: DEFAULT_LABELS.kindRole, education: DEFAULT_LABELS.kindEducation, project: DEFAULT_LABELS.kindProject,
+  certification: DEFAULT_LABELS.kindCertification, award: DEFAULT_LABELS.kindAward,
+  volunteering: DEFAULT_LABELS.kindVolunteering,
 };
 
-export function kindLabel(entry) {
-  if (entry.kind === 'milestone') return KIND_LABELS[entry.milestoneKind] || entry.milestoneKind || 'Milestone';
-  return KIND_LABELS[entry.kind] || entry.kind;
+/** The settings.labels key for a kind, or null for one the page has no word for. */
+function kindKey(entry) {
+  const kind = entry.kind === 'milestone' ? entry.milestoneKind : entry.kind;
+  return Object.hasOwn(KIND_LABELS, kind ?? '') ? `kind${kind[0].toUpperCase()}${kind.slice(1)}` : null;
 }
 
+export function kindLabel(entry) {
+  const key = kindKey(entry);
+  if (key) return word(key);
+  return entry.kind === 'milestone' ? entry.milestoneKind || 'Milestone' : entry.kind;
+}
+
+/** Which field of the record each part of an entry comes from. `date` is the
+ *  one it is placed by, so the month and year on the rail are edited there. */
+const ENTRY_FIELDS = {
+  role: { title: 'title', date: 'startDate', bullets: 'bullets' },
+  education: { title: 'degree', org: 'institution', date: 'endDate', note: 'grade' },
+  project: { title: 'title', org: 'org', date: 'startDate', bullets: 'timelineBullets' },
+  milestone: { title: 'title', org: 'org', date: 'date', note: 'note' },
+};
+const entryAddress = (entry, part) => `${entry.address}.${ENTRY_FIELDS[entry.kind]?.[part] ?? part}`;
+
+/** The jump to the project this entry is about. Names the target when it is not
+ *  this entry: a role's bullets span everything it covered, so "Read more about
+ *  this work" read as a claim that the whole block was the one project the link
+ *  opens. */
+function readMoreMarkup(entry) {
+  const own = entry.readMore ?? {};
+  if (!entry.workRef || own.hidden) return '';
+  const describe = (words) => (entry.workRefTitle
+    ? [words, entry.workRefTitle].filter(Boolean).join(': ')
+    : words && `${words} about this work`);
+  return linkMarkup(
+    { url: `#work-${entry.workRef}`, label: own.label ?? describe(word('readMore')), icon: own.icon },
+    `${entry.address}.readMore`,
+    { name: describe(DEFAULT_LABELS.readMore) },
+  );
+}
+
+/** A published app that nobody can open from the entry describing it is a dead
+ *  end, so a project's own links are here as well as in Selected Work, short of
+ *  the ones kept for there. */
+function entryLinksMarkup(entry) {
+  const [list, at] = entry.outboundLinks
+    ? [projectLinks({ links: entry.outboundLinks }), `${entry.address}.links.items`]
+    : [entryLinks(entry, entry.kind), `${entry.address}.linkItems`];
+  const html = visible(list)
+    .filter(([item]) => !item.workOnly)
+    .map(([item, i]) => linkMarkup(item, `${at}[${i}]`, { rel: 'noopener' })).join('');
+  return [html, at];
+}
+
+/** What every run of content blocks needs from this file. */
+const blockOptions = (address) => ({
+  address, mark, labels: settings.labels ?? {},
+  icon: (choice, url, at) => chosenIcon(choice, url, { address: at }),
+});
+
 function entryMarkup(entry) {
+  const at = entry.address;
+  const bulletsAt = entryAddress(entry, 'bullets');
   const bullets = entry.bullets.length
-    ? `<ul class="entry-bullets">${entry.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
+    ? `<ul class="entry-bullets"${mark(bulletsAt)}>${entry.bullets.map((b, i) => `<li${mark(`${bulletsAt}[${i}]`)}>${escapeHtml(b)}</li>`).join('')}</ul>`
     : '';
-  const note = entry.note ? `<p class="entry-note">${escapeHtml(entry.note)}</p>` : '';
+  const note = entry.note ? `<p class="entry-note"${mark(entryAddress(entry, 'note'))}>${escapeHtml(entry.note)}</p>` : '';
+  // A role's employer is its company's record, one level up.
+  const employer = entry.kind === 'role' ? String(at).replace(/\.roles\[\d+\]$/, '') : at;
+  const orgAt = entry.kind === 'role' ? `${employer}.company` : entryAddress(entry, 'org');
   const org = entry.org
-    ? `${orgLogoMarkup(entry.orgLogo)}<span class="entry-org">${escapeHtml(entry.org)}</span>`
+    ? `${orgLogoMarkup(entry.orgLogo, `${employer}.logo`)}<span class="entry-org"${mark(orgAt)}>${escapeHtml(entry.org)}</span>`
     : '';
-  const dates = entry.dateRange ? `<span class="entry-dates">${escapeHtml(entry.dateRange)}</span>` : '';
+  const dates = entry.dateRange ? `<span class="entry-dates"${mark(`${at}.displayDate`)}>${escapeHtml(entry.dateRange)}</span>` : '';
   // Leads the meta row rather than trailing it. At the end of a row whose
   // length varies with the employer's name and the date range, the label
   // landed in a different place on every entry, and a column that moves is a
   // column you cannot scan — which was the whole point of adding it.
-  const kind = `<span class="entry-kind">${escapeHtml(kindLabel(entry))}</span>`;
-  const links = [];
-  if (entry.workRef) {
-    // Name the target when it is not this entry. A role's bullets span
-    // everything it covered, so "Read more about this work" read as a claim
-    // that the whole block was the one project the link opens.
-    const label = entry.workRefTitle
-      ? `Read more: ${escapeHtml(entry.workRefTitle)}`
-      : 'Read more about this work';
-    links.push(`<a href="#work-${escapeHtml(entry.workRef)}">${ICONS.down}<span>${label}</span></a>`);
-  } else if (entry.link) {
-    links.push(`<a href="${escapeHtml(entry.link.url)}" rel="noopener">${outboundIcon(entry.link.url)}<span>${escapeHtml(entry.link.label)}</span></a>`);
-  }
-  // A published app that nobody can open from the entry describing it is a
-  // dead end. Labels are interface, not content, so they live here.
-  for (const [key, label, kind] of [['webapp', 'Website', 'globe'], ['ios', 'App Store', 'apple'], ['github', 'GitHub', null]]) {
-    const url = entry.outboundLinks?.[key];
-    if (url) links.push(`<a href="${escapeHtml(url)}" rel="noopener">${outboundIcon(url, kind)}<span>${label}</span></a>`);
-  }
-  const more = links.length ? `<p class="entry-more">${links.join('')}</p>` : '';
+  const kindWord = kindLabel(entry);
+  const key = kindKey(entry);
+  const kind = kindWord
+    ? `<span class="entry-kind"${mark(key ? `settings.labels.${key}` : `${at}.kind`)}>${escapeHtml(kindWord)}</span>`
+    : '';
+  const [own, ownAt] = entryLinksMarkup(entry);
+  const links = readMoreMarkup(entry) + own;
+  const more = links ? `<p class="entry-more"${mark(ownAt)}>${links}</p>` : '';
 
-  return `<li class="entry is-${escapeHtml(entry.kind)}">
+  return `<li class="entry is-${escapeHtml(entry.kind)}"${mark(at)}>
 ${badgeMarkup(entry)}<div class="entry-body">
-<h3 class="entry-title">${escapeHtml(entry.title)}</h3>
+<h3 class="entry-title"${mark(entryAddress(entry, 'title'))}>${escapeHtml(entry.title)}</h3>
 <p class="entry-meta">${kind}${org}${dates}</p>
-${note}${renderBlocks(entry.blocks)}${bullets}${more}${gallery(entry.images, 'entry')}
+${note}${renderBlocks(entry.blocks, blockOptions(`${at}.blocks`))}${bullets}${more}${gallery(entry.images, 'entry', `${at}.images`)}
 </div>
 </li>`;
 }
@@ -381,7 +644,7 @@ function badgeMarkup(entry) {
   if (!entry.badge || !entry.badge.month) return '<span class="entry-badge is-undated"></span>';
   const { month, year } = entry.badge;
   const iso = `${year}-${String(MONTH_NUMBER[month]).padStart(2, '0')}`;
-  return `<time class="entry-badge" datetime="${escapeHtml(iso)}">${escapeHtml(month)}</time>`;
+  return `<time class="entry-badge" datetime="${escapeHtml(iso)}"${mark(entryAddress(entry, 'date'))}>${escapeHtml(month)}</time>`;
 }
 
 const MONTH_NUMBER = {
@@ -394,14 +657,17 @@ function renderPath(doc, timeline) {
   // marks its month under it. A flat list of month-and-year badges was tried
   // and repeated the year down every entry; a year alone left four 2024 entries
   // in December, September, April and March order with nothing saying so.
+  // A year is read from its newest entry, so that entry's date is what sets it.
   const groups = timeline.map((group) => `
 <section class="year-group" aria-labelledby="year-${group.year}">
-  <h3 class="year-label" id="year-${group.year}">${group.year}</h3>
+  <h3 class="year-label" id="year-${group.year}"${mark(entryAddress(group.entries[0], 'date'))}>${group.year}</h3>
   <ol class="entries">${group.entries.map(entryMarkup).join('')}</ol>
 </section>`).join('');
 
+  const newest = timeline[0];
+  const oldest = timeline.at(-1);
   const span = timeline.length
-    ? `<p class="section-note">${timeline[0].year} to ${timeline[timeline.length - 1].year}</p>`
+    ? `<p class="section-note">${part(entryAddress(newest.entries[0], 'date'), String(newest.year))} to ${part(entryAddress(oldest.entries.at(-1), 'date'), String(oldest.year))}</p>`
     : '';
 
   // The wrapper exists so a single continuous rail can be drawn behind every
@@ -409,64 +675,67 @@ function renderPath(doc, timeline) {
   // break the line at each boundary, which is the thing that makes a timeline
   // read as one chronology rather than a stack of lists.
   doc.getElementById('path').innerHTML =
-    `${heading('path', 'The path so far')}${span}<div class="timeline">${groups}</div>`;
+    `${heading('path')}${span}<div class="timeline">${groups}</div>`;
 }
 
 function renderNumbers(doc, metrics) {
-  const items = metrics.items.map((m) => `
-<div class="metric">
-  <p class="metric-value">${escapeHtml(m.value)}</p>
-  <p class="metric-label">${escapeHtml(m.label)}</p>
+  const items = visible(metrics.items).map(([m, i]) => `
+<div class="metric"${mark(`metrics.items[${i}]`)}>
+  <p class="metric-value"${mark(`metrics.items[${i}].value`)}>${escapeHtml(m.value)}</p>
+  <p class="metric-label"${mark(`metrics.items[${i}].label`)}>${escapeHtml(m.label)}</p>
 </div>`).join('');
-  doc.getElementById('numbers').innerHTML = `${heading('numbers', 'By the numbers')}<div class="metrics">${items}</div>`;
+  doc.getElementById('numbers').innerHTML = `${heading('numbers')}<div class="metrics"${mark('metrics.items')}>${items}</div>`;
 }
 
-function workMarkup(project) {
+/** One pill per app, its stores as marks. Two apps on two stores made four
+ *  pills, each repeating the product's name. A mark alone names nothing to a
+ *  screen reader, so each link carries the app and the store in its label. */
+function appPill(app, at) {
+  const stores = visible(appLinks(app)).map(([store, i]) => {
+    const linkAt = `${at}.links[${i}]`;
+    const place = store.label === 'App Store' ? 'the App Store' : store.label || displayUrl(store.url);
+    const href = safeUrl(store.url);
+    const icon = href === null ? '' : chosenIcon(store.icon, href, { address: `${linkAt}.icon` });
+    const inner = icon || part(`${linkAt}.label`, escapeHtml(store.label));
+    if (href === null || !inner) return inner;
+    return `<a href="${escapeHtml(href)}" aria-label="${escapeHtml(app.label ? `${app.label} on ${place}` : place)}"${mark(linkAt)}>${inner}</a>`;
+  }).filter(Boolean);
+  if (!stores.length) return '';
+  const name = app.label ? `<span${mark(`${at}.label`)}>${escapeHtml(app.label)}</span>` : '';
+  return `<li class="app-pill"${mark(at)}>${name}${stores.join('<span class="app-sep" aria-hidden="true">/</span>')}</li>`;
+}
+
+function workMarkup([project, index]) {
+  const at = `projects.items[${index}]`;
   const tags = project.tags?.length
-    ? `<p class="work-tags">${project.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</p>`
+    ? `<p class="work-tags"${mark(`${at}.tags`)}>${project.tags.map((t, i) => `<span${mark(`${at}.tags[${i}]`)}>${escapeHtml(t)}</span>`).join('')}</p>`
     : '';
 
-  // One order everywhere. Every pill leads with a mark; an unknown web address
-  // is a web app, so it gets the window rather than the outbound arrow.
-  const named = [['webapp', 'Website', 'globe'], ['ios', 'App Store', 'apple'], ['github', 'GitHub', null]];
-  const links = [];
-  for (const [key, label, kind] of named) {
-    if (project.links?.[key]) links.push(iconLink(project.links[key], label, kind));
-  }
-  for (const extra of project.links?.extra ?? []) {
-    const icon = outboundIcon(extra.url);
-    links.push(iconLink(extra.url, extra.label, icon === ICONS.external ? 'window' : null));
-  }
-  const items = links.map((a) => `<li>${a}</li>`);
-  // One pill per app, its stores as marks. Two apps on two stores made four
-  // pills, each repeating the product's name. A mark alone names nothing to a
-  // screen reader, so each link carries the app and the store in its label.
-  for (const app of project.links?.apps ?? []) {
-    const stores = [['ios', 'the App Store', 'apple'], ['android', 'Google Play', 'android']]
-      .filter(([key]) => app[key])
-      .map(([key, store, kind]) => `<a href="${escapeHtml(app[key])}" aria-label="${escapeHtml(`${app.label} on ${store}`)}">${ICONS[kind]}</a>`);
-    if (stores.length) {
-      items.push(`<li class="app-pill"><span>${escapeHtml(app.label)}</span>${stores.join('<span class="app-sep" aria-hidden="true">/</span>')}</li>`);
-    }
-  }
-  const linkRow = items.length ? `<ul class="work-links">${items.join('')}</ul>` : '';
+  // Every pill leads with a mark; `project` gives a plain web address a window.
+  const items = visible(projectLinks(project))
+    .map(([item, i]) => linkMarkup(item, `${at}.links.items[${i}]`, { kind: 'project' }))
+    .filter(Boolean)
+    .map((a) => `<li>${a}</li>`)
+    .concat(visible(project.links?.apps).map(([app, i]) => appPill(app, `${at}.links.apps[${i}]`)))
+    .join('');
+  const linkRow = items ? `<ul class="work-links"${mark(`${at}.links.items`)}>${items}</ul>` : '';
 
-  const org = project.org ? `<span class="work-org">${escapeHtml(project.org)}</span>` : '';
-  const dates = project.displayDate ? `<span class="work-dates">${escapeHtml(project.displayDate)}</span>` : '';
+  const org = project.org ? `<span class="work-org"${mark(`${at}.org`)}>${escapeHtml(project.org)}</span>` : '';
+  const dates = project.displayDate ? `<span class="work-dates"${mark(`${at}.displayDate`)}>${escapeHtml(project.displayDate)}</span>` : '';
 
-  return `<article class="work" id="work-${escapeHtml(project.id)}">
-<h3 class="work-title">${escapeHtml(project.title)}</h3>
+  return `<article class="work" id="work-${escapeHtml(project.id)}"${mark(at)}>
+<h3 class="work-title"${mark(`${at}.title`)}>${escapeHtml(project.title)}</h3>
 <p class="work-meta">${org}${dates}</p>
 ${linkRow}
-${renderBlocks(project.blocks)}
-${gallery(project.images, 'work')}
+${renderBlocks(project.blocks, blockOptions(`${at}.blocks`))}
+${gallery(project.images, 'work', `${at}.images`)}
 ${tags}
 </article>`;
 }
 
 function renderWork(doc, projects) {
   doc.getElementById('work').innerHTML =
-    `${heading('work', 'Selected work')}${projects.items.map(workMarkup).join('')}`;
+    `${heading('work')}${visible(projects.items).map(workMarkup).join('')}`;
 }
 
 function renderSkills(doc, skills) {
@@ -474,85 +743,156 @@ function renderSkills(doc, skills) {
   // identically is a keyword dump: Python weighs the same as lubridate and the
   // eye has nowhere to land. The flag is the whole hierarchy, so keep it to a
   // few — the point is what stands out, not how much does.
-  const groups = skills.categories.map((cat) => {
-    const items = cat.items.map((i) => {
+  const categories = visible(skills.categories);
+  const groups = categories.map(([cat, c]) => {
+    const at = `skills.categories[${c}]`;
+    const items = cat.items.map((i, n) => {
+      const itemAt = `${at}.items[${n}]`;
       // Parenthesised, which is how Ahmed's own CV sets these. "Arabic Native"
       // ran the pair together as two equal words, and the row read as six
       // items rather than three with their levels. Bold would separate them
       // too, but bold already means "used most" here — the legend above says
       // so — and a second meaning for it would undo that.
       const level = cat.type === 'languages' && i.level
-        ? ` <span class="skill-level">(${escapeHtml(i.level)})</span>`
+        ? ` <span class="skill-level">(${part(`${itemAt}.level`, escapeHtml(i.level))})</span>`
         : '';
-      return `<li${i.primary ? ' class="is-primary"' : ''}>${escapeHtml(i.name)}${level}</li>`;
+      return `<li${i.primary ? ' class="is-primary"' : ''}${mark(itemAt)}>${part(`${itemAt}.name`, escapeHtml(i.name))}${level}</li>`;
     }).join('');
-    return `<div class="skill-group">
-<h3 class="skill-group-name">${escapeHtml(cat.name)}</h3>
-<ul class="skill-list">${items}</ul>
+    return `<div class="skill-group"${mark(at)}>
+<h3 class="skill-group-name"${mark(`${at}.name`)}>${escapeHtml(cat.name)}</h3>
+<ul class="skill-list"${mark(`${at}.items`)}>${items}</ul>
 </div>`;
   }).join('');
   // The legend, because emphasis with no stated meaning reads as arbitrary —
   // the first person to see the bold asked what it meant. Rendered only when
   // something is actually flagged, so clearing every `primary` in the admin
   // removes the sentence rather than leaving it explaining nothing.
-  const emphasised = skills.categories.some((cat) => cat.items.some((i) => i.primary));
+  const emphasised = categories.some(([cat]) => cat.items.some((i) => i.primary));
   const legend = emphasised
-    ? '<p class="section-note">Bold marks the ones used most.</p>'
+    ? line(word('skillsLegend'), (t) => `<p class="section-note"${mark('settings.labels.skillsLegend')}>${t}</p>`)
     : '';
 
   doc.getElementById('skills').innerHTML =
-    `${heading('skills', 'Skills')}${legend}<div class="skill-groups">${groups}</div>`;
-}
-
-/** A URL shown as visible contact text reads better without its scheme or
- *  trailing slash. Derived from the link itself, so it can never drift out
- *  of sync with `profile.contact` the way a hand-typed copy of it could. */
-function displayUrl(url) {
-  return String(url ?? '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+    `${heading('skills')}${legend}<div class="skill-groups">${groups}</div>`;
 }
 
 function renderContact(doc, profile) {
-  const rows = [
-    ['Email', `mailto:${profile.contact.email}`, profile.contact.email],
-    profile.contact.linkedin
-      ? [profile.contact.linkedin.label, profile.contact.linkedin.url, displayUrl(profile.contact.linkedin.url)]
-      : null,
-    profile.contact.github
-      ? [profile.contact.github.label, profile.contact.github.url, displayUrl(profile.contact.github.url)]
-      : null,
-  ].filter(Boolean).map(([label, href, text]) => `
-<div class="contact-row">
-  <span class="contact-label">${outboundIcon(href)}<span>${escapeHtml(label)}</span></span>
-  <a href="${escapeHtml(href)}">${escapeHtml(text)}</a>
-</div>`).join('');
+  const rows = visible(profileLinks(profile)).map(([item, i]) => {
+    const at = `profile.links[${i}]`;
+    const href = safeUrl(item.url);
+    const label = escapeHtml(item.label);
+    const icon = href === null ? '' : chosenIcon(item.icon, href, { address: `${at}.icon` });
+    const text = escapeHtml(item.text ?? displayUrl(item.url));
+    if (!label && !text) return '';
+    const tag = href === null ? 'span' : 'a';
+    return `
+<div class="contact-row"${mark(at)}>
+  <span class="contact-label">${icon}${label && `<span${mark(`${at}.label`)}>${label}</span>`}</span>
+  ${text && `<${tag}${href === null ? '' : ` href="${escapeHtml(href)}"`}${mark(`${at}.text`)}>${text}</${tag}>`}
+</div>`;
+  }).join('');
 
   doc.getElementById('contact').innerHTML =
-    `${heading('contact', 'Contact')}<p class="prose">${escapeHtml(profile.location)}</p><div class="contacts">${rows}</div>`;
+    `${heading('contact')}${line(profile.location, (t) => `<p class="prose"${mark('profile.location')}>${t}</p>`)}<div class="contacts"${mark('profile.links')}>${rows}</div>`;
+}
+
+/** Mark an element index.html holds, if this page has it. */
+const markEl = (element, address) => { if (element) mark.el?.(element, address); };
+
+function setText(element, text) {
+  if (element && element.textContent !== text) element.textContent = text;
+}
+
+/** The logo in the bar. index.html carries the site's own with its two sizes;
+ *  those are kept on the element so that removing a chosen logo brings it back.
+ *  On the element and not in a variable, because the admin's preview renders
+ *  this page from a second copy of this module. */
+function setLogo(img, logo) {
+  if (!img?.dataset) return;
+  const src = safeUrl(logo);
+  img.hidden = logo === '';
+  if (src) {
+    img.dataset.own ??= JSON.stringify(['src', 'srcset', 'sizes'].map((name) => [name, img.getAttribute(name)]));
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.setAttribute('src', src);
+  } else if (img.dataset.own) {
+    for (const [name, value] of JSON.parse(img.dataset.own)) {
+      if (value !== null) img.setAttribute(name, value);
+    }
+    delete img.dataset.own;
+  }
+}
+
+/** The bar at the top. Without it the page keeps its skip link, and the theme
+ *  switch moves to the footer so a reader can still change the theme. */
+function renderTopBar(doc, profile) {
+  const bar = settings.topBar ?? {};
+  const wrap = doc.querySelector('.site-nav-wrap');
+  if (wrap) wrap.hidden = Boolean(bar.hidden);
+  markEl(wrap, 'settings.topBar');
+
+  const name = bar.name ?? profile.name;
+  const nameEl = doc.querySelector('[data-nav-name]');
+  setText(nameEl, name);
+  markEl(nameEl, bar.name == null ? 'profile.name' : 'settings.topBar.name');
+
+  const logo = doc.querySelector('.nav-mark-icon');
+  setLogo(logo, bar.logo);
+  markEl(logo, 'settings.topBar.logo');
+
+  // The logo is decorative beside the name, so alone it leaves the link unnamed.
+  const home = doc.querySelector('.nav-mark');
+  if (home) {
+    home.hidden = !name && bar.logo === '';
+    if (name) home.removeAttribute('aria-label');
+    else home.setAttribute('aria-label', profile.name);
+  }
+
+  for (const [selector, key] of [['.skip-link', 'skipLink'], ['.nav-menu-toggle .sr-only', 'menuButton'], ['.theme-toggle .sr-only', 'themeSwitch']]) {
+    const element = doc.querySelector(selector);
+    setText(element, word(key));
+    // The words of the two buttons are out of sight, so the button is marked.
+    markEl(element?.closest?.('button') ?? element, `settings.labels.${key}`);
+  }
+
+  const theme = doc.querySelector('.theme-toggle');
+  const place = doc.querySelector(bar.hidden ? '.site-footer' : '.site-nav');
+  if (theme && place?.append && theme.parentElement !== place) place.append(theme);
 }
 
 function renderChrome(doc, data) {
-  const nameEl = doc.querySelector('[data-nav-name]');
-  if (nameEl) nameEl.textContent = data.profile.name;
+  renderTopBar(doc, data.profile);
 
   const footerNameEl = doc.querySelector('[data-footer-name]');
   if (footerNameEl) footerNameEl.textContent = data.profile.name;
+  markEl(footerNameEl, 'profile.name');
 
-  const navItems = data.settings.nav
-    .filter((item) => data.settings.sections?.[item.id]?.enabled !== false)
-    .map((item) => ({ href: `#${escapeHtml(item.id)}`, label: escapeHtml(item.label) }));
+  const navItems = visible(settings.nav)
+    .filter(([item]) => settings.sections?.[item.id]?.enabled !== false && String(item.label ?? '').trim())
+    .map(([item, i]) => ({ id: item.id, at: `settings.nav[${i}]`, href: `#${escapeHtml(item.id)}`, label: escapeHtml(item.label) }));
 
   const navList = doc.querySelector('[data-nav-links]');
   if (navList) {
     navList.innerHTML = navItems
-      .map(({ href, label }) => `<li><a href="${href}">${label}</a></li>`)
+      .map(({ at, href, label }) => `<li${mark(at)}><a href="${href}"${mark(`${at}.label`)}>${label}</a></li>`)
       .join('');
+    markEl(navList, 'settings.nav');
   }
+  // A button that opens an empty menu is a dead end on a phone.
+  const menuButton = doc.querySelector('.nav-menu-toggle');
+  if (menuButton) menuButton.hidden = !navItems.length;
 
+  // The scroll menu shows how far down the page the reader is, so it takes the
+  // page's order whatever order the menu has.
   const railList = doc.querySelector('[data-rail-links]');
   if (railList) {
-    railList.innerHTML = navItems
-      .map(({ href, label }) => `<li><a href="${href}"><span class="rail-name">${label}</span><span class="rail-tick" aria-hidden="true"></span></a></li>`)
+    const order = sectionOrder(settings);
+    railList.innerHTML = [...navItems]
+      .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+      .map(({ at, href, label }) => `<li${mark(at)}><a href="${href}"><span class="rail-name"${mark(`${at}.label`)}>${label}</span><span class="rail-tick" aria-hidden="true"></span></a></li>`)
       .join('');
+    markEl(railList, 'settings.nav');
   }
 
   const year = doc.querySelector('[data-footer-year]');
@@ -566,40 +906,78 @@ function renderNowBuilding(doc, now) {
   const host = doc.querySelector('[data-now-building]');
   if (!host) return;
   host.hidden = !(now?.enabled && now.title);
+  markEl(host, 'profile.nowBuilding');
   if (host.hidden) {
     host.innerHTML = '';
     return;
   }
-  const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
+  const at = 'profile.nowBuilding';
+  const lead = now.leadIn ?? 'Now building:';
+  // The banner's name for a screen reader is the lead-in without its colon.
+  const name = lead.replace(/[\s:,.…–—-]+$/, '') || 'Now building';
+  if (host.getAttribute('aria-label') !== name) host.setAttribute('aria-label', name);
+  const automatic = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
   // A phone gets the shorter wording when there is one; css/layout.css picks.
   const text = now.text && now.textShort
-    ? `<span class="now-long">${escapeHtml(now.text)}</span><span class="now-short">${escapeHtml(now.textShort)}</span>`
-    : escapeHtml(now.text || now.textShort || '');
+    ? `<span class="now-long"${mark(`${at}.text`)}>${escapeHtml(now.text)}</span><span class="now-short"${mark(`${at}.textShort`)}>${escapeHtml(now.textShort)}</span>`
+    : part(`${at}.${now.text ? 'text' : 'textShort'}`, escapeHtml(now.text || now.textShort || ''));
+  const link = now.url
+    ? linkMarkup({ url: now.url, label: now.linkLabel ?? automatic, icon: now.icon }, `${at}.url`,
+      { name: automatic, labelAt: `${at}.linkLabel`, iconAt: `${at}.icon` })
+    : '';
   host.innerHTML = `
     <div class="now-card">
-      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${text ? `, ${text}` : ''}
-        ${now.url ? iconLink(now.url, label) : ''}</p>
-      <button type="button" class="now-close" aria-label="Close this banner"><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      <p class="now-text">${lead.trim() ? `${part(`${at}.leadIn`, escapeHtml(lead.trim()))} ` : ''}<strong${mark(`${at}.title`)}>${escapeHtml(now.title)}</strong>${text ? `, ${text}` : ''}
+        ${link}</p>
+      <button type="button" class="now-close" aria-label="${labelText('bannerClose')}"${mark('settings.labels.bannerClose')}><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>`;
 }
 
-/** Hide any section switched off in settings, so an empty one never ships. */
-function applyVisibility(doc, settings) {
-  for (const [id, config] of Object.entries(settings.sections ?? {})) {
+/** Hide any section switched off in settings, so an empty one never ships, and
+ *  bring back one that has been switched on again. */
+function applyVisibility(doc) {
+  for (const id of ['hero', ...SECTION_IDS]) {
     const el = doc.getElementById(id);
-    if (el && config.enabled === false) el.hidden = true;
+    if (el) el.hidden = settings.sections?.[id]?.enabled === false;
   }
 }
 
-export function renderAll(doc, data, timeline) {
-  renderChrome(doc, data);
-  renderNowBuilding(doc, data.profile.nowBuilding);
-  renderHero(doc, data.profile, data.settings.cv, heroOrgs(data));
-  renderAbout(doc, data.summary);
-  renderPath(doc, timeline);
-  renderNumbers(doc, data.metrics);
-  renderWork(doc, data.projects);
-  renderSkills(doc, data.skills);
-  renderContact(doc, data.profile);
-  applyVisibility(doc, data.settings);
+/** Move the sections themselves, so the reading order, the tab order and the
+ *  printed page all follow. Nothing moves when they already stand in order: a
+ *  moved element loses its focus and its scroll position. */
+function applyOrder(doc) {
+  const hero = doc.getElementById('hero');
+  const sections = sectionOrder(settings).map((id) => doc.getElementById(id)).filter(Boolean);
+  const now = [...(hero?.parentElement?.children ?? [])].filter((el) => sections.includes(el));
+  if (!now.length || sections.every((el, i) => el === now[i])) return;
+  let last = hero;
+  for (const section of sections) {
+    last.after(section);
+    last = section;
+  }
+}
+
+/** Draw the whole page. Drawing again gives the same page as drawing once.
+ *  See `mark` at the top of this file for the option. */
+export function renderAll(doc, data, timeline, { mark: marker } = {}) {
+  mark = marker ?? NO_MARK;
+  settings = data.settings;
+  try {
+    renderChrome(doc, data);
+    renderNowBuilding(doc, data.profile.nowBuilding);
+    renderHero(doc, data.profile, settings.cv, heroOrgs(data));
+    renderAbout(doc, data.summary);
+    renderPath(doc, timeline);
+    renderNumbers(doc, data.metrics);
+    renderWork(doc, data.projects);
+    renderSkills(doc, data.skills);
+    renderContact(doc, data.profile);
+    applyVisibility(doc);
+    applyOrder(doc);
+    markEl(doc.getElementById('hero'), 'profile');
+    for (const id of SECTION_IDS) markEl(doc.getElementById(id), `settings.sections.${id}`);
+  } finally {
+    mark = NO_MARK;
+    settings = {};
+  }
 }

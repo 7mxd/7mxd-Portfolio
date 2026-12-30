@@ -139,7 +139,12 @@ export class Element {
   }
   append(...nodes) { for (const node of nodes) this.insertBefore(node, null); }
   prepend(node) { this.insertBefore(node, this.childNodes[0] ?? null); }
-  after(node) { const all = this.parentNode.childNodes; this.parentNode.insertBefore(node, all[all.indexOf(this) + 1] ?? null); }
+  after(node) {
+    // Out first: the node to insert may be the very next sibling.
+    node.remove?.();
+    const all = this.parentNode.childNodes;
+    this.parentNode.insertBefore(node, all[all.indexOf(this) + 1] ?? null);
+  }
   before(node) { this.parentNode.insertBefore(node, this); }
 
   * descendants() {

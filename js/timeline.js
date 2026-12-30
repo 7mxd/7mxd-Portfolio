@@ -30,6 +30,12 @@ function badgeOf(value) {
   return { month, year: match[1] };
 }
 
+/** Each record that is not hidden, with its place in the FILE. The visual editor
+ *  writes to that place, so it is taken before anything is dropped or sorted. */
+function shown(list) {
+  return (list ?? []).map((item, index) => [item, index]).filter(([item]) => item && !item.hidden);
+}
+
 function entry(fields) {
   return {
     id: fields.id,
@@ -53,18 +59,24 @@ function entry(fields) {
     workRef: fields.workRef ?? null,
     link: fields.link ?? null,
     outboundLinks: fields.outboundLinks ?? null,
+    /** The record's own list of links once it has been edited, null until then;
+     *  js/render.js works the starting list out from the fields above. */
+    linkItems: fields.linkItems ?? null,
+    readMore: fields.readMore ?? null,
     workRefTitle: null,
     /** Which file and record this row was composed from. The admin needs it to
      *  open the right form; the site ignores it. */
     source: fields.source ?? null,
+    /** The same record as a place in the data files: `education.items[1]`. */
+    address: fields.address ?? null,
     note: fields.note ?? '',
   };
 }
 
 function fromExperience(experience) {
   const out = [];
-  for (const company of experience.items ?? []) {
-    for (const role of company.roles ?? []) {
+  for (const [company, c] of shown(experience.items)) {
+    for (const [role, r] of shown(company.roles)) {
       const year = yearOf(role.startDate);
       if (year === null) continue;
       out.push(entry({
@@ -72,7 +84,8 @@ function fromExperience(experience) {
         title: role.title, org: company.company, orgLogo: company.logo ?? null,
         location: company.location, dateRange: role.displayDate,
         bullets: role.bullets, images: role.images, blocks: role.blocks,
-        workRef: role.workRef,
+        workRef: role.workRef, linkItems: role.linkItems, readMore: role.readMore,
+        address: `experience.items[${c}].roles[${r}]`,
         source: { collection: 'experience', id: role.id },
       }));
     }
@@ -82,7 +95,7 @@ function fromExperience(experience) {
 
 function fromEducation(education) {
   const out = [];
-  for (const item of education.items ?? []) {
+  for (const [item, i] of shown(education.items)) {
     const year = yearOf(item.endDate);
     if (year === null) continue;
     out.push(entry({
@@ -90,6 +103,7 @@ function fromEducation(education) {
       title: item.degree, org: item.institution, orgLogo: item.logo ?? null,
       location: item.location, dateRange: item.displayDate,
       note: item.grade, images: item.images, blocks: item.blocks,
+      linkItems: item.linkItems, address: `education.items[${i}]`,
       source: { collection: 'education', id: item.id },
     }));
   }
@@ -98,7 +112,7 @@ function fromEducation(education) {
 
 function fromProjects(projects) {
   const out = [];
-  for (const item of projects.items ?? []) {
+  for (const [item, i] of shown(projects.items)) {
     if (item.timeline !== true) continue;
     const year = yearOf(item.startDate);
     if (year === null) continue;
@@ -111,7 +125,8 @@ function fromProjects(projects) {
       // follow the link at all.
       bullets: item.timelineBullets,
       outboundLinks: item.links,
-      workRef: item.id,
+      workRef: item.id, readMore: item.readMore,
+      address: `projects.items[${i}]`,
       source: { collection: 'projects', id: item.id },
     }));
   }
@@ -120,13 +135,14 @@ function fromProjects(projects) {
 
 function fromMilestones(milestones) {
   const out = [];
-  for (const item of milestones.items ?? []) {
+  for (const [item, i] of shown(milestones.items)) {
     const year = yearOf(item.date);
     if (year === null) continue;
     out.push(entry({
       id: item.id, kind: 'milestone', milestoneKind: item.kind, sortDate: item.date, year, order: item.order,
       title: item.title, org: item.org, note: item.note, images: item.images,
-      link: item.link,
+      link: item.link, workRef: item.workRef, linkItems: item.linkItems, readMore: item.readMore,
+      address: `milestones.items[${i}]`,
       source: { collection: 'milestones', id: item.id },
     }));
   }
@@ -154,10 +170,14 @@ export function buildTimeline({ experience = {}, education = {}, projects = {}, 
   // those things. "Read more about this work" therefore claimed the whole block
   // was one project. Carrying the target's title lets the link name what it
   // actually opens. A project entry links to itself, so it needs no name.
-  const titles = new Map((projects.items ?? []).map((p) => [p.id, p.title]));
+  //
+  // A hidden project is not on the page, so a link to it would go nowhere.
+  const targets = new Map((projects.items ?? []).map((p) => [p.id, p]));
   for (const item of all) {
     if (item.workRef && item.workRef !== item.id) {
-      item.workRefTitle = titles.get(item.workRef) ?? null;
+      const target = targets.get(item.workRef);
+      item.workRefTitle = target?.title ?? null;
+      if (target?.hidden) item.readMore = { ...item.readMore, hidden: true };
     }
   }
 
@@ -185,21 +205,27 @@ function spanLabel(value) {
  *  in hero", newest first, with its span read from the same dates the
  *  timeline uses, so the two can never disagree. A company's span runs from
  *  its earliest role to its latest, and is open ("Present") if any role is.
- *  YYYY-MM strings compare correctly as text, which is all the min/max needs. */
+ *  YYYY-MM strings compare correctly as text, which is all the min/max needs.
+ *  `address` is the record; `startAddress` is the date the span opens with. */
 export function heroOrgs({ experience = {}, education = {} } = {}) {
   const orgs = [];
-  for (const company of experience.items ?? []) {
+  for (const [company, c] of shown(experience.items)) {
     if (!company.hero) continue;
-    const roles = company.roles ?? [];
+    const address = `experience.items[${c}]`;
+    const indexed = shown(company.roles);
+    const roles = indexed.map(([role]) => role);
     const starts = roles.map((r) => String(r.startDate ?? '')).filter((d) => DATE.test(d)).sort();
+    const first = indexed.find(([role]) => String(role.startDate ?? '') === starts[0]);
     const open = roles.some((r) => /^present$/i.test(String(r.endDate ?? '').trim()));
     const ends = roles.map((r) => String(r.endDate ?? '')).filter((d) => DATE.test(d)).sort();
-    orgs.push({ name: company.shortName || company.company, logo: company.logo ?? null,
+    orgs.push({ address, startAddress: first ? `${address}.roles[${first[1]}].startDate` : address,
+      name: company.shortName || company.company, logo: company.logo ?? null,
       start: starts[0] ?? '', end: open ? 'Present' : ends.at(-1) ?? '' });
   }
-  for (const item of education.items ?? []) {
+  for (const [item, i] of shown(education.items)) {
     if (!item.hero) continue;
-    orgs.push({ name: item.institution, logo: item.logo ?? null,
+    orgs.push({ address: `education.items[${i}]`, startAddress: `education.items[${i}].startDate`,
+      name: item.shortName || item.institution, logo: item.logo ?? null,
       start: String(item.startDate ?? ''), end: String(item.endDate ?? '') });
   }
   const rank = (o) => (o.end === 'Present' ? '9999' : o.end);
@@ -208,7 +234,7 @@ export function heroOrgs({ experience = {}, education = {} } = {}) {
     .map((o) => {
       const from = spanLabel(o.start);
       const to = spanLabel(o.end);
-      return { name: o.name, logo: o.logo, start: o.start, end: o.end,
+      return { ...o,
         span: from && to ? `${from} – ${to}` : from || to };
     });
 }
