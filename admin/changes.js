@@ -13,7 +13,7 @@ import * as page from '../js/render.js';
 
 /** The description search engines show, until one is written by hand. */
 export function derivedDescription(profile) {
-  return `${profile?.role ?? ''}. ${profile?.tagline ?? ''}`;
+  return [profile?.role, profile?.tagline].filter(Boolean).join('. ');
 }
 
 export const CHANGE_SECTIONS = ['Banner', 'Header', 'About', 'The path so far', 'By the numbers',

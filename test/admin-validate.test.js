@@ -13,8 +13,7 @@ test('flags missing required fields', () => {
   const c = getCollection('profile');
   const errs = validateModel(c, buildFormModel(c, { name: '' }));
   assert.ok(errs.some(e => e.path === 'name'));
-  assert.ok(errs.some(e => e.path === 'nameArabic'));
-  assert.ok(errs.some(e => e.path === 'role'));
+  assert.ok(!errs.some(e => ['nameArabic', 'role'].includes(e.path)), 'both can be taken off the page');
 });
 
 test('a half-filled portrait is refused, since the site cannot render one', () => {

@@ -921,7 +921,7 @@ function renderNowBuilding(doc, now) {
   const text = now.text && now.textShort
     ? `<span class="now-long"${mark(`${at}.text`)}>${escapeHtml(now.text)}</span><span class="now-short"${mark(`${at}.textShort`)}>${escapeHtml(now.textShort)}</span>`
     : part(`${at}.${now.text ? 'text' : 'textShort'}`, escapeHtml(now.text || now.textShort || ''));
-  const link = now.url
+  const link = now.url && !now.linkHidden
     ? linkMarkup({ url: now.url, label: now.linkLabel ?? automatic, icon: now.icon }, `${at}.url`,
       { name: automatic, labelAt: `${at}.linkLabel`, iconAt: `${at}.icon` })
     : '';

@@ -97,8 +97,8 @@ const labelFields = [
 export const COLLECTIONS = [
   { name:'profile', file:'data/profile.json', label:'Profile', kind:'single', fields:[
     { name:'name', label:'Full name', type:'string', required:true },
-    { name:'nameArabic', label:'Arabic name', type:'string', required:true },
-    { name:'role', label:'Role line', type:'string', required:true },
+    { name:'nameArabic', label:'Arabic name', type:'string' },
+    { name:'role', label:'Role line', type:'string' },
     { name:'tagline', label:'Tagline', type:'text' },
     // The hero's pill rows. Organisations are not listed here: they come from
     // the Education and Experience entries ticked "Show in hero", with dates
@@ -120,7 +120,8 @@ export const COLLECTIONS = [
       { name:'textShort', label:'Shorter text for phones (optional)', type:'text' },
       { name:'linkLabel', label:'Link label', type:'string', keepEmpty:true },
       iconField,
-      { name:'url', label:'Link', type:'string', url:true } ] },
+      { name:'url', label:'Link', type:'string', url:true },
+      { name:'linkHidden', label:'Hide the link', type:'boolean', omitFalse:true } ] },
     { name:'location', label:'Location', type:'string' },
     { name:'portrait', label:'Hero portrait', type:'object', fields: [...imageFields, hiddenField] },
     { name:'photoBack', label:'Back of the portrait coin', type:'object', optional:true, fields: [...imageFields, hiddenField] },

@@ -40,7 +40,7 @@ export function normalizeImage(img) {
 }
 
 const SHAPES = {
-  profile: (v) => (v && v.name && v.role && v.contact ? null : 'profile needs name, role, contact'),
+  profile: (v) => (v && v.name && v.contact ? null : 'profile needs name, contact'),
   summary: (v) => (v && typeof v.content === 'string' ? null : 'summary needs content'),
   // nav and sections are checked here because js/render.js's renderChrome
   // dereferences settings.nav.filter and iterates settings.sections without a
@@ -70,9 +70,6 @@ export function validateSiteData(data) {
     }
     const problem = SHAPES[key](data[key]);
     if (problem) errors.push(problem);
-  }
-  if (data && data.profile && !data.profile.nameArabic) {
-    errors.push('profile.nameArabic is required');
   }
   return { ok: errors.length === 0, errors };
 }
