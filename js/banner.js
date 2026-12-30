@@ -43,7 +43,8 @@ export async function initBanner(doc, getStorage) {
     if (event.detail === 0) doc.querySelector('.nav-mark').focus({ preventScroll: true });
   });
 
-  // It sticks under the bar (css/layout.css), so leaving is a move of its own.
+  // On a wide screen it sticks under the bar, so leaving is a move of its own.
+  // On a narrow one css/layout.css ignores this and it goes up with the page.
   const win = doc.defaultView;
   const follow = () => {
     const lifted = isLifted(win.scrollY, 'lifted' in host.dataset);

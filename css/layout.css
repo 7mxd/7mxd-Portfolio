@@ -141,13 +141,15 @@ main {
 
 /* The "now building" banner: a shade let down from under the bar, with a curved
    lower edge. It holds its space from the first paint and only its card moves,
-   so nothing below it jumps. It sticks there too, so that when the page scrolls
-   the card rolls back up behind the bar (js/banner.js) instead of being carried
-   off with the text. The empty box must not take clicks meant for what is
-   underneath. */
+   so nothing below it jumps. The empty box must not take clicks meant for what
+   is underneath.
+
+   From 64rem it sticks there, so that when the page scrolls the card rolls back
+   up behind the bar on its own (js/banner.js). Below that it goes up with the
+   page instead: the portrait starts right under it on a phone, so a card with
+   its own timing covered the portrait, then left a hole where it had been. */
 .now-building {
-  position: sticky;
-  top: 3.8125rem;   /* the bar's height */
+  position: relative;
   z-index: 18;
   pointer-events: none;
   font-family: var(--font-meta);
@@ -171,13 +173,16 @@ main {
      return's, with the drop's small overshoot. */
   transition: transform 700ms cubic-bezier(0.3, 1.3, 0.6, 1), visibility 700ms;
 }
-.now-building[data-landed] .now-card,
-.now-building[data-lifted] .now-card { animation: none; }
-.now-building[data-lifted] .now-card {
-  transform: translateY(-110%);
-  visibility: hidden;
-  pointer-events: none;
-  transition-timing-function: ease;
+.now-building[data-landed] .now-card { animation: none; }
+@media (min-width: 64rem) {
+  .now-building { position: sticky; top: 3.8125rem; }   /* the bar's height */
+  .now-building[data-lifted] .now-card {
+    animation: none;
+    transform: translateY(-110%);
+    visibility: hidden;
+    pointer-events: none;
+    transition-timing-function: ease;
+  }
 }
 @keyframes now-drop {
   0% { transform: translateY(-110%); }
