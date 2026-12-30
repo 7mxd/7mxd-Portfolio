@@ -1,0 +1,888 @@
+{
+ "profile": {
+  "name": "Ahmed Alawi Radhi",
+  "nameArabic": "أحمد علوي رضي",
+  "role": "Data scientist in Abu Dhabi",
+  "tagline": "I build data pipelines and the analysis that runs on top of them, and full stack web and mobile products end to end.",
+  "fields": [
+   {
+    "label": "Applied Mathematics and Statistics",
+    "caption": "Bachelor of Science in"
+   },
+   {
+    "label": "Data Science & Full Stack"
+   },
+   {
+    "label": "علوم البيانات وتطوير فول ستاك",
+    "lang": "ar"
+   }
+  ],
+  "tools": [
+   "Python",
+   "TypeScript",
+   "Flutter"
+  ],
+  "status": "Open to Data Scientist, Data Analyst and Data Engineer roles.",
+  "nowBuilding": {
+   "enabled": true,
+   "title": "Mote",
+   "text": "a personal AI agent built from scratch without an agent framework, running on a local model.",
+   "textShort": "a personal AI agent built from scratch.",
+   "url": "https://github.com/7mxd/mote"
+  },
+  "location": "Abu Dhabi, United Arab Emirates",
+  "portrait": {
+   "src": "assets/photos/derived/portrait-formal-1600.jpg",
+   "srcSmall": "assets/photos/derived/portrait-formal-800.jpg",
+   "alt": "Ahmed Alawi Radhi in a red and white ghutra against a plain background",
+   "width": 827,
+   "height": 1063,
+   "widthSmall": 622
+  },
+  "contact": {
+   "email": "AhmedARadhi00@gmail.com",
+   "linkedin": {
+    "url": "https://www.linkedin.com/in/ahmedaradhi/",
+    "label": "LinkedIn"
+   },
+   "github": {
+    "url": "https://github.com/7mxd",
+    "label": "GitHub"
+   }
+  }
+ },
+ "summary": {
+  "content": "I am an Applied Mathematics and Statistics graduate from Khalifa University with two years across data science, data engineering, analytics, and full stack development. At Saal.ai I was the primary developer of a procurement audit platform that flags exceptions in ERP data. Since April 2026 I have freelanced for Join Future, building features for their salon management SaaS, and on my own I shipped Stmnt, an iOS app on the App Store.\n\nThe work I want pairs modelling with the engineering that makes a model usable."
+ },
+ "settings": {
+  "cv": {
+   "path": "assets/ahmed_radhi_cv_2026.pdf",
+   "downloadName": "Ahmed_Radhi_CV.pdf"
+  },
+  "siteTitle": "Ahmed Radhi Portfolio",
+  "meta": {
+   "title": "Ahmed Alawi Radhi, Data Scientist",
+   "description": "Data scientist in Abu Dhabi. I build data pipelines and the analysis that runs on top of them, and full stack web and mobile products end to end.",
+   "url": "https://www.7mxd.me/"
+  },
+  "nav": [
+   {
+    "id": "about",
+    "label": "About"
+   },
+   {
+    "id": "path",
+    "label": "Path"
+   },
+   {
+    "id": "work",
+    "label": "Work"
+   },
+   {
+    "id": "skills",
+    "label": "Skills"
+   },
+   {
+    "id": "contact",
+    "label": "Contact"
+   }
+  ],
+  "sections": {
+   "about": {
+    "enabled": true
+   },
+   "path": {
+    "enabled": true
+   },
+   "numbers": {
+    "enabled": true
+   },
+   "work": {
+    "enabled": true
+   },
+   "skills": {
+    "enabled": true
+   },
+   "contact": {
+    "enabled": true
+   }
+  }
+ },
+ "experience": {
+  "items": [
+   {
+    "company": "Saal.ai",
+    "shortName": "Saal.ai",
+    "hero": true,
+    "location": "Abu Dhabi, UAE",
+    "logo": {
+     "default": "assets/logos/saal-light.png",
+     "light": "assets/logos/saal-light.png",
+     "dark": "assets/logos/saal-dark.png"
+    },
+    "roles": [
+     {
+      "id": "saal-graduate-trainee",
+      "title": "Graduate Trainee — Data Science",
+      "startDate": "2024-09",
+      "endDate": "2026-09",
+      "displayDate": "Sep 2024 — Sep 2026",
+      "workRef": "saal-audit-platform",
+      "bullets": [
+       "Primary developer of a procurement audit platform on Microsoft Dynamics 365 ERP data, authoring 28 of its 38 exception checks across procure-to-pay, vendor master data, and access rights.",
+       "Flagged near-duplicate line items by pairing fuzzy and Levenshtein similarity with a cross-encoder NLP model, and containerised and scheduled the pipeline with Docker and APScheduler.",
+       "On other projects, created Power BI and Tableau dashboards for PoCs, built ETL pipelines from Jira user stories, designed ER diagrams, wrote documentation, and resolved client data issues."
+      ]
+     },
+     {
+      "id": "saal-ds-intern",
+      "title": "Data Scientist Intern",
+      "startDate": "2024-03",
+      "endDate": "2024-09",
+      "displayDate": "Mar 2024 — Sep 2024",
+      "bullets": [
+       "Worked with MongoDB and PyMongo, and built a REST API with Flask, validated using Postman and documented with Swagger UI.",
+       "Applied Python and Pandas for data cleaning, transformation, and feature engineering, including a pipeline that improved predictive workflows within a microservices architecture.",
+       "Collaborated with UI/UX and frontend teams to take a dashboard from wireframe to production."
+      ]
+     }
+    ]
+   },
+   {
+    "company": "Join Future W.L.L.",
+    "shortName": "Join Future",
+    "hero": true,
+    "location": "Bahrain, remote",
+    "logo": {
+     "default": "assets/logos/join-future.png",
+     "light": "assets/logos/join-future.png",
+     "dark": "assets/logos/join-future.png"
+    },
+    "roles": [
+     {
+      "id": "join-future-full-stack",
+      "title": "Freelance — Full Stack Developer",
+      "startDate": "2026-04",
+      "endDate": "Present",
+      "displayDate": "Apr 2026 — present",
+      "workRef": "hisalon",
+      "bullets": [
+       "Main contributor to HiSalon, the company's multi-tenant salon management SaaS, and contributed to HiPay and HiChat, mostly through an agent-driven workflow with Claude Code.",
+       "Maintained GitHub Actions CI/CD: pull request test gates, AWS deploys, and Fastlane iOS releases.",
+       "On HiPay, a payment gateway, fixed the checkout and SDK for Apple Pay, BENEFIT, and Flooss.",
+       "On HiChat, a customer experience platform, fixed WhatsApp campaigns and phone number handling, and let agents reopen expired chats with approved templates."
+      ]
+     }
+    ]
+   },
+   {
+    "company": "Daman, National Health Insurance Company",
+    "shortName": "Daman",
+    "hero": false,
+    "location": "Abu Dhabi, UAE",
+    "logo": {
+     "default": "assets/logos/daman.png"
+    },
+    "roles": [
+     {
+      "id": "daman-analyst-intern",
+      "title": "Data Analyst Intern",
+      "startDate": "2022-07",
+      "endDate": "2022-09",
+      "displayDate": "Jul 2022 — Sep 2022",
+      "bullets": [
+       "Performed data analysis, visualisation, and reporting in Microsoft Power BI to support business intelligence initiatives.",
+       "Built dashboards to highlight key performance metrics, cost drivers, and trends."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "education": {
+  "items": [
+   {
+    "id": "khalifa-bsc",
+    "institution": "Khalifa University",
+    "hero": true,
+    "degree": "BSc in Applied Mathematics and Statistics",
+    "location": "Abu Dhabi, UAE",
+    "logo": {
+     "default": "assets/logos/khalifa-university.png"
+    },
+    "startDate": "2018-08",
+    "endDate": "2023-05",
+    "displayDate": "2018 — 2023",
+    "grade": "CGPA 3.30",
+    "images": [
+     {
+      "src": "assets/photos/derived/graduation-ceremony-certificate-1600.jpg",
+      "srcSmall": "assets/photos/derived/graduation-ceremony-certificate-800.jpg",
+      "alt": "Ahmed receiving his degree certificate on stage at the Khalifa University graduation ceremony",
+      "caption": "Graduation ceremony, Khalifa University, May 2023",
+      "width": 1600,
+      "height": 1067,
+      "widthSmall": 800
+     },
+     {
+      "src": "assets/photos/derived/egaming-competition-demo-1600.jpg",
+      "srcSmall": "assets/photos/derived/egaming-competition-demo-800.jpg",
+      "alt": "Ahmed presenting his team's game at a whiteboard during the Sustainability E-gaming Competition",
+      "caption": "Presenting at the Sustainability E-gaming Competition, June 2023",
+      "width": 1066,
+      "height": 711,
+      "widthSmall": 800
+     },
+     {
+      "src": "assets/photos/derived/graduation-campus-certificate-1600.jpg",
+      "srcSmall": "assets/photos/derived/graduation-campus-certificate-800.jpg",
+      "alt": "Ahmed holding his Applied Mathematics and Statistics degree certificate on the Khalifa University campus",
+      "caption": "Receiving the graduation certificate, Khalifa University, June 2023",
+      "width": 1290,
+      "height": 850,
+      "widthSmall": 800
+     }
+    ]
+   },
+   {
+    "id": "al-nahda-diploma",
+    "institution": "Al Nahda National Schools",
+    "hero": false,
+    "degree": "High School Diploma",
+    "location": "Abu Dhabi, UAE",
+    "logo": {
+     "default": "assets/logos/al-nahda.png"
+    },
+    "startDate": "2015",
+    "endDate": "2018",
+    "displayDate": "2015 — 2018",
+    "grade": "Final grade 95.9%"
+   }
+  ]
+ },
+ "projects": {
+  "items": [
+   {
+    "id": "hisalon",
+    "title": "HiSalon",
+    "org": "Join Future",
+    "timeline": false,
+    "startDate": "2026-04",
+    "displayDate": "Apr 2026 — present",
+    "tags": [
+     "NestJS",
+     "PostgreSQL",
+     "TypeScript",
+     "React",
+     "Flutter",
+     "Claude Code"
+    ],
+    "links": {
+     "webapp": "https://hisalon.ai",
+     "extra": [
+      {
+       "url": "https://app.hisalon.ai",
+       "label": "Web app"
+      }
+     ],
+     "apps": [
+      {
+       "label": "HiSalon",
+       "ios": "https://apps.apple.com/app/hisalon/id6775216833",
+       "android": "https://play.google.com/store/apps/details?id=ai.hisalon.hisalon_customer"
+      },
+      {
+       "label": "HiSalon Admin",
+       "ios": "https://apps.apple.com/app/hisalon-admin/id6792262728",
+       "android": "https://play.google.com/store/apps/details?id=ai.hisalon.admin"
+      }
+     ]
+    },
+    "images": [
+     {
+      "src": "assets/photos/derived/hisalon-01-discover-1600.jpg",
+      "srcSmall": "assets/photos/derived/hisalon-01-discover-800.jpg",
+      "alt": "HiSalon customer app home screen with salon search, service filters, a featured barber, and a list of salons in Bahrain",
+      "caption": "Finding a salon",
+      "width": 736,
+      "height": 1600,
+      "widthSmall": 368
+     },
+     {
+      "src": "assets/photos/derived/hisalon-02-salon-loyalty-1600.jpg",
+      "srcSmall": "assets/photos/derived/hisalon-02-salon-loyalty-800.jpg",
+      "alt": "HiSalon salon page showing the salon's photo, rating, a loyalty card earning one point per dinar spent, and its gift cards",
+      "caption": "Loyalty and gift cards",
+      "width": 736,
+      "height": 1600,
+      "widthSmall": 368
+     },
+     {
+      "src": "assets/photos/derived/hisalon-03-book-appointment-1600.jpg",
+      "srcSmall": "assets/photos/derived/hisalon-03-book-appointment-800.jpg",
+      "alt": "HiSalon booking screen with a stylist picker, a row of days, and fifteen-minute time slots",
+      "caption": "Booking a time",
+      "width": 736,
+      "height": 1600,
+      "widthSmall": 368
+     }
+    ],
+    "blocks": [
+     {
+      "type": "description",
+      "content": "A salon management platform for independent salons in the Gulf, in Arabic and English: a web app for the salon, a customer app for booking, and an admin app the owner and staff run the day from, all on one multi-tenant backend."
+     },
+     {
+      "type": "description",
+      "content": "I built its HR and payroll, gift cards, loyalty, offers, and a digital contract-signing flow, each across the NestJS and PostgreSQL backend, the React dashboard, and the two Flutter apps."
+     }
+    ]
+   },
+   {
+    "id": "stmnt",
+    "title": "Stmnt: Bank Statement Analyzer",
+    "org": "Independent",
+    "timeline": true,
+    "startDate": "2026-02",
+    "displayDate": "Feb 2026 — present",
+    "tags": [
+     "Flutter",
+     "Dart",
+     "OpenRouter",
+     "Gemini",
+     "Supabase",
+     "iOS",
+     "Xcode Cloud"
+    ],
+    "links": {
+     "ios": "https://apps.apple.com/app/stmnt/id6760298169",
+     "webapp": "https://stmnt.7mxd.me"
+    },
+    "images": [
+     {
+      "src": "assets/photos/derived/stmnt-01-spending-by-category-1600.jpg",
+      "srcSmall": "assets/photos/derived/stmnt-01-spending-by-category-800.jpg",
+      "alt": "Stmnt spending by category screen showing a donut chart and a ranked category breakdown",
+      "caption": "Spending breakdown",
+      "width": 738,
+      "height": 1600,
+      "widthSmall": 369
+     },
+     {
+      "src": "assets/photos/derived/stmnt-04-recurring-subscriptions-1600.jpg",
+      "srcSmall": "assets/photos/derived/stmnt-04-recurring-subscriptions-800.jpg",
+      "alt": "Stmnt recurring expenses screen listing detected monthly subscriptions and their amounts",
+      "caption": "Detected subscriptions",
+      "width": 738,
+      "height": 1600,
+      "widthSmall": 369
+     },
+     {
+      "src": "assets/photos/derived/stmnt-05-smart-forecast-1600.jpg",
+      "srcSmall": "assets/photos/derived/stmnt-05-smart-forecast-800.jpg",
+      "alt": "Stmnt forecast screen plotting actual spending against predicted spending for the coming month",
+      "caption": "Forecast against actuals",
+      "width": 738,
+      "height": 1600,
+      "widthSmall": 369
+     }
+    ],
+    "blocks": [
+     {
+      "type": "description",
+      "content": "An iOS app, published on the App Store, that reads bank statement PDFs from any bank and turns them into spending breakdowns, subscription tracking, and forecasts. I am its sole developer."
+     },
+     {
+      "type": "description",
+      "content": "The pipeline pulls transactions out of unstructured PDF text, then categorises them, removes duplicates at both the file and transaction level, normalises the currencies a statement mixes, and flags unusual spending. Extraction runs through OpenRouter with Gemini as the primary model and a GPT model as a fallback, so a single provider outage or rate limit does not fail the import."
+     },
+     {
+      "type": "description",
+      "content": "Built in Flutter and Dart through an agent-driven workflow with Claude Code, while owning the architecture and reviewing every change. I ship updates most weeks."
+     }
+    ],
+    "timelineBullets": [
+     "Sole developer of an iOS app, published on the App Store, that reads bank statement PDFs from any bank and turns them into spending breakdowns, subscription tracking, and spending forecasts.",
+     "Built the pipeline that pulls transactions out of unstructured PDF text with Google Gemini, then categorises them, removes duplicates, and flags unusual spending across more than 35 currencies.",
+     "Developed the app in Flutter and Dart, working through an agent-driven workflow with Claude Code while owning the architecture and reviewing every change."
+    ]
+   },
+   {
+    "id": "saal-audit-platform",
+    "title": "Procurement audit platform",
+    "org": "Saal.ai",
+    "timeline": false,
+    "startDate": "2024-09",
+    "displayDate": "Sep 2024 — Sep 2026",
+    "tags": [
+     "Python",
+     "Pandas",
+     "MongoDB",
+     "Azure Blob Storage",
+     "Docker",
+     "APScheduler",
+     "NLP",
+     "Dynamics 365"
+    ],
+    "blocks": [
+     {
+      "type": "description",
+      "content": "A platform that ingests Microsoft Dynamics 365 ERP data from Azure Blob Storage and audits it across procure-to-pay, vendor master data, and user access rights. I was its primary developer and wrote most of the exception logic it runs."
+     },
+     {
+      "type": "description",
+      "content": "I designed the Delegation of Authority control set, which traces ERP workflow records to flag purchases approved by the wrong person, or approved at fewer levels than company spending limits require. I also built controls over payments and vendor master data, extending the platform from the ERP to treasury payment exports."
+     },
+     {
+      "type": "description",
+      "content": "Duplicate detection is the interesting part. Line item descriptions are free text, so exact matching finds almost nothing. The pipeline combines fuzzy and Levenshtein similarity with a cross-encoder transformer model to surface near duplicates that a human reviewer would recognise but a string comparison would miss."
+     },
+     {
+      "type": "description",
+      "content": "I containerised the pipeline with Docker, scheduled it with APScheduler, scaled it to run over one business entity or all of them, and added automatic retry with backoff on Azure ingestion. On the client-facing dashboard I replaced a pop-up with a standalone, shareable exception page and added an info panel explaining each check."
+     },
+     {
+      "type": "callout",
+      "tone": "note",
+      "content": "This is client audit software, so there are no screenshots."
+     }
+    ]
+   },
+   {
+    "id": "kernel-rls",
+    "title": "On a Generalization of Kernel RLS to Nonlinear State-Space Systems",
+    "org": "Khalifa University",
+    "timeline": true,
+    "startDate": "2023-05",
+    "displayDate": "Sep 2022 — May 2023",
+    "tags": [
+     "MATLAB",
+     "Kernel Methods",
+     "Time Series",
+     "State Space",
+     "RKHS"
+    ],
+    "links": {
+     "github": "https://github.com/7mxd/Senior-Research-Project-2022-2023",
+     "extra": [
+      {
+       "url": "assets/SRP_Kernel_RLS_Nonlinear_State_Space_2023.pdf",
+       "label": "Read the paper"
+      }
+     ]
+    },
+    "blocks": [
+     {
+      "type": "description",
+      "content": "My senior research project at Khalifa University, supervised by Prof. Ibrahim Elfadel and Prof. Jorge Zubelli. I derived the ARMA learning algorithm from first principles, rewrote it as a least squares problem in two unknowns, and implemented least squares, recursive least squares, and kernel recursive least squares in MATLAB. I then extended the construction to nonlinear state-space systems using tensor products in a reproducing kernel Hilbert space."
+     },
+     {
+      "type": "benchmark",
+      "caption": "Tested on the Santa Fe laser series, the standard benchmark for chaotic time-series prediction. NMSE is normalised mean squared error; lower is better.",
+      "unit": "NMSE",
+      "rows": [
+       {
+        "label": "Competition winner, 1993",
+        "value": "0.028"
+       },
+       {
+        "label": "This work, iterative KRLS",
+        "value": "0.043",
+        "highlight": true
+       },
+       {
+        "label": "Competition second place",
+        "value": "0.080"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "milestones": {
+  "items": [
+   {
+    "id": "cert-deeplearning-ai",
+    "kind": "certification",
+    "date": "2024-12",
+    "title": "Supervised Machine Learning: Regression and Classification",
+    "org": "DeepLearning.AI",
+    "link": {
+     "url": "https://coursera.org/share/2b689ab65972eff9afaf47aabb7fcc48",
+     "label": "Verify"
+    }
+   },
+   {
+    "id": "cert-dataiku-ml-practitioner",
+    "kind": "certification",
+    "date": "2024-04",
+    "title": "Dataiku ML Practitioner",
+    "org": "Dataiku Academy",
+    "link": {
+     "url": "https://verify.skilljar.com/c/ktmfhc5ta85n",
+     "label": "Verify"
+    },
+    "order": 1
+   },
+   {
+    "id": "cert-dataiku-core-designer",
+    "kind": "certification",
+    "date": "2024-04",
+    "title": "Dataiku Core Designer",
+    "org": "Dataiku Academy",
+    "link": {
+     "url": "https://verify.skilljar.com/c/vo8fob4zqahf",
+     "label": "Verify"
+    },
+    "order": 2
+   },
+   {
+    "id": "golden-key",
+    "kind": "award",
+    "date": "2023-05",
+    "title": "Golden Key International Honour Society",
+    "org": "Khalifa University chapter",
+    "note": "Invitation-only, by nomination from the university chapter.",
+    "link": null,
+    "images": [
+     {
+      "src": "assets/photos/derived/honors-day-ceremony-1600.jpg",
+      "srcSmall": "assets/photos/derived/honors-day-ceremony-800.jpg",
+      "alt": "Ahmed receiving a certificate on stage beneath the Golden Key and Khalifa University logos",
+      "caption": "Honors Day, Khalifa University, May 2023",
+      "width": 1600,
+      "height": 1066,
+      "widthSmall": 800
+     }
+    ]
+   },
+   {
+    "id": "feed-and-reap",
+    "kind": "volunteering",
+    "date": "2023-04",
+    "title": "Feed and Reap Initiative",
+    "org": "Absher Ya Watan team, Abu Dhabi",
+    "note": "Ramadan meal packing and distribution.",
+    "link": null,
+    "images": [
+     {
+      "src": "assets/photos/derived/volunteering-meal-packing-1600.jpg",
+      "srcSmall": "assets/photos/derived/volunteering-meal-packing-800.jpg",
+      "alt": "Ahmed in a high-visibility volunteer vest packing meal boxes at a distribution hall",
+      "caption": "Ramadan meal packing, April 2023",
+      "width": 630,
+      "height": 1055,
+      "widthSmall": 478
+     }
+    ]
+   },
+   {
+    "id": "deans-list-fall-2022",
+    "kind": "award",
+    "date": "2022-12",
+    "title": "Dean's List",
+    "org": "Khalifa University",
+    "note": "Fall 2022 semester.",
+    "link": {
+     "url": "https://www.ku.ac.ae/student-life/honors-list",
+     "label": "Khalifa University honors list"
+    }
+   },
+   {
+    "id": "deans-list-fall-2021",
+    "kind": "award",
+    "date": "2021-12",
+    "title": "Dean's List",
+    "org": "Khalifa University",
+    "note": "Fall 2021 semester.",
+    "link": null,
+    "images": [
+     {
+      "src": "assets/photos/derived/honors-day-deans-list-1600.jpg",
+      "srcSmall": "assets/photos/derived/honors-day-deans-list-800.jpg",
+      "alt": "Ahmed holding the blue Dean's List certificate folder at Khalifa University's Honors Day, in front of the Honors Day and Golden Key backdrop",
+      "caption": "Receiving the Fall 2021 Dean's List certificate, Honors Day, May 2023",
+      "width": 1200,
+      "height": 1600,
+      "widthSmall": 600
+     }
+    ]
+   },
+   {
+    "id": "peer-mentor",
+    "kind": "volunteering",
+    "date": "2022-09",
+    "title": "Lead Peer Mentor",
+    "org": "Khalifa University",
+    "note": "Mentored a cohort of first-year students through Fall 2022 and Spring 2023.",
+    "link": null
+   },
+   {
+    "id": "python-workshop",
+    "kind": "certification",
+    "date": "2022-06",
+    "title": "Python for Data Analysis Workshop",
+    "org": "Khalifa University",
+    "link": {
+     "url": "https://drive.google.com/file/d/1IzXwQ8lx2Rj2VwG3-iEwWIf4-S-GVEpx/view",
+     "label": "Verify"
+    }
+   },
+   {
+    "id": "mawhibatna",
+    "kind": "volunteering",
+    "date": "2019-07",
+    "title": "Mawhibatna Program volunteer",
+    "org": "Sandooq Al Watan",
+    "note": "Helped organise and run the programme day to day.",
+    "link": null
+   }
+  ]
+ },
+ "metrics": {
+  "items": [
+   {
+    "value": "28 / 38",
+    "label": "exception checks on the Saal.ai audit platform written by me"
+   },
+   {
+    "value": "35+",
+    "label": "currencies handled by Stmnt"
+   },
+   {
+    "value": "9",
+    "label": "freshmen mentored at Khalifa University"
+   }
+  ]
+ },
+ "skills": {
+  "categories": [
+   {
+    "name": "Programming languages",
+    "type": "tags",
+    "items": [
+     {
+      "name": "Python",
+      "primary": true
+     },
+     {
+      "name": "TypeScript",
+      "primary": false
+     },
+     {
+      "name": "Dart",
+      "primary": false
+     },
+     {
+      "name": "R",
+      "primary": false
+     },
+     {
+      "name": "MATLAB",
+      "primary": false
+     },
+     {
+      "name": "Java",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Libraries and frameworks",
+    "type": "tags",
+    "items": [
+     {
+      "name": "Pandas",
+      "primary": true
+     },
+     {
+      "name": "NumPy",
+      "primary": false
+     },
+     {
+      "name": "Matplotlib",
+      "primary": false
+     },
+     {
+      "name": "Seaborn",
+      "primary": false
+     },
+     {
+      "name": "scikit-learn",
+      "primary": false
+     },
+     {
+      "name": "TensorFlow",
+      "primary": false
+     },
+     {
+      "name": "Keras",
+      "primary": false
+     },
+     {
+      "name": "PyMongo",
+      "primary": false
+     },
+     {
+      "name": "Tidyverse",
+      "primary": false
+     },
+     {
+      "name": "lubridate",
+      "primary": false
+     },
+     {
+      "name": "caret",
+      "primary": false
+     },
+     {
+      "name": "NestJS",
+      "primary": false
+     },
+     {
+      "name": "React",
+      "primary": false
+     },
+     {
+      "name": "Flutter",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Databases",
+    "type": "tags",
+    "items": [
+     {
+      "name": "MongoDB",
+      "primary": true
+     },
+     {
+      "name": "PostgreSQL",
+      "primary": false
+     },
+     {
+      "name": "Studio 3T",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Cloud and CI/CD",
+    "type": "tags",
+    "items": [
+     {
+      "name": "GitHub Actions",
+      "primary": true
+     },
+     {
+      "name": "Azure Blob Storage",
+      "primary": true
+     },
+     {
+      "name": "AWS (EC2, S3)",
+      "primary": false
+     },
+     {
+      "name": "Docker",
+      "primary": false
+     },
+     {
+      "name": "Fastlane",
+      "primary": false
+     },
+     {
+      "name": "Jenkins",
+      "primary": false
+     },
+     {
+      "name": "Railway",
+      "primary": false
+     },
+     {
+      "name": "Vercel",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Analytics and BI",
+    "type": "tags",
+    "items": [
+     {
+      "name": "Power BI",
+      "primary": true
+     },
+     {
+      "name": "Tableau",
+      "primary": false
+     },
+     {
+      "name": "Dataiku",
+      "primary": false
+     },
+     {
+      "name": "Minitab",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Developer tools",
+    "type": "tags",
+    "items": [
+     {
+      "name": "Claude Code",
+      "primary": true
+     },
+     {
+      "name": "Git and GitHub",
+      "primary": true
+     },
+     {
+      "name": "Jira",
+      "primary": false
+     },
+     {
+      "name": "Linear",
+      "primary": false
+     },
+     {
+      "name": "Jupyter",
+      "primary": false
+     },
+     {
+      "name": "Postman",
+      "primary": false
+     },
+     {
+      "name": "LaTeX",
+      "primary": false
+     }
+    ]
+   },
+   {
+    "name": "Languages",
+    "type": "languages",
+    "items": [
+     {
+      "name": "Arabic",
+      "level": "Native",
+      "primary": false
+     },
+     {
+      "name": "English",
+      "level": "Fluent",
+      "primary": false
+     },
+     {
+      "name": "Spanish",
+      "level": "Beginner",
+      "primary": false
+     }
+    ]
+   }
+  ]
+ }
+}
