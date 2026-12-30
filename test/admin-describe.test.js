@@ -5,7 +5,7 @@ import { createDocument } from './fixtures/mini-dom.js';
 import { normalizeSiteImages } from '../js/data.js';
 import { buildTimeline } from '../js/timeline.js';
 import { renderAll } from '../js/render.js';
-import { describe, hiddenList, shownText, viewOf, blockFields, BLOCK_TYPES, DATE_REASON } from '../admin/describe.js';
+import { describe, holderOf, hiddenList, shownText, viewOf, blockFields, BLOCK_TYPES, DATE_REASON } from '../admin/describe.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const LIVE = JSON.parse(read('./fixtures/render-baseline-data.json'));
@@ -70,7 +70,7 @@ test('the spec table: what can be typed over, hidden, moved and deleted', () => 
     'settings.topBar': 'hide', 'settings.topBar.logo': 'image hide', 'settings.topBar.name': 'text hide',
     'settings.nav[0]': 'text hide delete move', 'settings.labels.skipLink': 'text', 'settings.labels.menuButton': 'text',
     'settings.labels.themeSwitch': 'text', 'profile.nowBuilding': 'hide', 'profile.nowBuilding.leadIn': 'text hide',
-    'profile.nowBuilding.title': 'text', 'profile.nowBuilding.text': 'text delete', 'profile.nowBuilding.url': 'text icon url hide',
+    'profile.nowBuilding.title': 'text delete', 'profile.nowBuilding.text': 'text delete', 'profile.nowBuilding.url': 'text icon url hide',
     'settings.labels.bannerClose': 'text', 'profile.portrait': 'image hide', 'profile.photoBack': 'image hide',
     'settings.labels.coinHint': 'text hide', 'profile.name': 'text', 'profile.nameArabic': 'text delete', 'profile.role': 'text delete',
     'settings.cv': 'text icon url hide', 'settings.labels.cvUpdated': 'text hide', 'experience.items[0]': 'text image hide',
@@ -138,9 +138,10 @@ test('the hidden list names what is off the page', () => {
     d.settings.nav[1].hidden = true;
     d.settings.topBar = { name: '' };
     d.profile.nowBuilding.linkHidden = true;
+    d.experience.items[0].hero = false;
   });
   const list = hiddenList(data);
-  assert.equal(list.length, before + 6);
+  assert.equal(list.length, before + 7);
   const names = list.map((item) => item.name);
   assert.ok(names.includes('Banner') && names.includes('By the numbers section') && names.includes('Banner link'), names.join('; '));
   assert.ok(list.some((item) => item.address === 'projects.items[0]' && item.name.length > 3));
@@ -174,4 +175,13 @@ test('the view never changes the data it reads', () => {
   hiddenList(data);
   assert.equal(JSON.stringify(data), before);
   assert.equal(viewOf(data), viewOf(data));
+});
+
+test('a field with no place of its own is found on the part that holds it', () => {
+  const data = copy();
+  assert.equal(holderOf('profile.portrait.alt', data).address, 'profile.portrait');
+  assert.equal(holderOf('profile.nowBuilding.title', data).address, 'profile.nowBuilding.title');
+  // A description is not on the page, and a photo's size is not in the panel.
+  assert.equal(holderOf('settings.meta.description', data), null);
+  assert.equal(holderOf('profile.portrait.width', data), null);
 });

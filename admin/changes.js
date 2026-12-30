@@ -37,6 +37,7 @@ const LIST_NOUN = { nav: 'Menu item', tools: 'Tool' };
 const BLOCK_LABELS = { url: 'Address', content: 'Text', src: 'Image', srcSmall: 'Small image', alt: 'Alt text',
   widthSmall: 'Small width' };
 
+const PHOTO_PARTS = ['srcSmall', 'width', 'height', 'widthSmall'];
 const REVERT = Symbol('revert');
 
 // --- Values -------------------------------------------------------------------
@@ -203,8 +204,16 @@ function collect(base, data) {
   }, value(current, path));
   const restore = (at, path, before) => putBack(at, path, (current, p) => setIn(current, p, before));
 
+  /** A photograph is one thing to the reader and five values in the file: the
+   *  sizes come and go with the picture they belong to. */
+  const photoParts = (b, d) => ('src' in (b ?? {}) || 'src' in (d ?? {})) && !deepEqual(EMPTY_TEXT(b?.src), EMPTY_TEXT(d?.src)) ? PHOTO_PARTS : [];
+  const withParts = (at, b, parts, revert) => (parts.length ? (current) => parts.reduce((next, key) => (
+    setIn(next, [...at.path.slice(0, -1), key], b?.[key])), revert(current)) : revert);
+
   function fields(at, list, b, d) {
+    const parts = photoParts(b, d);
     for (const field of list) {
+      if (parts.includes(field.name)) continue;
       const sub = { ...at, path: [...at.path, field.name], ids: [...at.ids, field.name] };
       if (at.path.length === 1) sub.section = KEY_SECTION[at.path[0]]?.[field.name] ?? at.section;
       one(sub, field, b?.[field.name], d?.[field.name], b, d);
@@ -235,7 +244,8 @@ function collect(base, data) {
     const yesNo = field.type === 'boolean';
     emit(at, 'edited', { label: labelled(at, field.label),
       before: yesNo ? Boolean(was) : was ?? wordsFor(at.path, bParent),
-      after: yesNo ? Boolean(is) : is ?? wordsFor(at.path, dParent), revert: restore(at, at.path, b) });
+      after: yesNo ? Boolean(is) : is ?? wordsFor(at.path, dParent),
+      revert: withParts(at, bParent, field.name === 'src' ? photoParts(bParent, dParent) : [], restore(at, at.path, b)) });
   }
 
   function object(at, field, b, d) {
@@ -341,12 +351,15 @@ function collect(base, data) {
   }
 
   function block(at, b, d) {
+    const parts = photoParts(b, d);
     for (const key of new Set([...Object.keys(b), ...Object.keys(d)])) {
+      if (parts.includes(key)) continue;
       if (deepEqual(EMPTY_TEXT(b[key]), EMPTY_TEXT(d[key]))) continue;
       const path = [...at.path, key];
       const name = BLOCK_LABELS[key] ?? key[0].toUpperCase() + key.slice(1);
       emit({ ...at, path, ids: [...at.ids, key] }, 'edited', { label: labelled(at, name),
-        before: b[key], after: d[key], revert: restore(at, path, b[key]) });
+        before: b[key], after: d[key],
+        revert: withParts({ path }, b, key === 'src' ? parts : [], restore(at, path, b[key])) });
     }
   }
 

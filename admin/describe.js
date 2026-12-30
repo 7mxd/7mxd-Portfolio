@@ -194,7 +194,7 @@ function entryRule(at, data, { titleKey = 'title' } = {}) {
   const org = isRole ? text(`${company}.company`, 'Company', { required: true })
     : kind === 'education' ? field('institution', 'Institution', { required: true }) : field('org', 'Organisation');
   return {
-    name: short(record[titleKey]) || kindName(kind), crumb: short(record[titleKey], 28) || kindName(kind), kind: 'record',
+    name: short(record[titleKey]) || kindName(kind), crumb: short(record[titleKey], 28) || kindName(kind), kind: 'record', noun: isProject ? 'project' : 'entry',
     parents: [`settings.sections.${isProject ? 'work' : 'path'}`],
     fields: [
       field(titleKey, 'Title', { required: titleKey === 'title' }),
@@ -288,8 +288,7 @@ const RULES = [
   ['profile.nowBuilding.leadIn', (at) => ({ name: 'Words before the name', crumb: 'Lead-in', kind: 'text', parents: ['profile.nowBuilding'],
     text: { address: at, keepEmpty: true }, fields: [text(at, 'Text', { keepEmpty: true })], hide: empty(at) })],
   ['profile.nowBuilding.title', (at) => ({ name: 'Banner title', crumb: 'Title', kind: 'text', parents: ['profile.nowBuilding'],
-    text: { address: at, required: true }, fields: [text(at, 'Text', { required: true })],
-    note: 'The banner needs its title. To hide it, hide the banner.' })],
+    text: { address: at }, fields: [text(at, 'Text')], canDelete: true })],
   ['profile.nowBuilding.text', (at) => ({ name: 'Banner text', crumb: 'Text', kind: 'text', parents: ['profile.nowBuilding'],
     text: { address: at }, fields: [text(at, 'Text', { multiline: true }), text(`${at}Short`, 'Shorter text for phones', { multiline: true })], canDelete: true })],
   ['profile.nowBuilding.textShort', (at) => ({ name: 'Banner text on phones', crumb: 'Phone text', kind: 'text', parents: ['profile.nowBuilding'],
@@ -331,7 +330,7 @@ const RULES = [
       text(`${at}.downloadName`, 'Name when saved'), { address: `${at}.icon`, label: 'Icon', type: 'icon', urlAt: `${at}.path`, usual: 'Download' }],
     hide: flag(`${at}.hidden`), parts: ['settings.labels.cvUpdated'] })],
   ['settings.cv.icon', () => ({ selectAs: 'settings.cv' })],
-  ['settings.cv.path', () => ({ name: 'CV date', kind: 'derived', parents: ['settings.cv', 'profile'], fields: [],
+  ['settings.cv.path', () => ({ name: 'CV date', noun: 'date', kind: 'derived', parents: ['settings.cv', 'profile'], fields: [],
     note: 'This is when the CV file last changed.', goTo: 'settings.cv', goToLabel: 'Go to the CV',
     parts: ['settings.labels.cvUpdated'], hide: flag('settings.cv.updatedHidden') })],
   ['profile.fields', (at) => ({ name: 'Fields', kind: 'list', parents: ['profile'], fields: [], items: at, adds: [add(at, 'Add field', 'pill')] })],
@@ -360,7 +359,7 @@ const RULES = [
 
   // Sections
   ['settings.sections.*', (at, n, data, id) => ({
-    name: `${sectionName(id, data)} section`, crumb: sectionName(id, data), kind: 'section', parents: [],
+    name: `${sectionName(id, data)} section`, crumb: sectionName(id, data), kind: 'section', noun: 'section', parents: [],
     fields: [text(`${at}.heading`, 'Heading', { keepEmpty: true })],
     hide: { address: `${at}.enabled`, value: false, shown: true }, section: id,
     actions: menuDiffers(data) ? [{ label: 'Match the menu to this order', matchMenu: true }] : [],
@@ -591,6 +590,18 @@ export function describe(address, data) {
   return null;
 }
 
+/** The part of the page a field can be changed on: its own, or the one above it
+ *  whose panel has that field. Null for a field the page has no place for. */
+export function holderOf(address, data) {
+  const own = describe(address, data);
+  if (own) return own;
+  for (let at = address; (at = at.replace(/(\.[^.[]+|\[\d+\])$/, '')) && at.includes('.');) {
+    const part = describe(at, data);
+    if (part) return part.fields.some((field) => field.address === address) ? part : null;
+  }
+  return null;
+}
+
 /** How far this can go: `before` and `after` say whether there is a place. */
 function movement({ address, list, dated, section }, data) {
   const at = (index, length) => ({ canMove: length > 1, before: index > 0, after: index < length - 1 });
@@ -633,10 +644,11 @@ export function hiddenList(data) {
         // A company has a switch of its own that takes its whole history off.
         if (d) found.push({ address, name: hiddenName(d), at: `${address}.hidden` });
       }
+      if (value.hero === false && address.startsWith('experience.')) check(address);
       for (const [key, item] of Object.entries(value)) walk(item, `${address}.${key}`);
     }
   };
   for (const [collection, value] of Object.entries(view)) if (collection !== 'registry') walk(value, collection);
   return found;
 }
-const hiddenName = (d) => (d.crumb !== d.name && !d.name.toLowerCase().includes(d.crumb.toLowerCase()) ? `${d.name}: ${d.crumb}` : d.name);
+const hiddenName = (d) => (d.hide?.word === 'in the header' ? `${d.crumb} ${d.hide.word}` : d.crumb !== d.name && !d.name.toLowerCase().includes(d.crumb.toLowerCase()) ? `${d.name}: ${d.crumb}` : d.name);

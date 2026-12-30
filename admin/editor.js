@@ -98,6 +98,7 @@ export function createEditor(host, ctx) {
 
   /** `focus`: into the panel, at the field for what was asked for. `keep`: the
    *  same element under a new address, after a move. */
+  /** `focus`: true for the first field of the panel, or the address of one. */
   function select(address, { focus = false, keep = false, nth = 0, scroll = true, quiet = false } = {}) {
     commit();
     const part = address && describe(address, store.data);
@@ -107,7 +108,7 @@ export function createEditor(host, ctx) {
     selected = { address: part.address, stamped: part.stamped ?? null, nth };
     hovered = null;
     const field = part.stamped && part.text ? part.text.address : true;
-    panel.show(part.address, { focus: focus ? field : false });
+    panel.show(part.address, { focus: focus === true ? field : focus });
     layout();
     if (scroll) reveal(address);
     if (!quiet && !keep) ctx.announce(`${part.name} selected.`);
@@ -140,15 +141,19 @@ export function createEditor(host, ctx) {
     const element = selectedElement();
     if (!element || !preview.ready) return;
     toShow = null;
+    const calm = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (how, top) => page().defaultView[how]({ top, behavior: calm ? 'instant' : 'smooth' });
+    // The bar is always in sight. The banner stays with it on a wide window, but
+    // lifts out of sight as the page scrolls, so only the top surely shows it.
+    if (element.closest('.site-nav-wrap')) return;
+    if (element.closest('[data-now-building]')) { go('scrollTo', 0); return; }
     const rect = element.getBoundingClientRect();
     const high = page().defaultView.innerHeight;
     // The site's own bar covers the top of the page.
     if (rect.top >= 70 && rect.bottom <= high - 20) return;
     if (rect.top < high * 0.5 && rect.top >= 70 && rect.height > high * 0.5) return;
-    const calm = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const top = rect.height > high * 0.6 ? rect.top - 90 : rect.top + rect.height / 2 - high / 2;
-    if (element.closest('.site-nav-wrap')) return;
-    page().defaultView.scrollBy({ top, behavior: calm ? 'instant' : 'smooth' });
+    go('scrollBy', top);
   }
 
   // --- Typing in the page ------------------------------------------------------------------
@@ -268,12 +273,16 @@ export function createEditor(host, ctx) {
       };
     },
     onFrame({ selected: found }) {
-      if (!panel.open || isPhone()) { panel.root.style.transform = ''; return; }
+      if (!panel.open || isPhone()) { panel.root.style.transform = ''; toastBox.classList.remove('is-high'); return; }
       const size = { width: panel.root.offsetWidth, height: panel.root.offsetHeight };
       const room = { width: stage.clientWidth, height: stage.clientHeight };
       const place = placePanel({ element: found?.rect ?? { x: 0, y: 0, width: 0, height: 0 }, panel: size, stage: room, side });
       side = place.side;
       panel.root.style.transform = `translate(${Math.round(place.x)}px, ${Math.round(place.y)}px)`;
+      // The line with Undo goes to the top when the panel is where it would be.
+      const half = toastBox.offsetWidth / 2;
+      toastBox.classList.toggle('is-high', place.y + size.height > room.height - 80
+        && place.x < room.width / 2 + half && place.x + size.width > room.width / 2 - half);
     },
   });
 

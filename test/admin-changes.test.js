@@ -178,3 +178,16 @@ test('a project\'s and an app\'s first link edit is one change', { skip: !page.p
   if (a !== -1) single((d) => { const app = d.projects.items[a].links.apps[0]; app.links = structuredClone(page.appLinks(app)); app.links[0].label = 'New words'; });
   single((d) => { d.experience.items[0].roles[0].linkItems = [{ label: 'X', url: 'https://x.y' }]; });
 });
+
+test('a new picture is one change: its sizes come with it and go back with it', () => {
+  const picture = { src: 'assets/new-1600.jpg', srcSmall: 'assets/new-800.jpg', width: 1600, height: 900, widthSmall: 800 };
+  const c = single((d) => { Object.assign(d.profile.portrait, picture); });
+  assert.equal(c.address, 'profile.portrait.src');
+  const both = edit((d) => { Object.assign(d.profile.portrait, picture, { alt: 'Another photo' }); });
+  const [photo, alt] = diffChanges(REAL, both);
+  assert.equal(diffChanges(REAL, both).length, 2);
+  assert.equal(alt.address, 'profile.portrait.alt');
+  assert.equal(revertChange(REAL, both, photo).profile.portrait.alt, 'Another photo');
+  // A size changed on its own is still said.
+  assert.equal(single((d) => { d.profile.portrait.width = 5; }).address, 'profile.portrait.width');
+});

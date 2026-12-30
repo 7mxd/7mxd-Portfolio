@@ -279,14 +279,14 @@ export function createPanel(host, ctx) {
 
   const row = (target, name, state, buttons = []) => make('li', { class: 'panel-row' }, [
     make('button', { type: 'button', class: 'panel-row-name', key: `go|${target}`, onclick: () => ctx.select(target, { focus: true }) }, [
-      make('span', { class: 'panel-row-word', text: name }), state && make('span', { class: 'panel-row-state', dir: 'auto', text: state })]),
+      make('span', { class: 'panel-row-word' }, [make('span', { text: name }), state && make('span', { class: 'panel-row-state', dir: 'auto', text: state })]), make('span', { class: 'panel-row-go', html: glyph('next') })]),
     ...buttons]);
 
   function listRows() {
     const items = valueAt(part.items, viewOf(store.data)) ?? [];
     if (!items.length) return null;
     return make('ul', { class: 'panel-rows' }, items.map((item, index) => {
-      const at = part.items === 'summary.content' ? `summary.content#${index + 1}` : `${part.items}[${index}]`;
+      const at = `${part.items}[${index}]`;
       const of = describe(at, store.data);
       if (!of) return null;
       const name = of.crumb && of.crumb !== of.name ? of.crumb : short(of.text ? shownText(of.text.address, store.data) : '', 40) || of.name;
@@ -354,6 +354,8 @@ export function createPanel(host, ctx) {
 
   // --- The whole panel ------------------------------------------------------------------
 
+  const nounOf = (of) => of.noun ?? of.name.toLowerCase();
+
   function build() {
     const crumbs = [...(part.parents ?? [])].reverse().map((at) => [at, describe(at, store.data)]).filter(([, of]) => of);
     const close = iconButton(doc, 'close', 'Close', { class: 'tool panel-close', key: 'close', onclick: () => ctx.close() });
@@ -363,7 +365,7 @@ export function createPanel(host, ctx) {
       ctx.said(`${action.label}: done.`);
       if (action.select) ctx.select(action.select, { focus: true });
     } }));
-    const word = part.hide?.word ?? part.name.toLowerCase();
+    const word = part.hide?.word ?? nounOf(part);
     const hidden = isHidden(part, store.data);
     const parent = part.parents?.[0] && describe(part.parents[0], store.data);
     const move = (by) => {
@@ -393,7 +395,7 @@ export function createPanel(host, ctx) {
           part.canMove && make('button', { type: 'button', class: 'button', key: 'up', text: 'Move up', disabled: !part.before, onclick: () => move(-1) }),
           part.canMove && make('button', { type: 'button', class: 'button', key: 'down', text: 'Move down', disabled: !part.after, onclick: () => move(1) }),
           part.canDelete && make('button', { type: 'button', class: 'button danger', key: 'delete', text: 'Delete', onclick: () => ctx.remove(address) }),
-          parent && make('button', { type: 'button', class: 'button quiet', key: 'parent', text: `Select ${parent.name.toLowerCase()}`, onclick: () => ctx.select(part.parents[0]) })]),
+          parent && make('button', { type: 'button', class: 'button quiet', key: 'parent', text: `Select ${nounOf(parent)}`, onclick: () => ctx.select(part.parents[0]) })]),
         part.moveBlockedBecause && make('p', { class: 'panel-note', text: part.moveBlockedBecause }),
         part.moveNote && make('p', { class: 'panel-note', text: part.moveNote })]),
     ];

@@ -905,7 +905,7 @@ function renderChrome(doc, data) {
 function renderNowBuilding(doc, now) {
   const host = doc.querySelector('[data-now-building]');
   if (!host) return;
-  host.hidden = !(now?.enabled && now.title);
+  host.hidden = !(now?.enabled && (now.title || now.text || now.textShort));
   markEl(host, 'profile.nowBuilding');
   if (host.hidden) {
     host.innerHTML = '';
@@ -925,9 +925,10 @@ function renderNowBuilding(doc, now) {
     ? linkMarkup({ url: now.url, label: now.linkLabel ?? automatic, icon: now.icon }, `${at}.url`,
       { name: automatic, labelAt: `${at}.linkLabel`, iconAt: `${at}.icon` })
     : '';
+  const title = now.title ? `<strong${mark(`${at}.title`)}>${escapeHtml(now.title)}</strong>` : '';
   host.innerHTML = `
     <div class="now-card">
-      <p class="now-text">${lead.trim() ? `${part(`${at}.leadIn`, escapeHtml(lead.trim()))} ` : ''}<strong${mark(`${at}.title`)}>${escapeHtml(now.title)}</strong>${text ? `, ${text}` : ''}
+      <p class="now-text">${lead.trim() ? `${part(`${at}.leadIn`, escapeHtml(lead.trim()))} ` : ''}${title}${title && text ? ', ' : ''}${text}
         ${link}</p>
       <button type="button" class="now-close" aria-label="${labelText('bannerClose')}"${mark('settings.labels.bannerClose')}><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>`;

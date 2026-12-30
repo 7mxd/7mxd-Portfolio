@@ -1,6 +1,6 @@
 /** Checking what is about to go live, and sending it. */
 import { CHANGE_SECTIONS, sentence } from './changes.js';
-import { describe, valueAt } from './describe.js';
+import { holderOf, valueAt } from './describe.js';
 import { loose, FONT_LETTERS, lettersOutside } from './edits.js';
 import { ICON_LABELS } from './icon-picker.js';
 import { planPublish, publish } from './publish.js';
@@ -60,7 +60,7 @@ export function createPublishDialog(host, ctx) {
     if (!list.length) return null;
     return make('div', { class: `notes notes-${kind}`, role: kind === 'problem' ? 'alert' : null }, [make('h3', { text: title }),
       make('ul', {}, list.map(({ address, message }) => {
-        const part = address && describe(address, store.data);
+        const part = address && holderOf(address, store.data);
         return make('li', {}, [make('span', { text: `${part ? `${part.name}: ` : ''}${message}` }),
           address && button('Go to it', () => { back = null; close(); ctx.goTo(address); }, { class: 'text-button' })]);
       }))]);

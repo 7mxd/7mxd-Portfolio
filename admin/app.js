@@ -4,7 +4,7 @@
 import { createAllFields } from './all-fields.js';
 import { getToken, signIn, signOut } from './auth.js';
 import { createHeldClient, openDrafts } from './draft.js';
-import { hiddenList } from './describe.js';
+import { hiddenList, holderOf } from './describe.js';
 import { createEditor } from './editor.js';
 import { buildFormModel, modelToData } from './forms-model.js';
 import { createClient } from './github.js';
@@ -154,7 +154,8 @@ async function start() {
   }
   function goTo(address) {
     // An address the page has a place for is shown there. The rest is a form.
-    if (view === 'page' && editor.select(address, { focus: true })) return;
+    const part = view === 'page' && holderOf(address, store.data);
+    if (part && editor.select(part.stamped ?? part.address, { focus: part.stamped || part.address === address ? true : address })) return;
     setView('fields', address.split('.')[0]);
     fields.goTo(address);
   }

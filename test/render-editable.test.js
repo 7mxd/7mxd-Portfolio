@@ -43,6 +43,13 @@ const page = (doc) => doc.title + doc.body.outerHTML.replace(/>\s+</g, '><').rep
 
 const banner = (now) => draw((d) => Object.assign(d.profile.nowBuilding, now)).querySelector('[data-now-building]');
 
+test('the banner can do without its title, but not without any words', () => {
+  const words = (now) => banner(now).querySelector('.now-text').textContent.replace(/\s+/g, ' ').trim();
+  assert.match(words({ title: undefined, text: 'an agent', textShort: '' }), /^Now building: an agent /);
+  assert.match(words({ title: 'Mote', text: '', textShort: '' }), /^Now building: Mote /);
+  assert.equal(banner({ title: '', text: '', textShort: '' }).hidden, true);
+});
+
 test('the banner lead-in reads as today, as written, or not at all', () => {
   assert.match(banner({}).textContent, /^\s*Now building: Mote,/);
   const own = banner({ leadIn: 'On the bench:' });

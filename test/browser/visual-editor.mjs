@@ -61,6 +61,10 @@ async function openEditor(browser, origin, { files, before, ...options } = {}) {
     async press(address, options) {
       const close = editor.panel.getByRole('button', { name: 'Close' });
       if (await close.isVisible()) await close.click();
+      // Clear of the bar that stays at the top of the page.
+      await editor.part(address).evaluate((node) => (node.closest('[data-now-building]') ? scrollTo({ top: 0, behavior: 'instant' }) : node.scrollIntoView({ block: 'center', behavior: 'instant' })));
+      // The banner comes down again when the page is back at the top.
+      if (address.startsWith('profile.nowBuilding')) await editor.settle();
       await editor.part(address).click(options);
     },
     async publish() {
@@ -152,6 +156,131 @@ scenarios['add, move and delete'] = async (open) => {
     }
   }
   assert.deepEqual(seen, []);
+};
+
+const undo = async (e) => { await e.bar.getByRole('button', { name: 'Undo' }).click(); await e.settle(); };
+const crumb = (e) => e.panel.locator('.crumbs button').last();
+const pick = async (e, press) => {
+  const [chooser] = await Promise.all([e.page.waitForEvent('filechooser'), press()]);
+  await chooser.setFiles(join(ROOT, 'assets/Khalifa_University_Logo.png'));
+  await e.page.waitForTimeout(900);
+};
+
+scenarios['photos and blocks'] = async (open) => {
+  const e = await open();
+  await e.press('experience.items[0].roles[0].title');
+  await crumb(e).click();
+  await e.panel.getByRole('button', { name: 'Add block' }).click();
+  await e.shot('10-block-kinds');
+  await e.panel.locator('.panel-kinds').getByRole('button').nth(1).click();
+  await e.settle();
+  assert.match(await e.panel.getAttribute('data-address'), /^experience\.items\[0]\.roles\[0]\.blocks\[0]/);
+  await e.shot('11-new-block');
+  await undo(e);
+  assert.equal(await count(e), 0);
+
+  await e.press('experience.items[0].roles[0].title');
+  await crumb(e).click();
+  await pick(e, () => e.panel.getByRole('button', { name: 'Add photo' }).click());
+  const added = await e.panel.getAttribute('data-address');
+  assert.match(added, /images\[0]$/);
+  await e.shot('12-new-photo');
+  const src = await e.frame().evaluate((at) => document.querySelector(`[data-edit^="${at}"]`).closest('figure, a, div').querySelector('img').currentSrc, added);
+  assert.match(src, /^blob:/, 'a photo that is not online yet shows from memory');
+
+  await e.press('profile.portrait', { force: true });
+  assert.equal(await e.panel.getAttribute('data-address'), 'profile.portrait', 'the turning coin gives way to the photograph');
+  await e.shot('13-portrait');
+  await pick(e, () => e.panel.getByRole('button', { name: /Replace|Choose|Upload/ }).first().click());
+  await e.settle();
+  assert.match(await e.part('profile.portrait').evaluate((node) => (node.matches('img') ? node : node.querySelector('img')).currentSrc), /^blob:/);
+  assert.equal(await count(e), 2, 'a photo is one change');
+
+  // The words for people who cannot see it are asked for before it can go online.
+  await e.bar.getByRole('button', { name: /^Publish/ }).click();
+  assert.ok(await e.page.locator('dialog').getByRole('button', { name: 'Publish', exact: true }).isDisabled());
+  await e.shot('14-problem');
+  await e.page.locator('dialog').getByRole('button', { name: 'Go to it' }).click();
+  await e.settle();
+  assert.equal(await e.panel.getAttribute('data-address'), added);
+  await e.page.keyboard.type('A test pattern');
+  await e.publish();
+  assert.equal(e.data('experience').items[0].roles[0].images[0].alt, 'A test pattern', 'the field with the problem has the focus');
+  assert.equal(e.github.commits.length, 1);
+  assert.ok(e.github.commits[0].paths.filter((path) => path.startsWith('assets/')).length >= 2, e.github.commits[0].paths.join());
+};
+
+scenarios['order, hiding and the menu'] = async (open) => {
+  const e = await open();
+  const order = () => e.frame().evaluate(() => [...document.querySelectorAll('main section[id]')].filter((node) => node.getBoundingClientRect().height > 0).map((node) => node.id));
+  const start = await order();
+  await e.press('settings.sections.work.heading');
+  await crumb(e).click();
+  await e.shot('20-section');
+  await e.panel.getByRole('button', { name: 'Move up' }).click();
+  await e.settle();
+  const moved = await order();
+  assert.equal(moved.indexOf('work'), start.indexOf('work') - 1, `${start} then ${moved}`);
+  while (await e.panel.getByRole('button', { name: 'Move up' }).isEnabled()) await e.panel.getByRole('button', { name: 'Move up' }).click();
+  await e.settle();
+  await e.panel.getByRole('button', { name: /Match the menu/ }).click();
+  await e.settle();
+  assert.equal(await e.frame().evaluate(() => document.querySelector('nav [data-edit^="settings.nav[0]"]').textContent.trim()), 'Work');
+  await e.shot('22-matched');
+  while (await count(e)) await undo(e);
+  assert.deepEqual(await order(), start);
+  assert.equal(await count(e), 0);
+
+  const none = [];
+  await e.bar.getByRole('button', { name: /^Hidden/ }).click();
+  const hiddenAtFirst = await e.page.locator('#menu-hidden .menu-row').allTextContents();
+  await e.page.keyboard.press('Escape');
+  for (const [address, up] of [['settings.sections.work.heading', 1], ['settings.topBar.logo', 0], ['settings.labels.downloadCv', 0], ['settings.labels.cvUpdated', 0], ['profile.links[0].label', 0], ['settings.nav[0].label', 0], ['settings.labels.coinHint', 0], ['profile.photoBack', 0],
+    ['profile.portrait', 0], ['experience.items[0].shortName', 0], ['experience.items[0].roles[0].title', 1], ['projects.items[0].title', 1],
+    ['experience.items[0].roles[0].readMore', 0], ['metrics.items[0].value', 0], ['skills.categories[0].name', 0], ['settings.labels.skillsLegend', 0],
+    ['profile.nowBuilding.leadIn', 0], ['profile.nowBuilding.icon', 0]]) {
+    await e.press(address, { force: true }).catch((error) => { throw new Error(`${address}: ${error.message.split('\n')[0]}`); });
+    if (up) await crumb(e).click();
+    const target = await e.panel.getAttribute('data-address');
+    const drawn = (at) => e.frame().evaluate((name) => [...document.querySelectorAll(`[data-edit="${name}"]`)].some((node) => node.getBoundingClientRect().width > 1), at);
+    const hide = e.panel.getByRole('button', { name: /^Hide/ });
+    if (!await hide.count()) { none.push(address); continue; }
+    await hide.first().click();
+    await e.settle();
+    assert.equal(await count(e), 1, address);
+    assert.equal(await drawn(address), false, `${address} is still drawn`);
+    // Back again from the list of hidden parts.
+    await e.bar.getByRole('button', { name: /^Hidden/ }).click();
+    if (address === 'settings.topBar.logo') await e.shot('21-hidden-list');
+    const rows = e.page.locator('#menu-hidden .menu-row');
+    const names = await rows.allTextContents();
+    const fresh = names.findIndex((name) => !hiddenAtFirst.includes(name));
+    assert.ok(fresh >= 0, `${address} is not in the list of hidden parts`);
+    await rows.nth(fresh).getByRole('button', { name: /^Show/ }).click();
+    await e.settle();
+    assert.equal(await drawn(address), true, `${address} did not come back`);
+    assert.equal(await count(e), 0, `${address}: shown again is no change`);
+    assert.equal(await e.panel.getAttribute('data-address'), target, 'and it is selected');
+  }
+  assert.deepEqual(none, [], 'no Hide in the panel');
+
+  // Words with nothing behind them are deleted, and added again from the part above.
+  for (const [address, beside] of [['profile.nameArabic', 'profile.name'], ['profile.role', 'profile.name'], ['profile.tagline', 'profile.name'], ['profile.status', 'profile'],
+    ['profile.location', 'settings.sections.contact.heading'], ['profile.nowBuilding.title', 'profile.nowBuilding.leadIn'], ['profile.nowBuilding.text', 'profile.nowBuilding.leadIn']]) {
+    await e.press(address);
+    await e.panel.getByRole('button', { name: 'Delete', exact: true }).click();
+    await e.settle();
+    assert.equal(await e.part(address).count(), 0, `${address} is still drawn`);
+    await e.press(beside);
+    await crumb(e).click();
+    const row = e.panel.locator(`[data-key="go|${address}"]`);
+    if (address === 'profile.tagline') { await row.scrollIntoViewIfNeeded(); await e.shot('23-missing'); }
+    await row.click();
+    await e.page.keyboard.type('Words');
+    await e.settle();
+    assert.equal(await e.part(address).textContent(), 'Words', address);
+    while (await count(e)) await undo(e);
+  }
 };
 
 /** Presses every element that can be selected and says which one answered. */
