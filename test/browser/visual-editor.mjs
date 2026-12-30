@@ -122,6 +122,50 @@ scenarios['banner link, publish, hide, undo'] = async (open) => {
   return e;
 };
 
+/** The same example at both widths in both themes: the frame, the panel and the page under it all change with them. */
+for (const [width, device] of [['phone', PHONE], ['desktop', DESK]]) {
+  for (const theme of ['light', 'dark']) {
+    scenarios[`App Store example, ${width}, ${theme}`] = async (open) => {
+      const e = await open({ ...device, colorScheme: theme });
+      const link = e.part('profile.nowBuilding.linkLabel');
+      const go = (target) => (width === 'phone' ? target.tap() : target.click());
+      assert.equal(await e.frame().evaluate(() => document.documentElement.dataset.theme), theme);
+      await go(link);
+      await e.settle();
+      // On a phone the first tap selects and the second one types.
+      if (width === 'phone') { await go(link); await e.settle(); }
+      await e.page.keyboard.press('ControlOrMeta+a');
+      await e.page.keyboard.type('Get it on the App Store');
+      await e.page.keyboard.press('Enter');
+      const address = e.panel.getByLabel(/address/i);
+      await address.fill('https://apps.apple.com/ae/app/mote/id123456789');
+      await address.press('Tab');
+      await e.panel.getByRole('radio', { name: 'App Store' }).check();
+      await e.settle();
+      await e.shot(`example-${width}-${theme}-link`);
+      assert.equal((await link.textContent()).trim(), 'Get it on the App Store');
+      await go(e.bar.getByRole('button', { name: /^Publish/ }));
+      const dialog = e.page.locator('dialog');
+      await dialog.getByText('Get it on the App Store').first().waitFor();
+      await e.shot(`example-${width}-${theme}-publish`);
+      await go(dialog.getByRole('button', { name: 'Publish', exact: true }));
+      await go(dialog.getByRole('button', { name: 'Done' }));
+      assert.deepEqual(e.github.commits.map(({ paths }) => paths), [['data/profile.json']]);
+      // A tap, not a mouse click: a click types at once, which puts the phone's sheet away.
+      await go(e.part('profile.nowBuilding.title'));
+      await e.settle();
+      await go(e.panel.getByRole('button', { name: /Banner$/ }).first());
+      await go(e.panel.getByRole('button', { name: /^Hide/ }));
+      await e.settle();
+      assert.ok(await e.site.locator('[data-now-building]').isHidden());
+      await e.shot(`example-${width}-${theme}-hidden`);
+      await go(e.page.locator('.toast').getByRole('button', { name: 'Undo' }));
+      await e.settle();
+      assert.ok(await e.site.locator('[data-now-building]').isVisible());
+    };
+  }
+}
+
 const count = async (e) => Number((await e.bar.getByRole('button', { name: /^Publish/ }).textContent()).replace(/\D/g, '') || 0);
 scenarios['add, move and delete'] = async (open) => {
   const e = await open();
