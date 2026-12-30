@@ -1,6 +1,6 @@
 # Visual editor: edit the portfolio on the page itself
 
-Status: waiting for Ahmed's approval. Nothing is built yet.
+Status: approved by Ahmed on 2026-12-30.
 Mockups: [desktop link](2026-12-30-visual-editor-mockups/desktop-link.png),
 [desktop section heading](2026-12-30-visual-editor-mockups/desktop-heading.png),
 [desktop publish](2026-12-30-visual-editor-mockups/desktop-publish.png),
