@@ -9,9 +9,53 @@ import { normalizeSiteImages } from '../js/data.js';
 import { buildTimeline } from '../js/timeline.js';
 import { renderAll } from '../js/render.js';
 
-/** A full dataset with one collection swapped. Never mutates the base. */
-export function mergeForPreview(base, collectionName, data) {
-  return { ...base, [collectionName]: data };
+/** Where a file that is not published yet can be seen. */
+const plain = (path) => String(path ?? '').replace(/^(\.\.?\/|\/)+/, '').replace(/[?#].*$/, '');
+
+/** Point everything that shows a held upload at the copy in this browser: the
+ *  file is not on the server, so its own address would draw a broken picture.
+ *  `urlFor(path)` gives that copy an address. */
+export function swapHeld(root, uploads, urlFor) {
+  if (!Object.keys(uploads).length) return;
+  const held = (value) => (Object.hasOwn(uploads, plain(value)) ? urlFor(plain(value)) : null);
+  for (const el of root.querySelectorAll('img, source, a')) {
+    for (const name of ['src', 'href']) {
+      const url = held(el.getAttribute(name));
+      if (url) el.setAttribute(name, url);
+    }
+    const set = el.getAttribute('srcset');
+    if (!set) continue;
+    const next = set.split(',').map((part) => {
+      const [address, ...size] = part.trim().split(/\s+/);
+      return [held(address) ?? address, ...size].join(' ');
+    }).join(', ');
+    if (next !== set) el.setAttribute('srcset', next);
+  }
+}
+
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml',
+  webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', pdf: 'application/pdf' };
+
+/** One address per held file, given back when the file is replaced or gone. */
+export function createHeldUrls(uploads) {
+  const made = new Map();
+  return {
+    urlFor(path) {
+      const { base64 } = uploads[path];
+      const known = made.get(path);
+      if (known?.base64 === base64) return known.url;
+      if (known) URL.revokeObjectURL(known.url);
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: MIME[path.split('.').pop().toLowerCase()] ?? '' }));
+      made.set(path, { base64, url });
+      return url;
+    },
+    sweep() {
+      for (const [path, { url }] of made) {
+        if (!Object.hasOwn(uploads, path)) { URL.revokeObjectURL(url); made.delete(path); }
+      }
+    },
+  };
 }
 
 /** How long the preview waits for the site inside it to say it has rendered
@@ -22,12 +66,13 @@ export function mergeForPreview(base, collectionName, data) {
 export const READY_TIMEOUT = 20000;
 
 /** `getBase` returns the full ten-key site dataset (see js/data.js's
- *  validateSiteData), built fresh from the admin's own live models — see
- *  admin/app.js's buildPreviewBase. Every collection is already in memory
- *  and edited in place there, so there is nothing to cache: a cached copy
- *  could only ever go stale between one keystroke and the next, and a cache
- *  whose miss can never happen has no reason to exist. That is also why this
- *  module has no `invalidate` — there is no cache for it to clear.
+ *  validateSiteData) as it stands now, so nothing here is ever cached.
+ *
+ *  - `mark` returns the function that stamps each element with its address, or
+ *    undefined for the page as visitors get it.
+ *  - `busy` returns true while the page must not be drawn again: someone is
+ *    typing into it. `update()` is called again when they finish.
+ *  - `onDraw(doc)` runs after every draw.
  *
  *  The iframe's own `load` event fires once its shell has parsed — well
  *  before js/main.js's own async data fetch resolves and calls renderAll for
@@ -39,10 +84,10 @@ export const READY_TIMEOUT = 20000;
  *  and `site:rendered` event it sets in its `finally` block — and replays
  *  whatever the most recent `update()` asked for once that happens, so a
  *  keystroke during boot is delayed rather than lost. */
-export function createPreview(iframe, getBase, { timeout = READY_TIMEOUT } = {}) {
+export function createPreview(iframe, getBase, { timeout = READY_TIMEOUT, mark, busy, onDraw } = {}) {
   let timer = null;
   let ready = false;
-  let pending = null;
+  let pending = false;
   let watching = false;
   let stallTimer = null;
   let notice = null;
@@ -53,9 +98,8 @@ export function createPreview(iframe, getBase, { timeout = READY_TIMEOUT } = {})
     clearTimeout(stallTimer);
     clearUnavailable();
     if (!pending) return;
-    const { collectionName, data } = pending;
-    pending = null;
-    render(collectionName, data).catch(logRenderError);
+    pending = false;
+    render().catch(logRenderError);
   }
 
   /** The readiness path, shared by the `load` event and the direct call
@@ -97,9 +141,8 @@ export function createPreview(iframe, getBase, { timeout = READY_TIMEOUT } = {})
     notice = doc.createElement('p');
     notice.className = 'preview-unavailable';
     notice.setAttribute('role', 'status');
-    notice.textContent = 'Preview unavailable — the page in this pane never '
-      + 'finished loading, so it is not showing your edits. Editing and saving '
-      + 'still work. Reload to try again.';
+    notice.textContent = 'The page could not be shown, so it cannot be edited here. '
+      + 'All fields still works. Reload to try again.';
     pane.appendChild(notice);
   }
 
@@ -146,23 +189,29 @@ export function createPreview(iframe, getBase, { timeout = READY_TIMEOUT } = {})
     console.error('admin preview: could not render', err);
   }
 
-  async function render(collectionName, data) {
-    if (!iframe.contentDocument) return;
-    const base = await getBase();
-    const merged = normalizeSiteImages(mergeForPreview(base, collectionName, data));
-    renderAll(iframe.contentDocument, merged, buildTimeline(merged));
+  async function render() {
+    if (!iframe.contentDocument || busy?.()) return;
+    const data = normalizeSiteImages(await getBase());
+    const doc = iframe.contentDocument;
+    if (!doc || busy?.()) return;
+    // The marks on the parts of the page that are never rebuilt stay until
+    // they are taken off.
+    for (const el of doc.querySelectorAll('[data-edit]')) el.removeAttribute('data-edit');
+    renderAll(doc, data, buildTimeline(data), { mark: mark?.() });
+    onDraw?.(doc);
   }
 
   return {
-    /** Debounced: typing should not re-render the whole page per keystroke.
-     *  If the site's own first render hasn't landed yet, the request is
+    /** Draw again, after `delay`: typing should not redraw the page per
+     *  letter. If the site's own first render hasn't landed yet, the request is
      *  held rather than dropped and replayed by markReady() above. */
-    update(collectionName, data) {
+    update({ delay = 250 } = {}) {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (!ready) { pending = { collectionName, data }; return; }
-        render(collectionName, data).catch(logRenderError);
-      }, 250);
+        if (!ready) { pending = true; return; }
+        render().catch(logRenderError);
+      }, delay);
     },
+    get ready() { return ready; },
   };
 }

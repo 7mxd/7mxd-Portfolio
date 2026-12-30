@@ -11,6 +11,8 @@ import {
   edit, insert, remove, moveBy, hide, show, setBold, matchMenu, addTo, createTextSession, cleanText, loose,
   lettersOutside, FONT_LETTERS, forPage,
 } from '../admin/edits.js';
+import { placePanel } from '../admin/overlay.js';
+import { swapHeld } from '../admin/preview.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const LIVE = JSON.parse(read('./fixtures/render-baseline-data.json'));
@@ -225,4 +227,53 @@ test('the letters of the name fonts are the ones index.html asks for', () => {
   assert.deepEqual(lettersOutside('Zahmed Zo', 'latin'), ['Z', 'o']);
   assert.deepEqual(lettersOutside('أحمد غ', 'arabic'), ['غ']);
   assert.deepEqual(lettersOutside('Zo', undefined), []);
+});
+
+// --- Where the panel goes ---------------------------------------------------------
+
+const STAGE = { width: 1280, height: 720 };
+const PANEL = { width: 352, height: 400 };
+const overlaps = (at, element) => at.x < element.x + element.width && at.x + PANEL.width > element.x
+  && at.y < element.y + element.height && at.y + PANEL.height > element.y;
+
+test('the panel stands beside an element, on whichever side has the room', () => {
+  const at = (x, y, width, height, side) => placePanel({ element: { x, y, width, height }, panel: PANEL, stage: STAGE, side });
+  assert.equal(at(300, 100, 200, 30).side, 'right');
+  assert.equal(at(1000, 100, 200, 30).side, 'left');
+  assert.equal(at(300, 40, 700, 30).side, 'below');
+  assert.equal(at(300, 650, 700, 30).side, 'above');
+  for (const [x, y] of [[300, 100], [1000, 100], [300, 690], [20, 20], [900, 600]]) {
+    const element = { x, y, width: 220, height: 30 };
+    const placed = placePanel({ element, panel: PANEL, stage: STAGE });
+    assert.equal(overlaps(placed, element), false, `${x},${y}`);
+    assert.ok(placed.x >= 0 && placed.y >= 0 && placed.x + PANEL.width <= STAGE.width && placed.y + PANEL.height <= STAGE.height);
+  }
+});
+
+test('the panel keeps its side while the page scrolls, and stays on screen when nothing fits', () => {
+  const element = { x: 500, y: 200, width: 200, height: 30 };
+  assert.equal(placePanel({ element, panel: PANEL, stage: STAGE, side: 'left' }).side, 'left');
+  assert.equal(placePanel({ element: { ...element, x: 100 }, panel: PANEL, stage: STAGE, side: 'left' }).side, 'right');
+  const docked = placePanel({ element: { x: 200, y: -300, width: 900, height: 700 }, panel: PANEL, stage: STAGE });
+  assert.equal(docked.side, 'dock');
+  assert.equal(docked.y, STAGE.height - PANEL.height - 8, 'the corner that covers less of it');
+  // Off the screen altogether: the panel does not follow it out.
+  const gone = placePanel({ element: { ...element, y: -900 }, panel: PANEL, stage: STAGE });
+  assert.ok(gone.y >= 0 && gone.y + PANEL.height <= STAGE.height);
+});
+
+// --- Files that are not on the server yet -----------------------------------------------
+
+test('held uploads are shown from this browser, wherever the page names them', () => {
+  const doc = createDocument('<html><body>'
+    + '<img id="a" src="/assets/photos/derived/x-1600.jpg" srcset="/assets/photos/derived/x-800.jpg 800w, /assets/photos/derived/x-1600.jpg 1600w">'
+    + '<img id="b" src="assets/other.png"><img id="c" src="../assets/icons/star.svg"><a id="d" href="/assets/cv.pdf">CV</a></body></html>');
+  const uploads = { 'assets/photos/derived/x-1600.jpg': {}, 'assets/photos/derived/x-800.jpg': {}, 'assets/icons/star.svg': {}, 'assets/cv.pdf': {} };
+  swapHeld(doc, uploads, (path) => `blob:${path.split('/').pop()}`);
+  const get = (id, name) => doc.querySelector(`#${id}`).getAttribute(name);
+  assert.equal(get('a', 'src'), 'blob:x-1600.jpg');
+  assert.equal(get('a', 'srcset'), 'blob:x-800.jpg 800w, blob:x-1600.jpg 1600w');
+  assert.equal(get('b', 'src'), 'assets/other.png');
+  assert.equal(get('c', 'src'), 'blob:star.svg');
+  assert.equal(get('d', 'href'), 'blob:cv.pdf');
 });
