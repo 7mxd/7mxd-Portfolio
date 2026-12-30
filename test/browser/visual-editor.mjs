@@ -59,7 +59,7 @@ async function openEditor(browser, origin, { files, before, ...options } = {}) {
     settle: () => page.waitForTimeout(350),
     /** Presses a part, with the panel of the last one out of the way. */
     async press(address, options) {
-      const close = editor.panel.getByRole('button', { name: 'Close' });
+      const close = editor.panel.getByRole('button', { name: 'Close', exact: true });
       if (await close.isVisible()) await close.click();
       // Clear of the bar that stays at the top of the page.
       await editor.part(address).evaluate((node) => (node.closest('[data-now-building]') ? scrollTo({ top: 0, behavior: 'instant' }) : node.scrollIntoView({ block: 'center', behavior: 'instant' })));
@@ -613,6 +613,101 @@ scenarios['letters the fonts lack'] = async (open) => {
   await e.settle();
   assert.equal(await count(e), 0);
   assert.equal(await e.panel.getByLabel('Name', { exact: true }).inputValue(), 'Ahmed Alawi Radhi');
+};
+
+scenarios['the rest of the parts'] = async (open) => {
+  const e = await open();
+  const field = (label) => e.panel.getByLabel(label, { exact: true });
+  const set = async (label, value) => { await field(label).fill(value); await field(label).press('Tab'); await e.settle(); };
+  const button = (name) => e.panel.getByRole('button', { name, exact: true });
+  const said = (address) => e.part(address).evaluate((node) => node.textContent.trim());
+
+  // The top bar has the name everybody shares until it gets its own.
+  await e.press('profile.name');
+  await button('Use a different name in the top bar').click();
+  await e.settle();
+  assert.ok(await e.page.locator('.toast').getByRole('button', { name: 'Undo' }).isVisible());
+  await set('Name', 'Ahmed Radhi');
+  assert.ok(await e.page.locator('.toast').isHidden(), 'its Undo would take back the newer change');
+  assert.equal(await said('settings.topBar.name'), 'Ahmed Radhi');
+  assert.equal(await e.frame().evaluate(() => document.querySelector('h1').textContent.trim()), 'Ahmed Alawi Radhi');
+  await e.shot('90-own-name');
+
+  // Words of one kind of entry change on all of them.
+  await e.press('settings.labels.kindCertification');
+  await set('Text', 'Course');
+  const kinds = await e.frame().evaluate(() => [...document.querySelectorAll('[data-edit="settings.labels.kindCertification"]')].map((node) => node.textContent.trim()));
+  assert.ok(kinds.length > 1 && kinds.every((kind) => kind === 'Course'), kinds.join());
+
+  // A store link in an app pill gets another icon.
+  const pill = 'projects.items[1].links.apps[0].links[0]';
+  await e.press(await e.frame().evaluate((name) => document.querySelector('[data-edit*=".links.apps["][data-edit$=".links[0]"]')?.dataset.edit ?? name, pill));
+  const app = await e.panel.getAttribute('data-address');
+  await e.panel.getByRole('radio', { name: 'Website' }).or(button('Website')).first().click();
+  await e.settle();
+  await e.shot('91-app-link');
+
+  // Text in a block, a row of its table and the word over the table.
+  const row = await e.frame().evaluate(() => document.querySelector('[data-edit*=".rows[0].label"]').dataset.edit);
+  await e.press(row);
+  await set('Method', 'Another method');
+  assert.equal(await said(row), 'Another method');
+  await e.press('settings.labels.method');
+  await set('Text', 'Approach');
+  assert.equal(await said('settings.labels.method'), 'Approach');
+
+  // A skill in bold moves to the front of its group.
+  const plain = await e.frame().evaluate(() => [...document.querySelectorAll('[data-edit^="skills.categories[0].items["]')].map((node) => node.dataset.edit).filter((name) => /\]$/.test(name)).at(-1));
+  await e.press(plain);
+  await e.panel.getByLabel('Bold').click();
+  await e.settle();
+  assert.ok(await e.frame().evaluate((name) => Boolean(document.querySelector(`[data-edit="${name}"]`).closest('strong, b') ?? document.querySelector(`[data-edit="${name}"] :is(strong, b)`))
+    || Number(getComputedStyle(document.querySelector(`[data-edit="${name}"]`)).fontWeight) >= 600, await e.panel.getAttribute('data-address')));
+  await e.shot('92-bold');
+
+  // A row in Contact is the same link as in the header.
+  await e.press('profile.links[0].text');
+  await set('Text in Contact', 'Write to me');
+  await e.shot('93-contact');
+  assert.equal(await said('profile.links[0].text'), 'Write to me');
+
+  await e.press('settings.labels.cvUpdated');
+  await set('Text', 'Revised');
+  assert.match(await said('settings.labels.cvUpdated'), /^Revised/);
+
+  // The short words of the banner are drawn on a phone only.
+  await e.bar.getByRole('button', { name: 'Phone', exact: true }).click();
+  await e.settle();
+  await e.press('profile.nowBuilding.textShort');
+  await e.shot('94-short');
+  await set('Text', 'an AI agent');
+  assert.equal(await said('profile.nowBuilding.textShort'), 'an AI agent');
+  await e.publish();
+  assert.deepEqual(e.github.commits.map(({ paths }) => paths.toSorted().join()), ['data/profile.json,data/projects.json,data/settings.json,data/skills.json']);
+  assert.equal(e.data('settings').topBar.name, 'Ahmed Radhi');
+  assert.equal(e.data('profile').name, 'Ahmed Alawi Radhi');
+  const at = app.match(/\d+/g).map(Number);
+  assert.equal(e.data('projects').items[at[0]].links.apps[at[1]].links[at[2]].icon, 'globe');
+};
+
+scenarios['photos in All fields'] = async (open) => {
+  const e = await open();
+  // The first edit of a list of links takes over from the older single links.
+  await e.press('projects.items[1].links.items[0]');
+  await e.panel.getByLabel('Label', { exact: true }).fill('The website');
+  await e.settle();
+  await e.bar.getByRole('button', { name: 'All fields' }).click();
+  await e.page.locator('#collections button').filter({ hasText: /^Selected work/ }).click();
+  await e.settle();
+  const form = e.page.locator('#panel');
+  const record = form.locator('details, .item').filter({ hasText: 'Stmnt: Bank Statement Analyzer' }).first();
+  await record.locator('summary, button[aria-expanded]').first().click().catch(() => {});
+  await e.shot('95-fields-work');
+  const link = form.getByRole('button', { name: 'Go to its alt text' }).first();
+  await link.click();
+  assert.match(await e.page.evaluate(() => document.activeElement.closest('[data-path]').dataset.path), /alt$/);
+  await e.shot('96-fields-alt');
+  assert.ok(await record.getByText('Replaced by Links.', { exact: true }).count());
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {

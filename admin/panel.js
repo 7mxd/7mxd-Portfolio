@@ -104,7 +104,7 @@ export function createPanel(host, ctx) {
     const usual = defaultText(field.address, store.data);
     const own = valueAt(field.address, store.data);
     const node = wrap({ ...field, hint: field.hint ?? (field.type === 'url' ? opens(value) : undefined), error: check(value) || undefined }, input, id, [
-      usual && own !== undefined && own !== usual && !rule.item ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|usual`,
+      usual && own !== undefined && own !== usual && !rule.item && !(part.actions ?? []).some((action) => action.address === field.address) ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|usual`,
         text: `Use the usual words: ${short(usual, 30)}`, onclick: () => { edit(store, field.address, undefined); ctx.announce('Usual words back.'); } }) : null]);
     const error = node.querySelector('.field-error');
     const font = part.text?.address === field.address && part.font;
@@ -360,7 +360,8 @@ export function createPanel(host, ctx) {
 
   // --- The whole panel ------------------------------------------------------------------
 
-  const nounOf = (of) => of.noun ?? of.name.toLowerCase();
+  // "Section heading" is lowered inside a sentence, "CV button" and "LinkedIn link" are not.
+  const nounOf = (of) => of.noun ?? (/^[A-Z][^A-Z]*$/.test(of.name) ? of.name.toLowerCase() : of.name);
 
   function build() {
     const crumbs = [...(part.parents ?? [])].reverse().map((at) => [at, describe(at, store.data)]).filter(([, of]) => of);
@@ -368,7 +369,7 @@ export function createPanel(host, ctx) {
     const actions = (part.actions ?? []).map((action, i) => make('button', { type: 'button', class: 'text-button', key: `action|${i}`, text: action.label, onclick: () => {
       if (action.matchMenu) { matchMenu(store); ctx.said('The menu now follows the page.'); return; }
       edit(store, action.address, clone(action.value));
-      ctx.said(`${action.label}: done.`);
+      ctx.said(action.done);
       if (action.select) ctx.select(action.select, { focus: true });
     } }));
     const word = part.hide?.word ?? nounOf(part);

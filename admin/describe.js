@@ -248,7 +248,7 @@ const RULES = [
     note: 'It links to the top of the page.' })],
   ['settings.topBar.name', (at, n, data) => ({ name: 'Name in the top bar', crumb: 'Name', kind: 'text', parents: ['settings.topBar'],
     text: { address: at, keepEmpty: true }, fields: [text(at, 'Name', { keepEmpty: true })], hide: empty(at), font: 'latin',
-    actions: getIn(data.settings, ['topBar', 'name']) == null ? [] : [{ label: 'Use the same name everywhere', address: at, value: undefined }] })],
+    actions: getIn(data.settings, ['topBar', 'name']) == null ? [] : [{ label: 'Use the same name everywhere', done: 'The top bar shows the shared name again.', address: at, value: undefined }] })],
   ['settings.nav', (at) => ({ name: 'Menu', kind: 'list', parents: ['settings.topBar'], fields: [],
     note: 'The scroll menu on the right edge shows the same items.', adds: [add(at, 'Add menu item', 'nav')], items: at })],
   ['settings.nav[]', (at, n, data) => ({ name: 'Menu item', crumb: short(valueAt(`${at}.label`, data)) || 'Item', kind: 'link',
@@ -315,8 +315,8 @@ const RULES = [
       fields: [text(at, 'Name', { required: true })],
       sharedWith: [...(own || data.settings?.topBar?.hidden ? [] : ['top bar']), 'footer'],
       actions: own ? [] : [
-        { label: 'Use a different name in the top bar', address: 'settings.topBar.name', value: valueAt('profile.name', data), select: 'settings.topBar.name' },
-        { label: 'Hide the name in the top bar', address: 'settings.topBar.name', value: '' }] };
+        { label: 'Use a different name in the top bar', done: 'The top bar has its own name now.', address: 'settings.topBar.name', value: valueAt('profile.name', data), select: 'settings.topBar.name' },
+        { label: 'Hide the name in the top bar', done: 'Name hidden in the top bar.', address: 'settings.topBar.name', value: '' }] };
   }],
   ['profile.nameArabic', (at) => ({ name: 'Arabic name', kind: 'text', parents: ['profile'], font: 'arabic',
     text: { address: at, dir: 'rtl' }, fields: [text(at, 'Arabic name', { dir: 'rtl' })], canDelete: true })],

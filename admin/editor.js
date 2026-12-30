@@ -204,12 +204,14 @@ export function createEditor(host, ctx) {
   const toastBox = el(doc, 'div', { class: 'toast', hidden: true });
   ctx.toasts.append(toastBox);
   let toastTimer = 0;
+  let toastUndoes = false;
   /** `action`: `{ label, run }`, Undo if nothing is said, null for none. */
   function toast(text, action = { label: 'Undo', run: () => ctx.undo() }) {
     clearTimeout(toastTimer);
     const close = () => { toastBox.hidden = true; };
     toastBox.replaceChildren(el(doc, 'span', { text }), ...(action ? [el(doc, 'button', { type: 'button', text: action.label, onclick: () => { close(); action.run(); } })] : []));
     toastBox.hidden = false;
+    toastUndoes = action?.label === 'Undo';
     const later = () => { toastTimer = setTimeout(() => (toastBox.matches(':hover, :focus-within') ? later() : close()), TOAST_FOR); };
     later();
     ctx.announce(text);
@@ -492,6 +494,8 @@ export function createEditor(host, ctx) {
   }
 
   store.subscribe(() => {
+    // Its Undo would take back the newer change instead.
+    if (toastUndoes) toastBox.hidden = true;
     preview.update({ delay: typing || panel.typing ? 200 : 0 });
     panel.refresh();
     if (selected && !describe(selected.address, store.data)) deselect();
