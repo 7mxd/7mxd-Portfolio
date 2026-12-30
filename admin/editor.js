@@ -78,6 +78,15 @@ export function createEditor(host, ctx) {
     }
     const parts = found.map((node) => ({ node, part: describe(node.dataset.edit, store.data) })).filter(({ part }) => part);
     if (!parts.length) return null;
+    // Words set along a curve only answer on their letters.
+    if (parts[0].part.kind === 'section') {
+      const curved = [...page().querySelectorAll('svg text[data-edit], svg text [data-edit]')].find((node) => {
+        const box = node.getBoundingClientRect();
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      });
+      const part = curved && describe(curved.dataset.edit, store.data);
+      if (part) parts.unshift({ node: curved, part });
+    }
     const [first] = parts;
     const spoken = first.part.inline === false && !first.node.textContent.trim();
     const under = spoken && parts.find(({ node }) => node !== first.node && !node.contains(first.node));
@@ -337,14 +346,15 @@ export function createEditor(host, ctx) {
       pointer = event.pointerType;
       if (ours(event)) event.stopImmediatePropagation();
     });
-    for (const type of ['mousedown', 'auxclick', 'dblclick', 'submit', 'dragstart', 'contextmenu']) {
-      on(type, (event) => { if (ours(event) && !(type === 'contextmenu' && pointer !== 'mouse')) { if (type !== 'contextmenu') stop(event); } });
+    for (const type of ['mousedown', 'auxclick', 'dblclick', 'submit', 'dragstart']) {
+      on(type, (event) => { if (ours(event) || (type === 'auxclick' && mode === 'edit')) stop(event); });
     }
     for (const type of ['pointerup', 'mouseup', 'pointerover', 'mouseover', 'mouseenter']) on(type, (event) => { if (ours(event)) event.stopImmediatePropagation(); });
     on('click', (event) => {
       if (mode === 'view') { openLink(event); return; }
-      if (!ours(event)) return;
+      // A press that places the caret in a link's words must not follow it.
       stop(event);
+      if (!ours(event)) return;
       const pressed = event.detail === 0
         ? { node: event.target.closest('[data-edit]') } : hit(event.clientX, event.clientY);
       if (!pressed?.node) { deselect(); return; }

@@ -57,6 +57,12 @@ async function openEditor(browser, origin, { files, before, ...options } = {}) {
     frame: () => page.frames().find((frame) => frame !== page.mainFrame()),
     data: (name) => JSON.parse(github.text(`data/${name}.json`)),
     settle: () => page.waitForTimeout(350),
+    /** Presses a part, with the panel of the last one out of the way. */
+    async press(address, options) {
+      const close = editor.panel.getByRole('button', { name: 'Close' });
+      if (await close.isVisible()) await close.click();
+      await editor.part(address).click(options);
+    },
     async publish() {
       await editor.bar.getByRole('button', { name: /^Publish/ }).click();
       await page.locator('dialog').getByRole('button', { name: 'Publish', exact: true }).click();
@@ -110,6 +116,87 @@ scenarios['banner link, publish, hide, undo'] = async (open) => {
   await e.settle();
   assert.ok(await e.site.locator('[data-now-building]').isVisible());
   return e;
+};
+
+const count = async (e) => Number((await e.bar.getByRole('button', { name: /^Publish/ }).textContent()).replace(/\D/g, '') || 0);
+scenarios['add, move and delete'] = async (open) => {
+  const e = await open();
+  const tries = [
+    ['profile.name', 'Header'], ['settings.nav[0].label', 'Menu'], ['summary.content#0', null],
+    ...['path', 'work', 'skills', 'numbers', 'contact'].map((id) => [`settings.sections.${id}.heading`, 0]),
+    ['experience.items[0].roles[0].bullets[0]', null], ['experience.items[0].roles[0].title', 0], ['experience.items[0].company', 0],
+    ['projects.items[0].title', 0], ['milestones.items[0].title', 0],
+    ['skills.categories[0].name', null], ['education.items[0].degree', 0],
+  ];
+  const crumb = (which) => (which ? e.panel.getByRole('button', { name: which, exact: true }).first() : e.panel.locator('.panel-head nav button, .panel-crumbs button').last());
+  const seen = [];
+  for (const [address, parent] of tries) {
+    await e.press(address);
+    if (parent !== null) await crumb(parent).click().catch(async () => seen.push(`${address}: no parent ${parent} in ${await e.panel.locator('.panel-head').textContent()}`));
+    const from = await e.panel.getAttribute('data-address') ?? await e.panel.locator('[data-address]').getAttribute('data-address');
+    const labels = await e.panel.locator('.panel-adds button').allTextContents();
+      for (const label of labels) {
+      const before = await count(e);
+      await e.panel.locator('.panel-adds').getByRole('button', { name: label, exact: true }).click({ timeout: 2000 }).catch(() => seen.push(`${address}: no ${label}`));
+      await e.settle();
+      const title = await e.panel.locator('h2').textContent({ timeout: 500 }).catch(() => 'closed');
+      const at = await e.page.locator('[data-address]').getAttribute('data-address', { timeout: 500 }).catch(() => '');
+      const drawn = await e.frame().evaluate((name) => [...document.querySelectorAll(`[data-edit="${name}"], [data-edit^="${name}."]`)].some((node) => node.getBoundingClientRect().width > 1), at);
+      const after = await count(e);
+      if (/photo|block/.test(label)) assert.equal(after, before, `${label} asks which one first`);
+      else assert.ok(drawn && after === before + 1, `${from}: ${label} gave ${title} at ${at}, ${drawn ? '' : 'not '}drawn, ${after - before} changes`);
+      if (after !== before) { await e.bar.getByRole('button', { name: 'Undo' }).click(); await e.settle(); }
+      if (await count(e) !== before) seen.push(`${label}: undo left ${await count(e)}`);
+      await e.press(address);
+      if (parent !== null) await crumb(parent).click();
+    }
+  }
+  assert.deepEqual(seen, []);
+};
+
+/** Presses every element that can be selected and says which one answered. */
+async function pressAll(e) {
+  const wrong = [];
+  const names = {};
+  e.page.on('framenavigated', (frame) => wrong.push(`went to ${frame.url()}`));
+  const list = await e.frame().evaluate(() => [...document.querySelectorAll('[data-edit]')].map((node, i) => {
+    node.dataset.testId = i;
+    return node.dataset.edit;
+  }));
+  for (const [i, address] of list.entries()) {
+    const box = await e.frame().evaluate(([nth, name]) => {
+      const node = [...document.querySelectorAll('[data-edit]')][nth];
+      if (!node || node.dataset.edit !== name) return { moved: true };
+      if (node.closest('.work-links, .gallery') || node.getBoundingClientRect().width) node.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const rect = node.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, w: rect.width, h: rect.height };
+    }, [i, address]);
+    if (box.moved) { wrong.push(`${address}: the page changed under the test`); continue; }
+    if (box.w < 2 || box.h < 2 || box.x < 0 || box.y < 0) continue; // the skip link waits off the page
+    // Straight at the element: the panel of the last one may lie over it.
+    const answer = await e.frame().evaluate(([x, y]) => {
+      const node = document.elementFromPoint(x, y) ?? document.body;
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        node.dispatchEvent(new (type === 'click' ? MouseEvent : PointerEvent)(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', detail: 1 }));
+      }
+      return node.closest('[data-edit]')?.dataset.edit;
+    }, [box.x, box.y]);
+    if (names[address] && answer !== address) continue; // a second drawing of it, not in sight
+    const title = await e.panel.locator('h2').textContent({ timeout: 500 }).catch(() => null);
+    names[address] = title;
+    if (!title) wrong.push(`${address}: nothing selected (pressed ${answer})`);
+  }
+  return { wrong, names };
+}
+
+scenarios['every element answers a press'] = async (open) => {
+  for (const options of [DESK, PHONE]) {
+    const e = await open(options);
+    const { wrong, names } = await pressAll(e);
+    if (process.env.LIST) console.log(Object.entries(names).map(([address, name]) => `${address} -> ${name}`).join('\n'));
+    assert.deepEqual(wrong, []);
+    assert.equal(await e.bar.getByRole('button', { name: /^Publish/ }).textContent(), 'Publish', 'pressing changed nothing');
+  }
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {
