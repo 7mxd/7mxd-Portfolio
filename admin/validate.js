@@ -1,20 +1,15 @@
-/** Schemes the page will follow. Anything else draws as plain text. */
-const SAFE_SCHEMES = new Set(['https', 'http', 'mailto', 'tel']);
+import { safeUrl } from '../js/render.js';
 
-/** Whether the page will draw this address as a link. Browsers drop control
- *  characters from an address before reading its scheme, so they are dropped
- *  here first, along with the invisible ones a paste can carry. */
+/** Whether the page will draw this address as a link. The page itself decides,
+ *  through `safeUrl`; this only says why it refused. */
 export function checkUrl(value) {
-  const refuse = (message) => ({ ok: false, message });
+  // The page drops these before it reads the scheme, so the reason does too.
   const url = String(value ?? '').replace(/[\p{Cc}\p{Cf}\p{Z}]/gu, '');
-  if (url.includes('\\') || url.startsWith('//')) {
-    return refuse('Start the address with https://, or with / or # for this site.');
-  }
-  const scheme = /^([^/?#:]*):/.exec(url);
-  if (scheme && !SAFE_SCHEMES.has(scheme[1].toLowerCase())) {
-    return refuse(`An address cannot start with "${scheme[1]}:". Use https://, mailto: or tel:.`);
-  }
-  return { ok: true, message: '' };
+  if (url === '' || safeUrl(value) !== null) return { ok: true, message: '' };
+  const scheme = /^([^/?#:\\]*):/.exec(url);
+  return { ok: false, message: scheme && !url.includes('\\')
+    ? `An address cannot start with "${scheme[1]}:". Use https://, mailto: or tel:.`
+    : 'Start the address with https://, or with / or # for this site.' };
 }
 
 const isBlank = (v) => v == null || (typeof v === 'string' && v.trim() === '');

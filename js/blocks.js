@@ -20,7 +20,7 @@ const SCHEMES = new Set(['https', 'http', 'mailto', 'tel']);
  *  Judged with every space and invisible character taken out, because a browser
  *  drops some of them itself: "java<tab>script:" runs. A backslash is read as a
  *  slash, so `/\host` and `//host` both leave the site while looking local.
- *  admin/validate.js holds the same rule and says why in words. */
+ *  admin/validate.js calls this and says why in words. */
 export function safeUrl(value) {
   const text = String(value ?? '');
   const bare = text.replace(UNSEEN, '');
