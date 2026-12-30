@@ -70,6 +70,7 @@ test('imageMarkup emits a figure with srcset, dimensions, and lazy loading', () 
   assert.match(html, /<figure/);
   assert.match(html, /srcset="a-800\.jpg 800w, a-1600\.jpg 1600w"/);
   assert.match(html, /width="1600"/);
+  assert.match(html, /--ratio: 1600 \/ \d+/);
   assert.match(html, /height="1067"/);
   assert.match(html, /loading="lazy"/);
   assert.match(html, /<figcaption>A caption<\/figcaption>/);

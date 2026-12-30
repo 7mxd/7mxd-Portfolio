@@ -148,7 +148,7 @@ function gallery(images, context) {
   return `<div class="gallery ${modifier}" data-count="${images.length}"${region}>${figures}</div>`;
 }
 
-const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+const DOWNLOAD_ICON = `<svg ${STROKE}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
 
 /** The CV as the answer to the status line above it: the primary button, and
  *  under it the one thing a reader wants to know before tapping, which is how
@@ -198,6 +198,20 @@ function pillItems(items) {
   }).join('');
 }
 
+/** The portrait as a two-sided coin; js/spin.js turns it. The button lies over
+ *  the coin rather than around it, because a button's contents are flattened to
+ *  its label and the photograph would lose its alt text. */
+function coinMarkup(portrait) {
+  return `<div class="hero-coin">
+  <div class="coin-disc">
+    ${portrait}
+    <img class="coin-back" src="assets/brand/portrait-back.webp" alt="" width="640" height="640" decoding="async">
+  </div>
+  <button type="button" class="coin-flip" aria-pressed="false" aria-label="Show the drawing of the portrait"></button>
+  <svg class="coin-hint" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path id="coin-arc" d="M6 120a114 114 0 0 0 228 0" fill="none"/><text text-anchor="middle"><textPath href="#coin-arc" startOffset="50%">Drag to spin</textPath></text></svg>
+</div>`;
+}
+
 function renderHero(doc, profile, cv, orgs = []) {
   const links = [
     iconLink(`mailto:${profile.contact.email}`, profile.contact.email),
@@ -215,6 +229,7 @@ function renderHero(doc, profile, cv, orgs = []) {
   const portrait = profile.portrait
     ? `<img class="hero-portrait" src="${escapeHtml(profile.portrait.src)}"${portraitSrcset} alt="${escapeHtml(profile.portrait.alt)}" width="${Number(profile.portrait.width) || 0}" height="${Number(profile.portrait.height) || 0}" fetchpriority="high" decoding="async">`
     : '';
+  const coin = portrait ? coinMarkup(portrait) : '';
 
   // Pills place a scanner in three seconds without asking them to read a
   // sentence. They used to be one row of "x · y" labels where the dot meant
@@ -236,7 +251,7 @@ function renderHero(doc, profile, cv, orgs = []) {
     : '';
 
   doc.getElementById('hero').innerHTML = `
-${portrait}
+${coin}
 <div class="hero-text">
   <h1 class="hero-name">${escapeHtml(profile.name)}</h1>
   <p class="hero-name-ar" lang="ar" dir="rtl">${escapeHtml(profile.nameArabic)}</p>
@@ -522,11 +537,21 @@ function renderChrome(doc, data) {
   const footerNameEl = doc.querySelector('[data-footer-name]');
   if (footerNameEl) footerNameEl.textContent = data.profile.name;
 
+  const navItems = data.settings.nav
+    .filter((item) => data.settings.sections?.[item.id]?.enabled !== false)
+    .map((item) => ({ href: `#${escapeHtml(item.id)}`, label: escapeHtml(item.label) }));
+
   const navList = doc.querySelector('[data-nav-links]');
   if (navList) {
-    navList.innerHTML = data.settings.nav
-      .filter((item) => data.settings.sections?.[item.id]?.enabled !== false)
-      .map((item) => `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.label)}</a></li>`)
+    navList.innerHTML = navItems
+      .map(({ href, label }) => `<li><a href="${href}">${label}</a></li>`)
+      .join('');
+  }
+
+  const railList = doc.querySelector('[data-rail-links]');
+  if (railList) {
+    railList.innerHTML = navItems
+      .map(({ href, label }) => `<li><a href="${href}"><span class="rail-name">${label}</span><span class="rail-tick" aria-hidden="true"></span></a></li>`)
       .join('');
   }
 
@@ -534,6 +559,26 @@ function renderChrome(doc, data) {
   if (year) year.textContent = String(new Date().getFullYear());
 
   doc.title = data.settings.siteTitle;
+}
+
+/** The banner under the bar. js/banner.js hides it again for a reader who has
+ *  closed this project's. */
+function renderNowBuilding(doc, now) {
+  const host = doc.querySelector('[data-now-building]');
+  if (!host) return;
+  host.hidden = !(now?.enabled && now.title);
+  if (host.hidden) {
+    host.innerHTML = '';
+    return;
+  }
+  host.dataset.id = now.id || now.title;
+  const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
+  host.innerHTML = `
+    <div class="now-card">
+      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${now.text ? `, ${escapeHtml(now.text)}` : ''}
+        ${now.url ? iconLink(now.url, label) : ''}</p>
+      <button type="button" class="now-close" aria-label="Close this banner"><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>`;
 }
 
 /** Hide any section switched off in settings, so an empty one never ships. */
@@ -546,6 +591,7 @@ function applyVisibility(doc, settings) {
 
 export function renderAll(doc, data, timeline) {
   renderChrome(doc, data);
+  renderNowBuilding(doc, data.profile.nowBuilding);
   renderHero(doc, data.profile, data.settings.cv, heroOrgs(data));
   renderAbout(doc, data.summary);
   renderPath(doc, timeline);

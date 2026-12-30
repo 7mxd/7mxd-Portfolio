@@ -45,8 +45,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Ahmed Alawi Radhi, Data Scientist">
 <meta property="og:description" content="Data scientist in Abu Dhabi. I build data pipelines and the analysis that runs on top of them, and full stack web and mobile products end to end.">
-<meta property="og:image" content="https://www.7mxd.me/assets/og-image-2026-09-07.png">
-<meta property="og:image:alt" content="Ahmed Alawi Radhi. Data scientist in Abu Dhabi. Saal.ai, 2024 to 2026, and Khalifa University. Open to Data Scientist, Quantitative Developer and Data Analyst roles.">
+<meta property="og:image" content="https://www.7mxd.me/assets/og-image-2026-12-30.png">
+<meta property="og:image:alt" content="Ahmed Alawi Radhi. Data scientist in Abu Dhabi. Saal.ai, 2024 to 2026, and Khalifa University. Open to Data Scientist, Data Analyst and Data Engineer roles.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://www.7mxd.me/">
@@ -54,8 +54,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ahmed Alawi Radhi, Data Scientist">
 <meta name="twitter:description" content="Data scientist in Abu Dhabi. I build data pipelines and the analysis that runs on top of them, and full stack web and mobile products end to end.">
-<meta name="twitter:image" content="https://www.7mxd.me/assets/og-image-2026-09-07.png">
-<meta name="twitter:image:alt" content="Ahmed Alawi Radhi. Data scientist in Abu Dhabi. Saal.ai, 2024 to 2026, and Khalifa University. Open to Data Scientist, Quantitative Developer and Data Analyst roles.">
+<meta name="twitter:image" content="https://www.7mxd.me/assets/og-image-2026-12-30.png">
+<meta name="twitter:image:alt" content="Ahmed Alawi Radhi. Data scientist in Abu Dhabi. Saal.ai, 2024 to 2026, and Khalifa University. Open to Data Scientist, Data Analyst and Data Engineer roles.">
 
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
@@ -85,6 +85,11 @@
      joining: the word rendered disconnected, which is how a reader reported
      it. test/fonts-arabic-subset.test.js keeps this in step with the data. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&text=%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%88%D9%8A%20%D8%B1%D8%B6%D9%8A%20%D8%B9%D9%84%D9%88%D9%85%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D9%88%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D9%81%D9%88%D9%84%20%D8%B3%D8%AA%D8%A7%D9%83&display=swap">
+
+<!-- Gloock sets the Latin name and nothing else, so it is subsetted to the
+     letters of profile.name. test/fonts-name-subset.test.js keeps the two
+     in step. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&text=Ahmed%20lawiR&display=swap">
 
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
@@ -144,6 +149,10 @@
   </nav>
 </header>
 
+<!-- What Ahmed is building now, from profile.json's nowBuilding. Outside the
+     sticky header, so it scrolls away with the page. -->
+<aside class="now-building" aria-label="Now building" data-now-building hidden></aside>
+
 <noscript>
   <div class="noscript-warning">
     <p>This page is rendered with JavaScript. Please enable it to load the content.</p>
@@ -159,6 +168,12 @@
   <section id="skills" class="section" aria-labelledby="skills-heading"></section>
   <section id="contact" class="section" aria-labelledby="contact-heading"></section>
 </main>
+
+<!-- The menu that appears while scrolling (js/rail.js). Filled from the same
+     settings.nav as the bar's own list. -->
+<nav class="rail" aria-label="Sections" data-state="hidden">
+  <ul data-rail-links></ul>
+</nav>
 
 <footer class="site-footer">
   <p>&copy; <span data-footer-year></span> <span data-footer-name></span></p>

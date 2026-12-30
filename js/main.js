@@ -2,6 +2,9 @@ import { loadSiteData } from './data.js';
 import { buildTimeline } from './timeline.js';
 import { initTheme } from './theme.js';
 import { renderAll } from './render.js';
+import { initBanner } from './banner.js';
+import { initRail } from './rail.js';
+import { initSpin } from './spin.js';
 
 /** Mark keyboard users so focus rings appear only when they are useful. */
 function trackKeyboardUse(doc) {
@@ -79,6 +82,10 @@ async function boot() {
     renderAll(document, data, buildTimeline(data));
     showCvUpdated(document, data.settings.cv.path);
     markScrollRows(document);
+    initRail(document);
+    // One thing moves at a time: the banner lands, then the portrait turns.
+    const spin = initSpin(document);
+    initBanner(document, () => window.localStorage).then(spin.intro);
   } catch (error) {
     console.error(error);
     const main = document.getElementById('main');

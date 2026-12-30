@@ -11,29 +11,93 @@
   padding-block: var(--space-16) var(--space-12);
 }
 
+/* A two-sided coin (js/spin.js): the photograph in front, the same
+   portrait drawn behind. --coin is its diameter, so the phone and print sizes change one
+   number and the photograph, the drawing and the curved hint follow. */
+.hero-coin {
+  --coin: 11rem;
+  position: relative;
+  width: var(--coin);
+  height: var(--coin);
+  /* The rings sit outside the box, so keep them off the section edge. The
+     bottom also holds the hint, which hangs below the circle. */
+  margin: 6px 6px 1.75rem;
+  perspective: 50rem;
+}
+
+.coin-disc {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
 /* A circle, cropped to the face rather than centred on the frame: the source is
    a 827x1063 portrait, so a square crop centred at 50% 50% would cut the chin.
-   The two rings are one element: a band of the page ground, then a hairline.
-   No wrapper, no extra markup. */
-.hero-portrait {
-  width: 11rem;
-  height: 11rem;
+   The two rings are one element: a band of the page ground, then a hairline. */
+.hero-portrait,
+.coin-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 18%;
-  filter: saturate(0.96);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   /* Band in the page ground, then a hairline that actually contrasts. See
      --portrait-ring in css/tokens.css for why this is not --ground-raised. */
   box-shadow: 0 0 0 5px var(--ground), 0 0 0 6px var(--portrait-ring);
-  /* The rings sit outside the box, so keep them off the section edge. */
-  margin: 6px;
+}
+
+.hero-portrait {
+  object-position: 50% 18%;
+  filter: saturate(0.96);
+}
+
+.coin-back { transform: rotateY(180deg); }
+
+/* pan-y: a sideways drag turns the coin, a vertical swipe still scrolls. */
+.coin-flip {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.coin-flip:active { cursor: grabbing; }
+
+/* 240 units across a coin of 176, so the arc runs just outside the rings. */
+.coin-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--coin) * 240 / 176);
+  height: calc(var(--coin) * 240 / 176);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.coin-hint text {
+  fill: var(--ink-muted);
+  font-family: var(--font-meta);
+  font-size: 14px;
+  letter-spacing: 0.03em;
 }
 
 .hero-text { flex: 1 1 20rem; }
 
 .hero-name {
+  font-family: var(--font-name);
+  /* The face ships one weight; h1's 600 would have the browser fake a bold. */
+  font-weight: 400;
   font-size: var(--text-2xl);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
 }
 
 /* His name in his own script, at full accent. It was --ink-muted, which filed
@@ -255,11 +319,27 @@
 @media (prefers-reduced-motion: reduce) { .cv-button { transition: none; } }
 
 /* On a phone the CV and its date have to land on the first screen, since the
-   nav no longer carries a copy. A slightly smaller portrait and tighter top
-   space buy the ~70px that takes on a 393x660 iPhone viewport. */
+   nav no longer carries a copy. On a 393x660 iPhone viewport, under the "now
+   building" banner, that takes the names standing beside the portrait instead
+   of below it, plus a smaller portrait and tighter top space. */
 @media (max-width: 30rem) {
-  .hero { padding-top: var(--space-6); gap: var(--space-4); }
-  .hero-portrait { width: 8.5rem; height: 8.5rem; }
+  .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: 0;
+    padding-top: var(--space-4);
+  }
+  /* The names join the portrait's grid; everything after them runs full width. */
+  .hero-text { display: contents; }
+  .hero-text > * { grid-column: 1 / -1; }
+  .hero-coin { grid-row: 1 / span 2; }
+  .hero-text > .hero-name { grid-column: 2; align-self: end; }
+  .hero-text > .hero-name-ar { grid-column: 2; }
+  .hero-text > .hero-cv { justify-self: start; }
+  .hero-coin { --coin: 8.5rem; }
+  /* The hint scales with the coin; this keeps its letters near 13px. */
+  .coin-hint text { font-size: 17px; }
 }
 /* The line is reserved before the date arrives from GitHub, so nothing below
    it jumps when it does. */
@@ -547,7 +627,13 @@
    only to lone images left the grid uncapped, so a portrait in the spanning
    lead slot would have rendered half again as tall as the landscape it
    replaced. See --photo-cap in css/tokens.css for the number and why. */
-.gallery .figure img { max-height: var(--photo-cap); width: auto; }
+/* The width comes from the photograph's own shape (--ratio, js/blocks.js), not
+   `auto`: an auto width is zero until the file arrives, so every lazy photo was
+   2px tall and a jump to Skills stopped 2,500px short as they filled in. */
+.gallery .figure img {
+  max-height: var(--photo-cap);
+  width: min(100%, var(--photo-cap) * var(--ratio));
+}
 
 @media (min-width: 40rem) {
   .gallery.is-grid { grid-template-columns: 1fr 1fr; }
@@ -906,6 +992,8 @@
   font-family: var(--font-meta);
   font-size: var(--text-sm);
 }
+/* The email is one long word; at 320px it widened the whole page. */
+.contact-row a { min-width: 0; overflow-wrap: anywhere; }
 /* The mark sits with the label, not beside the address: next to
    "AhmedARadhi00@gmail.com" an envelope only repeats the word "Email" that is
    already in the column to its left. */
@@ -957,6 +1045,6 @@
   .year-group { padding-block: var(--space-6); }
 
   .hero { align-items: flex-start; }
-  .hero-portrait { width: 8rem; height: 8rem; }
+  .hero-coin { --coin: 8rem; }
   .contact-row { grid-template-columns: 6.25rem 1fr; }
 }

@@ -38,8 +38,12 @@ export function imageMarkup(image, sizes) {
   const srcset = candidates
     ? ` srcset="${candidates}" sizes="${escapeHtml(sizes)}"`
     : '';
+  // Without real dimensions there is no shape to reserve, and 0 / 0 would hide it.
+  const ratio = image.width > 0 && image.height > 0
+    ? ` style="--ratio: ${Number(image.width)} / ${Number(image.height)}"`
+    : '';
   return `<figure class="figure">
-<img src="${escapeHtml(image.src)}"${srcset} alt="${escapeHtml(image.alt)}" width="${Number(image.width) || 0}" height="${Number(image.height) || 0}" loading="lazy" decoding="async">
+<img src="${escapeHtml(image.src)}"${srcset} alt="${escapeHtml(image.alt)}" width="${Number(image.width) || 0}" height="${Number(image.height) || 0}"${ratio} loading="lazy" decoding="async">
 ${caption}</figure>`;
 }
 

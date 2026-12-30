@@ -54,7 +54,9 @@ monochromatic restraint, no imagery. This site avoids it by being genuinely
 plain and by letting photographs carry the page.
 
 - Photographs are load-bearing. Zero images is a bug, not restraint.
-- No display-serif affectation, no monospace metadata labels, no card grids.
+- No display-serif affectation, no monospace metadata labels, no card grids. The
+  one display face is `--font-name`, for his Latin name only, because it matches
+  his logo lettering.
 - The background is a near-white that may carry chroma toward the accent's
   hue and no other. `--ground` stays at near-zero chroma; `--ground-tint`
   washes the top 46rem of the document. Never a cream, sand, or beige, never
@@ -86,7 +88,15 @@ what marks a link, which is why blue pills do not read as buttons.
 ### Typography
 
 Source Serif 4 for prose. Public Sans for navigation, metadata, and labels.
-Amiri for the Arabic name only, subsetted to its ten glyphs.
+Amiri for the Arabic name only, subsetted to its ten glyphs. Gloock
+(`--font-name`) for the Latin name only, in the hero and beside the logo,
+subsetted to its letters.
+
+### Motion
+
+Three deliberate exceptions to an otherwise still page: the portrait coin, the
+scroll menu, and the "now building" banner. They run one at a time, and all
+three respect `prefers-reduced-motion`. See DESIGN.md before adding a fourth.
 
 ### Content vs. interface
 
@@ -118,8 +128,8 @@ it depends on who Ahmed is or what he did, it is content.
 
 - WCAG AA minimum. Keep the skip link, `prefers-reduced-motion`,
   `prefers-contrast`, keyboard-usage detection, and theme announcements.
-- CSS plus JS under **44 KB gzipped**, which is what a reader downloads, with a
-  120 KB uncompressed parse ceiling behind it. Both enforced by
+- CSS plus JS under **100 KB gzipped**, which is what a reader downloads, with a
+  272 KB uncompressed parse ceiling behind it. Both enforced by
   `test/budget.test.js`. It was one 80 KB uncompressed number until that became
   the binding constraint on the project and three pieces of work ended with
   comments being deleted to fit — a comment gzips to roughly a quarter of
@@ -129,7 +139,9 @@ it depends on who Ahmed is or what he did, it is content.
   again. The parse ceiling was 100 KB until main sat 20 bytes under it in
   October 2026 and two small logos could not land. Both moved again on 29
   October 2026 (40 to 44 KB, 110 to 120 KB) when the hero's CV caption and
-  organisation pills took main past 41 KB. Headroom is part of a budget;
+  organisation pills took main past 41 KB, and on 30 December 2026 (44 to 100 KB,
+  120 to 272 KB) for the spinning portrait, the scroll menu and the "now
+  building" banner. Headroom is part of a budget;
   without it the number stops measuring the page and starts measuring whoever
   edits next.
 - The print stylesheet must keep producing a clean document.

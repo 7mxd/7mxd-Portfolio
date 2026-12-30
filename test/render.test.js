@@ -50,6 +50,8 @@ function buildFixtureDoc() {
   const hooks = {
     '[data-nav-name]': new FakeElement(),
     '[data-nav-links]': new FakeElement(),
+    '[data-rail-links]': new FakeElement(),
+    '[data-now-building]': Object.assign(new FakeElement(), { dataset: {} }),
     '[data-footer-year]': new FakeElement(),
     '[data-footer-name]': new FakeElement(),
   };
@@ -266,7 +268,9 @@ test('the Saal.ai role\'s read-more link targets #work-saal-audit-platform', () 
 test('every rendered photograph carries non-empty alt, width, height and decoding', () => {
   const { sections } = renderFixture();
   const html = withoutOrgLogos(allSectionHtml(sections));
-  const imgs = html.match(/<img\b[^>]*>/g) || [];
+  // The drawing on the back of the portrait is not a photograph, and the coin's
+  // button already names it, so its alt is empty on purpose.
+  const imgs = (html.match(/<img\b[^>]*>/g) || []).filter((tag) => !tag.includes('class="coin-back"'));
   assert.ok(imgs.length > 0, 'no images rendered at all');
   for (const tag of imgs) {
     const alt = tag.match(/\balt="([^"]*)"/);
@@ -577,4 +581,42 @@ test('every link in a work row or a timeline row leads with an icon', () => {
       assert.match(a, /^<a [^>]*><svg/, `a link without an icon: ${a.replace(/<svg[^]*?<\/svg>/g, '')}`);
     }
   }
+});
+
+test('the portrait is a coin with a labelled flip button and the photograph intact', () => {
+  const html = renderFixture().sections.get('hero').innerHTML;
+  assert.match(html, /<button type="button" class="coin-flip" aria-pressed="false" aria-label="[^"]+"><\/button>/);
+  assert.match(html, /<div class="coin-disc">\s*<img class="hero-portrait"/);
+  assert.match(html, /<svg class="coin-hint"[^>]*aria-hidden="true"/);
+});
+
+test('the scroll menu carries the same links as the bar', () => {
+  const { hooks } = renderFixture();
+  const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs(hooks['[data-rail-links]'].innerHTML), hrefs(hooks['[data-nav-links]'].innerHTML));
+});
+
+test('the now-building banner names the project, links to it and can be closed', () => {
+  const host = renderFixture().hooks['[data-now-building]'];
+  assert.equal(host.hidden, false);
+  assert.equal(host.dataset.id, DATA.profile.nowBuilding.id);
+  assert.match(host.innerHTML, /<strong>Mote<\/strong>, a personal AI agent/);
+  assert.match(host.innerHTML, /href="https:\/\/github\.com\/7mxd\/mote"[^>]*><svg[\s\S]*See it on GitHub/);
+  assert.match(host.innerHTML, /class="now-close" aria-label="[^"]+"/);
+});
+
+test('no banner is rendered when it is switched off or absent', () => {
+  for (const nowBuilding of [undefined, { ...DATA.profile.nowBuilding, enabled: false }]) {
+    const { doc, hooks } = buildFixtureDoc();
+    renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
+    assert.equal(hooks['[data-now-building]'].hidden, true);
+    assert.equal(hooks['[data-now-building]'].innerHTML, '');
+  }
+});
+
+test('a banner with a blank id is remembered by its title', () => {
+  const { doc, hooks } = buildFixtureDoc();
+  const nowBuilding = { ...DATA.profile.nowBuilding, id: '', title: 'Next thing' };
+  renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
+  assert.equal(hooks['[data-now-building]'].dataset.id, 'Next thing');
 });

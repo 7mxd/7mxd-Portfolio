@@ -119,16 +119,20 @@ marks read on it.
 
 ## Typography
 
-Three families, one of which sets a single line.
+Four families, two of which set only his name.
 
 | Role | Family | Fallbacks |
 |---|---|---|
 | Prose, headings | Source Serif 4 | Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif |
 | Nav, metadata, labels, years | Public Sans | system UI stack |
+| The Latin name only (`--font-name`) | Gloock | see `css/tokens.css` |
 | The Arabic name only | Amiri | Noto Naskh Arabic, Segoe UI, serif |
 
 Amiri is subsetted with Google Fonts' `&text=` parameter to the ten glyphs of
 `أحمد علوي رضي`, which reduces it to a negligible download.
+Gloock is subsetted the same way to the letters of `Ahmed Alawi Radhi`. It was
+picked beside the logo wordmark, as the closest match to that heavy,
+high-contrast lettering. It ships one weight, so the name is set at 400.
 
 Loading is `font-display: swap` with hand-picked fallbacks and **no metric
 matching**. There are no `@font-face` overrides, so some reflow remains on slow
@@ -169,6 +173,24 @@ No card grids. Sections are separated by a single hairline rule, not by boxes.
   mark sized by height with width following, since the artwork is a half-face
   and forcing it into a square box pays for empty columns. Collapses to a
   hamburger below 46rem.
+- **Now building.** A shade hanging from the bar with a curved lower edge, on
+  `--accent-plate`. It reserves its space, so it never covers the portrait.
+  Scrolling down rolls it back up behind the bar; the top of the page lets it
+  down again. All three moves take 700ms. Closing it is remembered per project id.
+- **Scroll menu.** The nav's sections on the right edge: one line with a stop for
+  each, filling continuously as each section is read. No ground and no border,
+  so it must not stay on text. From 64rem the names have the empty margin: the
+  current one while scrolling, all of them for about 2.5s after it stops. Below
+  that only the line shows, inside the page gutter, and each section's name
+  appears beside its stop for 1.6s as the section is reached. A tap brings all
+  the names and fades the page behind them, a second tap picks one. Then hidden
+  and unfocusable. It adds to the hamburger and does not replace it.
+- **Portrait coin.** The photograph in front, a drawing of the same photograph
+  behind (`assets/brand/portrait-back.webp`, cropped so the two line up: red and
+  white ghutra, agal, no glasses). The logo itself is unchanged. Drag
+  turns it, a tap or Enter flips it, a vertical swipe still scrolls. A finger on a
+  Mac's touchscreen arrives as sideways scrolling, so that turns it too. Reduced
+  motion swaps sides instantly; print shows the photograph only.
 - **Hero.** Portrait beside the text, tops aligned. The portrait is a circle,
   `object-fit: cover` at `object-position: 50% 18%` because the source is a
   tall portrait and a centred square crop cuts the chin. One ring, drawn as a
@@ -227,19 +249,29 @@ Almost none, by intent. No scroll-triggered reveals; content is visible by
 default so it cannot ship blank in a headless renderer. `prefers-reduced-motion`
 is honoured throughout.
 
+Three exceptions, asked for by Ahmed in December 2026:
+
+- **The banner** drops from under the bar once, with one small bounce. It
+  slides up when the page is scrolled and down again at the top.
+- **The portrait** turns to the drawing and back once, after the banner has
+  landed, so only one thing moves at a time. After that it moves only when
+  the reader moves it.
+- **The scroll menu** fades in while the page scrolls and out afterwards.
+
 ## Constraints
 
 - No build step, no bundler, no runtime dependencies. Plain ES modules.
-- CSS plus JS under **44 KB gzipped**, which is what a reader downloads, with a
-  120 KB uncompressed parse ceiling behind it. Both enforced by
+- CSS plus JS under **100 KB gzipped**, which is what a reader downloads, with a
+  272 KB uncompressed parse ceiling behind it. Both enforced by
   `test/budget.test.js`. It was one 80 KB uncompressed number until that became
   the binding constraint on the project and three pieces of work ended with
   comments being deleted to fit — a comment gzips to roughly a quarter of
   itself, so it costs a reader almost nothing and the old count everything. The
   compressed number was 36 KB and reached 35.79 with the admin revamp, close
   enough that the next change would have been paid for by deleting comments
-  again. Headroom is part of a budget; without it the number stops measuring the
-  page and starts measuring whoever edits next.
+  again. Both moved on 30 December 2026 for the spinning portrait, the scroll
+  menu and the "now building" banner. Headroom is part of a budget; without it
+  the number stops measuring the page and starts measuring whoever edits next.
 - Banned and asserted against: `border-left`/`border-right` accent stripes over
   1px, `background-clip: text`, any teal (`#1d9bb8`, `#1a8fa8`, `#36b6d6`), and
   the token names `--paper`, `--cream`, `--sand`, `--bone`, `--linen`,
