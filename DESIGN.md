@@ -256,6 +256,7 @@ Three exceptions, asked for by Ahmed in December 2026:
 - **The banner** drops from under the bar once, with one small bounce. It
   slides up when the page is scrolled and down again at the top. Below 64rem
   it moves with the page instead, so it never covers the portrait under it.
+  On a phone it uses the shorter wording from `nowBuilding.textShort`.
 - **The portrait** turns to the drawing and back once, after the banner has
   landed, so only one thing moves at a time. After that it moves only when
   the reader moves it.

@@ -571,9 +571,13 @@ function renderNowBuilding(doc, now) {
     return;
   }
   const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
+  // A phone gets the shorter wording when there is one; css/layout.css picks.
+  const text = now.text && now.textShort
+    ? `<span class="now-long">${escapeHtml(now.text)}</span><span class="now-short">${escapeHtml(now.textShort)}</span>`
+    : escapeHtml(now.text || now.textShort || '');
   host.innerHTML = `
     <div class="now-card">
-      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${now.text ? `, ${escapeHtml(now.text)}` : ''}
+      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${text ? `, ${text}` : ''}
         ${now.url ? iconLink(now.url, label) : ''}</p>
       <button type="button" class="now-close" aria-label="Close this banner"><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>`;

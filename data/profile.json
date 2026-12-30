@@ -26,6 +26,7 @@
     "enabled": true,
     "title": "Mote",
     "text": "a personal AI agent built from scratch without an agent framework, running on a local model.",
+    "textShort": "a personal AI agent built from scratch.",
     "url": "https://github.com/7mxd/mote"
   },
   "location": "Abu Dhabi, United Arab Emirates",

@@ -343,6 +343,8 @@
   .hero-coin { --coin: 8.5rem; }
   /* The hint scales with the coin; this keeps its letters near 13px. */
   .coin-hint text { font-size: 17px; }
+  /* The hint hangs below the coin's own box; this keeps it off the next line. */
+  .hero-text > .hero-role { margin-top: var(--space-2); }
 }
 /* The line is reserved before the date arrives from GitHub, so nothing below
    it jumps when it does. */

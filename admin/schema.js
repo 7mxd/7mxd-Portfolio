@@ -67,6 +67,7 @@ export const COLLECTIONS = [
       { name:'enabled', label:'Enabled', type:'boolean' },
       { name:'title', label:'Project name', type:'string' },
       { name:'text', label:'Text after the name', type:'text' },
+      { name:'textShort', label:'Shorter text for phones (optional)', type:'text' },
       { name:'url', label:'Link', type:'string' } ] },
     { name:'location', label:'Location', type:'string' },
     { name:'portrait', label:'Hero portrait', type:'object', fields: imageFields },

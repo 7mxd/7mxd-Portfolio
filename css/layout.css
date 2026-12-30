@@ -91,6 +91,14 @@
   color: var(--ink-muted);
   cursor: pointer;
 }
+/* The two bar buttons are drawn at 36px and take a tap at 44px. The inset is
+   measured from inside the border. */
+.theme-toggle, .nav-menu-toggle { position: relative; }
+.theme-toggle::after, .nav-menu-toggle::after {
+  content: '';
+  position: absolute;
+  inset: calc(-0.25rem - var(--rule-width));
+}
 .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .theme-toggle svg { width: 1.05rem; height: 1.05rem; }
 .icon-moon { display: none; }
@@ -200,6 +208,10 @@ main {
   82% { transform: translateY(-0.2rem); }
   100% { transform: none; }
 }
+/* As wide as the close button on the other side, so the text is centred on the
+   page and not on what the button leaves. */
+.now-card::before { content: ''; flex: 0 0 2.75rem; }
+.now-short { display: none; }
 .now-text { margin: 0; text-align: center; text-wrap: balance; }
 .now-text a { margin-left: var(--space-1); white-space: nowrap; }
 .now-text svg { width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.125em; }
@@ -218,6 +230,13 @@ main {
 }
 .now-close:hover { color: var(--accent); }
 .now-close svg { width: 1.1rem; height: 1.1rem; }
+/* On a phone the banner stands between the bar and his name, so it says less,
+   and the button and its counterweight stand in for the gutters. */
+@media (max-width: 30rem) {
+  .now-card { gap: 0; padding-inline: 0; }
+  .now-long { display: none; }
+  .now-short { display: inline; }
+}
 
 /* The menu that appears while scrolling (js/rail.js, which lists its states): a
    line with a stop for each section, filling as the page is read. It has no
