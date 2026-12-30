@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLLECTIONS, getCollection } from '../admin/schema.js';
 
-const VALID_TYPES = new Set(['string','text','number','boolean','select','image','object','list','blocks']);
+const VALID_TYPES = new Set(['string','text','number','boolean','select','image','icon','object','list','blocks']);
 
 const namesOf = (fields) => fields.map(f => f.name);
 const sub = (fields, name) => fields.find(f => f.name === name);
@@ -49,7 +49,7 @@ test('profile declares the hero fields the site reads, and no phantom title', ()
 test('settings declares nav and sections, and no dead theme or graph config', () => {
   const s = getCollection('settings');
   const names = namesOf(s.fields);
-  assert.deepEqual(names, ['cv','siteTitle','meta','nav','sections']);
+  assert.deepEqual(names, ['cv','siteTitle','meta','topBar','nav','sectionOrder','sections','labels']);
   assert.ok(!names.includes('theme'), 'settings.theme is read by nothing; js/theme.js uses localStorage');
   assert.ok(!names.includes('graph'), 'graph field should have been removed from settings');
   assert.ok(!names.includes('navLogo'), 'navLogo field should have been removed from settings');

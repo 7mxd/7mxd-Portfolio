@@ -431,7 +431,7 @@ $('save').onclick = async () => {
   }
 
   const failures = targets
-    .map((c) => ({ c, errs: validateModel(c, models[c.name]) }))
+    .map((c) => ({ c, errs: validateModel(c, models[c.name]).filter((e) => e.level !== 'warning') }))
     .filter((f) => f.errs.length);
   if (failures.length) {
     // Open the first collection that failed and show its errors at the

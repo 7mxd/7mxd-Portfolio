@@ -15,6 +15,16 @@
  *
  *  Field order mirrors the order of keys in the data files, so a save with no
  *  edits produces a minimal diff rather than a wholesale reshuffle.
+ *
+ *  Flags on a field:
+ *    keepEmpty  An empty string or list is saved, and means "show nothing".
+ *               A missing value means today's words, so the two must differ.
+ *    omitFalse  Saved only when true. `hidden` is the case: shown is no key.
+ *    optional   On an object: its required fields count only once it has any.
+ *    url        The value is an address, checked by admin/validate.js.
+ *    maxAdvised Longer than this is a warning, not an error.
+ *    replacedBy The list the page reads instead, once that list is saved. The
+ *               old value is kept in the file.
  */
 
 /** src/alt/width/height are required together: a half-filled image is worse
@@ -40,10 +50,49 @@ const bulletsField = { name:'bullets', label:'Bullets', type:'list', itemField:{
 // js/timeline.js breaks same-date ties on this before falling back to kind
 // precedence, so it is a number, not a string: Number.isFinite() decides.
 const orderField = { name:'order', label:'Timeline tie-break order', type:'number' };
+const hiddenField = { name:'hidden', label:'Hidden', type:'boolean', omitFalse:true };
+// Missing is Automatic, `none` is no icon, a name is a built-in one, and a path
+// under assets/icons/ is an upload.
+const iconField = { name:'icon', label:'Icon (empty for automatic, none for no icon)', type:'icon', accept:'icon' };
+const linkFields = [
+  { name:'label', label:'Label', type:'string', keepEmpty:true },
+  { name:'url', label:'Address', type:'string', url:true },
+  iconField,
+];
+const linkItemsField = { name:'linkItems', label:'Links', type:'list', keepEmpty:true, fields:[...linkFields, hiddenField] };
+const readMoreField = { name:'readMore', label:'"Read more" link', type:'object', fields:[
+  { name:'label', label:'Label', type:'string', keepEmpty:true }, iconField, hiddenField ] };
 const logoField = { name:'logo', label:'Logo', type:'object', fields:[
   { name:'default', label:'Default', type:'image' },
   { name:'light', label:'Light theme', type:'image' },
   { name:'dark', label:'Dark theme', type:'image' } ] };
+
+const sectionFields = [
+  { name:'enabled', label:'Enabled', type:'boolean' },
+  { name:'heading', label:'Heading', type:'string', keepEmpty:true },
+];
+
+// The page's fixed words. js/render.js holds the defaults (DEFAULT_LABELS).
+const labelFields = [
+  ['skipLink', 'Skip link'],
+  ['menuButton', 'Menu button'],
+  ['themeSwitch', 'Theme switch'],
+  ['bannerClose', 'Close button on the banner'],
+  ['coinHint', 'Hint under the portrait'],
+  ['coinFlip', 'Button that turns the portrait'],
+  ['downloadCv', 'CV button'],
+  ['cvUpdated', 'Word before the CV date'],
+  ['skillsLegend', 'Note under Skills'],
+  ['readMore', '"Read more"'],
+  ['kindRole', 'Timeline label: experience'],
+  ['kindEducation', 'Timeline label: education'],
+  ['kindProject', 'Timeline label: project'],
+  ['kindCertification', 'Timeline label: certificate'],
+  ['kindAward', 'Timeline label: award'],
+  ['kindVolunteering', 'Timeline label: volunteering'],
+  ['thesis', 'Thesis label'],
+  ['method', 'Method label'],
+].map(([name, label]) => ({ name, label, type:'string', keepEmpty:true }));
 
 export const COLLECTIONS = [
   { name:'profile', file:'data/profile.json', label:'Profile', kind:'single', fields:[
@@ -65,18 +114,31 @@ export const COLLECTIONS = [
     { name:'status', label:'Availability line', type:'text' },
     { name:'nowBuilding', label:'Now building banner', type:'object', fields:[
       { name:'enabled', label:'Enabled', type:'boolean' },
+      { name:'leadIn', label:'Words before the name', type:'string', keepEmpty:true },
       { name:'title', label:'Project name', type:'string' },
       { name:'text', label:'Text after the name', type:'text' },
       { name:'textShort', label:'Shorter text for phones (optional)', type:'text' },
-      { name:'url', label:'Link', type:'string' } ] },
+      { name:'linkLabel', label:'Link label', type:'string', keepEmpty:true },
+      iconField,
+      { name:'url', label:'Link', type:'string', url:true } ] },
     { name:'location', label:'Location', type:'string' },
-    { name:'portrait', label:'Hero portrait', type:'object', fields: imageFields },
+    { name:'portrait', label:'Hero portrait', type:'object', fields: [...imageFields, hiddenField] },
+    { name:'photoBack', label:'Back of the portrait coin', type:'object', optional:true, fields: [...imageFields, hiddenField] },
+    // The hero's and Contact's links, in one list. Until it is saved the page
+    // works the same links out from `contact`.
+    { name:'links', label:'Links', type:'list', keepEmpty:true, fields:[
+      { name:'label', label:'Label (left column in Contact)', type:'string', keepEmpty:true },
+      { name:'text', label:'Text (right column in Contact)', type:'string', keepEmpty:true },
+      { name:'heroText', label:'Text in the header (if not the label)', type:'string', keepEmpty:true },
+      { name:'url', label:'Address', type:'string', url:true },
+      iconField,
+      hiddenField ] },
     { name:'contact', label:'Contact', type:'object', fields:[
-      { name:'email', label:'Email', type:'string' },
-      { name:'linkedin', label:'LinkedIn', type:'object', fields:[
-        { name:'url', label:'URL', type:'string' }, { name:'label', label:'Label', type:'string' } ] },
-      { name:'github', label:'GitHub', type:'object', fields:[
-        { name:'url', label:'URL', type:'string' }, { name:'label', label:'Label', type:'string' } ] } ] } ] },
+      { name:'email', label:'Email', type:'string', replacedBy:'links' },
+      { name:'linkedin', label:'LinkedIn', type:'object', replacedBy:'links', fields:[
+        { name:'url', label:'URL', type:'string', url:true }, { name:'label', label:'Label', type:'string' } ] },
+      { name:'github', label:'GitHub', type:'object', replacedBy:'links', fields:[
+        { name:'url', label:'URL', type:'string', url:true }, { name:'label', label:'Label', type:'string' } ] } ] } ] },
 
   { name:'summary', file:'data/summary.json', label:'Summary', kind:'single', fields:[
     { name:'content', label:'Summary text', type:'text', required:true } ] },
@@ -88,26 +150,40 @@ export const COLLECTIONS = [
   { name:'settings', file:'data/settings.json', label:'Settings', kind:'single', fields:[
     { name:'cv', label:'CV', type:'object', fields:[
       { name:'path', label:'CV file', type:'image', accept:'.pdf' },
-      { name:'downloadName', label:'Download filename', type:'string' } ] },
+      { name:'downloadName', label:'Download filename', type:'string' },
+      iconField,
+      hiddenField,
+      { name:'updatedHidden', label:'Hide the "Updated" date', type:'boolean', omitFalse:true } ] },
     { name:'siteTitle', label:'Site title', type:'string', required:true },
     { name:'meta', label:'SEO meta', type:'object', fields:[
       { name:'title', label:'Meta title', type:'string' },
-      { name:'description', label:'Meta description', type:'text' },
-      { name:'url', label:'Site URL', type:'string' } ] },
+      { name:'description', label:'Meta description', type:'text', maxAdvised:165 },
+      { name:'url', label:'Site URL', type:'string', url:true },
+      // Set once the description is written by hand. Until then it follows the
+      // role and the tagline, and test/index-html.test.js holds it to them.
+      { name:'descriptionOwn', label:'Description written by hand', type:'boolean', omitFalse:true } ] },
+    { name:'topBar', label:'Top bar', type:'object', fields:[
+      hiddenField,
+      { name:'name', label:'Name beside the logo', type:'string', keepEmpty:true },
+      { name:'logo', label:'Logo', type:'image', keepEmpty:true } ] },
     { name:'nav', label:'Navigation', type:'list', fields:[
       { name:'id', label:'Section id', type:'string', required:true },
-      { name:'label', label:'Label', type:'string', required:true } ] },
+      { name:'label', label:'Label', type:'string', required:true },
+      hiddenField ] },
+    { name:'sectionOrder', label:'Section order', type:'list', itemField:{ name:'section', label:'Section id', type:'string' } },
     { name:'sections', label:'Section visibility', type:'object', fields:[
-      { name:'about', label:'About', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] },
-      { name:'path', label:'The path so far', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] },
-      { name:'numbers', label:'By the numbers', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] },
-      { name:'work', label:'Selected work', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] },
-      { name:'skills', label:'Skills', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] },
-      { name:'contact', label:'Contact', type:'object', fields:[{ name:'enabled', label:'Enabled', type:'boolean' }] } ] } ] },
+      { name:'about', label:'About', type:'object', fields: sectionFields },
+      { name:'path', label:'The path so far', type:'object', fields: sectionFields },
+      { name:'numbers', label:'By the numbers', type:'object', fields: sectionFields },
+      { name:'work', label:'Selected work', type:'object', fields: sectionFields },
+      { name:'skills', label:'Skills', type:'object', fields: sectionFields },
+      { name:'contact', label:'Contact', type:'object', fields: sectionFields } ] },
+    { name:'labels', label:'Fixed words', type:'object', fields: labelFields } ] },
 
   { name:'education', file:'data/education.json', label:'Education', kind:'list', listKey:'items', itemFields:[
     { name:'id', label:'Id (anchor and timeline key)', type:'string', required:true },
     { name:'institution', label:'Institution', type:'string', required:true },
+    { name:'shortName', label:'Short name (hero pill)', type:'string' },
     { name:'hero', label:'Show in hero', type:'boolean' },
     { name:'degree', label:'Degree', type:'string' },
     { name:'location', label:'Location', type:'string' },
@@ -118,7 +194,9 @@ export const COLLECTIONS = [
     { name:'grade', label:'Grade', type:'string' },
     orderField,
     imagesField,
-    { name:'blocks', label:'Blocks', type:'blocks', scope:'education' } ] },
+    { name:'blocks', label:'Blocks', type:'blocks', scope:'education' },
+    linkItemsField,
+    hiddenField ] },
 
   { name:'experience', file:'data/experience.json', label:'Experience', kind:'list', listKey:'items', itemFields:[
     { name:'company', label:'Company', type:'string', required:true },
@@ -136,7 +214,11 @@ export const COLLECTIONS = [
       { name:'workRef', label:'Selected Work id to link to', type:'string' },
       bulletsField,
       imagesField,
-      { name:'blocks', label:'Blocks', type:'blocks', scope:'experience' } ] } ] },
+      { name:'blocks', label:'Blocks', type:'blocks', scope:'experience' },
+      linkItemsField,
+      readMoreField,
+      hiddenField ] },
+    hiddenField ] },
 
   { name:'projects', file:'data/projects.json', label:'Projects', kind:'list', listKey:'items', itemFields:[
     { name:'id', label:'Id (anchor)', type:'string', required:true },
@@ -153,18 +235,26 @@ export const COLLECTIONS = [
     orderField,
     tagsField,
     { name:'links', label:'Links', type:'object', fields:[
-      { name:'ios', label:'App Store URL', type:'string' },
-      { name:'webapp', label:'Web app URL', type:'string' },
-      { name:'github', label:'GitHub URL', type:'string' },
-      { name:'extra', label:'Extra links', type:'list', fields:[
-        { name:'url', label:'URL', type:'string' }, { name:'label', label:'Label', type:'string' } ] },
+      // One list for Selected Work and the timeline. Until it is saved the page
+      // works the same links out from the fields below it.
+      { name:'items', label:'Links', type:'list', keepEmpty:true, fields:[
+        ...linkFields, hiddenField,
+        { name:'workOnly', label:'Only in Selected Work, not on the timeline', type:'boolean', omitFalse:true } ] },
+      { name:'ios', label:'App Store URL', type:'string', url:true, replacedBy:'links' },
+      { name:'webapp', label:'Web app URL', type:'string', url:true, replacedBy:'links' },
+      { name:'github', label:'GitHub URL', type:'string', url:true, replacedBy:'links' },
+      { name:'extra', label:'Extra links', type:'list', replacedBy:'links', fields:[
+        { name:'url', label:'URL', type:'string', url:true }, { name:'label', label:'Label', type:'string' } ] },
       // One pill per app on the page, with a mark for each store it is on.
       { name:'apps', label:'Apps', type:'list', fields:[
         { name:'label', label:'App name', type:'string' },
-        { name:'ios', label:'App Store URL', type:'string' },
-        { name:'android', label:'Google Play URL', type:'string' } ] } ] },
+        { name:'ios', label:'App Store URL', type:'string', url:true, replacedBy:'links' },
+        { name:'android', label:'Google Play URL', type:'string', url:true, replacedBy:'links' },
+        { name:'links', label:'Links', type:'list', keepEmpty:true, fields: linkFields } ] } ] },
     imagesField,
-    { name:'blocks', label:'Blocks', type:'blocks', scope:'project' } ] },
+    { name:'blocks', label:'Blocks', type:'blocks', scope:'project' },
+    readMoreField,
+    hiddenField ] },
 
   { name:'skills', file:'data/skills.json', label:'Skills', kind:'list', listKey:'categories', itemFields:[
     { name:'name', label:'Category name', type:'string', required:true },
@@ -177,7 +267,8 @@ export const COLLECTIONS = [
       // identically is a keyword dump with nowhere for the eye to land; this
       // is the section's only hierarchy, so keep it to a few. Emphasised items
       // must lead their category — test/render.test.js enforces it.
-      { name:'primary', label:'Emphasise in the list', type:'boolean' } ] } ] },
+      { name:'primary', label:'Emphasise in the list', type:'boolean' } ] },
+    hiddenField ] },
 
   { name:'milestones', file:'data/milestones.json', label:'Milestones', kind:'list', listKey:'items', itemFields:[
     { name:'id', label:'Id (timeline key)', type:'string', required:true },
@@ -190,14 +281,18 @@ export const COLLECTIONS = [
     { name:'org', label:'Organisation', type:'string' },
     { name:'note', label:'Note', type:'text' },
     orderField,
-    { name:'link', label:'Verification link', type:'object', fields:[
-      { name:'url', label:'URL', type:'string' },
+    { name:'link', label:'Verification link', type:'object', replacedBy:'links', fields:[
+      { name:'url', label:'URL', type:'string', url:true },
       { name:'label', label:'Label', type:'string' } ] },
-    imagesField ] },
+    imagesField,
+    linkItemsField,
+    readMoreField,
+    hiddenField ] },
 
   { name:'metrics', file:'data/metrics.json', label:'Numbers', kind:'list', listKey:'items', itemFields:[
     { name:'value', label:'Value', type:'string', required:true },
-    { name:'label', label:'What it counts', type:'string', required:true } ] }
+    { name:'label', label:'What it counts', type:'string', required:true },
+    hiddenField ] }
 ];
 
 /** Content files the admin does not manage because they are schema, not content.

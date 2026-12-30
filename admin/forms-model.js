@@ -1,6 +1,9 @@
+/** What a missing value becomes in the form. A yes/no and a `keepEmpty` field
+ *  stay missing: written as false or '', they would change files nobody edited. */
 function defaultFor(field) {
+  if (field.keepEmpty) return undefined;
   switch (field.type) {
-    case 'boolean': return false;
+    case 'boolean': return undefined;
     case 'list': return [];
     case 'blocks': return [];
     case 'object': return buildObject(field.fields, {});
@@ -12,8 +15,8 @@ function buildObject(fields, data) {
   for (const f of fields) {
     const v = data ? data[f.name] : undefined;
     if (f.type === 'object') out[f.name] = v === null ? null : buildObject(f.fields, v || {});
-    else if (f.type === 'list') out[f.name] = Array.isArray(v) ? v.map(it => itemModel(f, it)) : [];
-    else if (f.type === 'blocks') out[f.name] = Array.isArray(v) ? v : [];
+    else if (f.type === 'list') out[f.name] = Array.isArray(v) ? v.map(it => itemModel(f, it)) : defaultFor(f);
+    else if (f.type === 'blocks') out[f.name] = Array.isArray(v) ? structuredClone(v) : [];
     else out[f.name] = v ?? defaultFor(f);
   }
   return out;
@@ -35,10 +38,11 @@ function cleanObject(fields, model) {
     if (f.type === 'object') { const o = cleanObject(f.fields, v || {}); if (Object.keys(o).length) out[f.name] = o; else if (v === null) out[f.name] = null; }
     else if (f.type === 'list') {
       const list = (Array.isArray(v) ? v : []).map(it => f.itemField ? it : cleanObject(f.fields, it)).filter(it => f.itemField ? (it !== '' && it != null) : Object.keys(it).length);
-      if (list.length) out[f.name] = list;
+      if (list.length || (f.keepEmpty && Array.isArray(v))) out[f.name] = list;
     }
     else if (f.type === 'blocks') { if (Array.isArray(v) && v.length) out[f.name] = v; }
-    else if (f.type === 'boolean') out[f.name] = !!v;
+    else if (f.type === 'boolean') { if (v != null && (v || !f.omitFalse)) out[f.name] = !!v; }
+    else if (f.keepEmpty) { if (v != null) out[f.name] = v; }
     else if (v !== '' && v != null) out[f.name] = v;
   }
   return out;

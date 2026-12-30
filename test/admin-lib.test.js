@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toBase64, fromBase64, serializeJson, sanitizeFilename, validateUpload, uploadRule } from '../admin/lib.js';
+import { toBase64, fromBase64, serializeJson, sanitizeFilename, validateUpload, uploadRule, deepEqual } from '../admin/lib.js';
 import { COLLECTIONS } from '../admin/schema.js';
 
 test('base64 round-trips UTF-8', () => {
@@ -65,4 +65,30 @@ test('every accept the schema declares has an upload rule of its own', () => {
     assert.notEqual(uploadRule(accept).accept, 'image/*',
       `schema declares accept: ${accept} but admin/lib.js has no rule for it`);
   }
+});
+
+test('an icon can be PNG, JPEG, WebP or SVG, up to 200 KB', () => {
+  for (const type of ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']) {
+    assert.equal(validateUpload({ type, size: 200 * 1024 }, 'icon').ok, true, type);
+  }
+  assert.match(validateUpload({ type: 'image/png', size: 200 * 1024 + 1 }, 'icon').error, /200KB/);
+  assert.equal(validateUpload({ type: 'image/gif', size: 1 }, 'icon').ok, false);
+  assert.equal(uploadRule('icon').folder, 'assets/icons/');
+});
+
+test('reading an existing binary file works in a browser, which has no Buffer', () => {
+  const kept = globalThis.Buffer;
+  delete globalThis.Buffer;
+  try {
+    assert.equal(typeof fromBase64('/9j/4AAQ'), 'string');
+    assert.equal(fromBase64(btoa(unescape(encodeURIComponent('café ✓')))), 'café ✓');
+  } finally { globalThis.Buffer = kept; }
+});
+
+test('deepEqual ignores key order and undefined keys, not array order or null', () => {
+  assert.ok(deepEqual({ a: 1, b: [{ c: 2 }] }, { b: [{ c: 2 }], a: 1, d: undefined }));
+  assert.ok(!deepEqual([1, 2], [2, 1]));
+  assert.ok(!deepEqual({ a: null }, {}));
+  assert.ok(!deepEqual({ a: undefined, b: 1 }, { a: 1 }));
+  assert.ok(!deepEqual([], {}));
 });

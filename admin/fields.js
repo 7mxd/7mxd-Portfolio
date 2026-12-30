@@ -9,11 +9,17 @@ import { uploadRule } from './lib.js';
 
 /** The empty value for a field, matching the shape it declares. */
 export function blankValue(field) {
+  // An empty value here would be saved, and would mean "show nothing". A new
+  // record leaves the key out instead, which means today's words.
+  if (field.keepEmpty || field.type === 'icon') return undefined;
   switch (field.type) {
     case 'list': return [];
     case 'object': {
       const out = {};
-      for (const f of field.fields || []) out[f.name] = blankValue(f);
+      for (const f of field.fields || []) {
+        const v = blankValue(f);
+        if (v !== undefined) out[f.name] = v;
+      }
       return out;
     }
     case 'boolean': return false;
@@ -223,6 +229,10 @@ export function renderField(doc, field, record, ctx, pathPrefix = '') {
   // its own text input instead (see imageControl).
   if (field.required && id && 'required' in control) control.required = true;
   wrap.appendChild(control);
+  if (field.replacedBy) {
+    wrap.appendChild(el(doc, 'p', { className: 'field-note',
+      textContent: 'Replaced by Links once that list is edited.' }));
+  }
   wrap.dataset.path = path;
   return wrap;
 }
@@ -282,7 +292,7 @@ function controlFor(doc, field, record, ctx, id, path) {
       sel.addEventListener('change', () => { writeField(field, record, sel.value); bump(sel); });
       return sel;
     }
-    case 'image': return imageControl(doc, field, record, ctx, id);
+    case 'image': case 'icon': return imageControl(doc, field, record, ctx, id);
     case 'object': {
       const set = groupSet(doc, field);
       // readField never returns null: a null object field reads as a blank
@@ -336,7 +346,10 @@ function controlFor(doc, field, record, ctx, id, path) {
 function listControl(doc, field, record, ctx, path) {
   const host = el(doc, 'div', { className: 'list' });
   const items = readField(field, record);
-  record[field.name] = items;
+  // For a list whose emptiness means something, drawing it must not write it.
+  // It is attached on the first change made inside it.
+  if (field.keepEmpty) host.addEventListener('input', () => { record[field.name] = items; });
+  else record[field.name] = items;
   // A list of tags and a list of photographs are not the same shape of thing,
   // and rendering them identically is what made a one-word tag cost as much
   // vertical space as a whole record. Stamped rather than sniffed in CSS: a
