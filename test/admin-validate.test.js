@@ -104,3 +104,12 @@ test('an image that is not there is fine; a half-filled one is not', () => {
   assert.deepEqual(problems('profile', { ...FULL_PROFILE, photoBack: { src: 'b.png' } }).map((e) => e.path),
     ['photoBack.alt', 'photoBack.width', 'photoBack.height']);
 });
+
+const page = await import('../js/render.js');
+test('an address is accepted here exactly when the page would link it', { skip: !page.safeUrl }, () => {
+  for (const url of ['https://x.y', 'http://x.y/a b', 'mailto:a@b.c', 'tel:+971', '#work', 'assets/x.pdf', '/x', './x', '?a=b', 'a/b:c',
+    'javascript:alert(1)', 'java\tscript:alert(1)', ' JaVaScRiPt:x', 'java\u200Bscript:x', '\u0001javascript:x', 'data:text/html,x', 'vbscript:x',
+    '//evil.com', '/\t/evil.com', '\\\\evil.com', '/\\evil.com', 'https:\\\\evil.com', 'blob:x', 'file:///x', '\u202Ehttps://x.y']) {
+    assert.equal(checkUrl(url).ok, page.safeUrl(url) !== null, JSON.stringify(url));
+  }
+});

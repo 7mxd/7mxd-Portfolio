@@ -52,3 +52,9 @@ export function modelToData(collection, model) {
   const arr = (model?.[collection.listKey] || []).map(it => cleanObject(collection.itemFields, it));
   return { [collection.listKey]: arr };
 }
+
+/** The data exactly as a save would write it: undeclared keys gone, empty
+ *  values dropped, keys in the schema's order. */
+export function normalise(collection, data) {
+  return modelToData(collection, buildFormModel(collection, data));
+}
