@@ -94,10 +94,13 @@
 
 .hero-name {
   font-family: var(--font-name);
-  /* The face ships one weight; h1's 600 would have the browser fake a bold. */
-  font-weight: 400;
-  font-size: var(--text-2xl);
-  letter-spacing: -0.005em;
+  /* The one weight loaded; h1's 600 would have the browser fake a bold. */
+  font-weight: 500;
+  /* All capitals run wide, so the name sits a step under the scale's top. On a
+     phone it also shrinks to what the portrait leaves (12.25rem), down to
+     1.5rem, to keep "Alawi Radhi", 6.8em long, on one line. */
+  font-size: clamp(1.5rem, calc((100vw - 12.25rem) / 6.8), calc(var(--text-2xl) * 0.88));
+  letter-spacing: 0;
 }
 
 /* His name in his own script, at full accent. It was --ink-muted, which filed
@@ -340,6 +343,8 @@
   .hero-coin { --coin: 8.5rem; }
   /* The hint scales with the coin; this keeps its letters near 13px. */
   .coin-hint text { font-size: 17px; }
+  /* The hint hangs below the coin's own box; this keeps it off the next line. */
+  .hero-text > .hero-role { margin-top: var(--space-2); }
 }
 /* The line is reserved before the date arrives from GitHub, so nothing below
    it jumps when it does. */

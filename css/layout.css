@@ -43,12 +43,22 @@
 }
 .nav-mark-name {
   white-space: nowrap;
-  font-family: var(--font-name);
+  font-family: var(--font-logo);
   font-weight: 400;
-  font-size: var(--text-base);
+  /* A script's small letters are tiny for its size, so it is set larger than
+     the links to read at the same height. On a phone it takes what the logo and
+     the two buttons leave (12.5rem), and the name is 7.85em long; any larger
+     and the menu button drops to a second row. */
+  font-size: min(1.625rem, calc((100vw - 12.5rem) / 7.85));
+  line-height: 1;
+  /* The icon's canvas is empty for 0.61rem right of the face. This takes that
+     back, so the signature starts beside the face and not beside the canvas. */
+  margin-left: -0.75rem;
+  /* The name has no descenders, so its letters sit high in their own line box.
+     This centres the letters themselves on the height of the face. */
+  position: relative;
+  top: 0.155em;
 }
-/* The narrowest phones: at full size the name pushes the menu to a second row. */
-@media (max-width: 22.49rem) { .nav-mark-name { font-size: var(--text-sm); } }
 
 .nav-links {
   margin-left: auto;
@@ -80,6 +90,14 @@
   border-radius: 50%;
   color: var(--ink-muted);
   cursor: pointer;
+}
+/* The two bar buttons are drawn at 36px and take a tap at 44px. The inset is
+   measured from inside the border. */
+.theme-toggle, .nav-menu-toggle { position: relative; }
+.theme-toggle::after, .nav-menu-toggle::after {
+  content: '';
+  position: absolute;
+  inset: calc(-0.25rem - var(--rule-width));
 }
 .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .theme-toggle svg { width: 1.05rem; height: 1.05rem; }
@@ -141,13 +159,15 @@ main {
 
 /* The "now building" banner: a shade let down from under the bar, with a curved
    lower edge. It holds its space from the first paint and only its card moves,
-   so nothing below it jumps. It sticks there too, so that when the page scrolls
-   the card rolls back up behind the bar (js/banner.js) instead of being carried
-   off with the text. The empty box must not take clicks meant for what is
-   underneath. */
+   so nothing below it jumps. The empty box must not take clicks meant for what
+   is underneath.
+
+   From 64rem it sticks there, so that when the page scrolls the card rolls back
+   up behind the bar on its own (js/banner.js). Below that it goes up with the
+   page instead: the portrait starts right under it on a phone, so a card with
+   its own timing covered the portrait, then left a hole where it had been. */
 .now-building {
-  position: sticky;
-  top: 3.8125rem;   /* the bar's height */
+  position: relative;
   z-index: 18;
   pointer-events: none;
   font-family: var(--font-meta);
@@ -171,13 +191,16 @@ main {
      return's, with the drop's small overshoot. */
   transition: transform 700ms cubic-bezier(0.3, 1.3, 0.6, 1), visibility 700ms;
 }
-.now-building[data-landed] .now-card,
-.now-building[data-lifted] .now-card { animation: none; }
-.now-building[data-lifted] .now-card {
-  transform: translateY(-110%);
-  visibility: hidden;
-  pointer-events: none;
-  transition-timing-function: ease;
+.now-building[data-landed] .now-card { animation: none; }
+@media (min-width: 64rem) {
+  .now-building { position: sticky; top: 3.8125rem; }   /* the bar's height */
+  .now-building[data-lifted] .now-card {
+    animation: none;
+    transform: translateY(-110%);
+    visibility: hidden;
+    pointer-events: none;
+    transition-timing-function: ease;
+  }
 }
 @keyframes now-drop {
   0% { transform: translateY(-110%); }
@@ -185,6 +208,10 @@ main {
   82% { transform: translateY(-0.2rem); }
   100% { transform: none; }
 }
+/* As wide as the close button on the other side, so the text is centred on the
+   page and not on what the button leaves. */
+.now-card::before { content: ''; flex: 0 0 2.75rem; }
+.now-short { display: none; }
 .now-text { margin: 0; text-align: center; text-wrap: balance; }
 .now-text a { margin-left: var(--space-1); white-space: nowrap; }
 .now-text svg { width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.125em; }
@@ -203,6 +230,13 @@ main {
 }
 .now-close:hover { color: var(--accent); }
 .now-close svg { width: 1.1rem; height: 1.1rem; }
+/* On a phone the banner stands between the bar and his name, so it says less,
+   and the button and its counterweight stand in for the gutters. */
+@media (max-width: 30rem) {
+  .now-card { gap: 0; padding-inline: 0; }
+  .now-long { display: none; }
+  .now-short { display: inline; }
+}
 
 /* The menu that appears while scrolling (js/rail.js, which lists its states): a
    line with a stop for each section, filling as the page is read. It has no

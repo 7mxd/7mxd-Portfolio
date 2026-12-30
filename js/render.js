@@ -561,8 +561,7 @@ function renderChrome(doc, data) {
   doc.title = data.settings.siteTitle;
 }
 
-/** The banner under the bar. js/banner.js hides it again for a reader who has
- *  closed this project's. */
+/** The banner under the bar. js/banner.js closes it. */
 function renderNowBuilding(doc, now) {
   const host = doc.querySelector('[data-now-building]');
   if (!host) return;
@@ -571,11 +570,14 @@ function renderNowBuilding(doc, now) {
     host.innerHTML = '';
     return;
   }
-  host.dataset.id = now.id || now.title;
   const label = /^https?:\/\/(www\.)?github\.com\//i.test(now.url ?? '') ? 'See it on GitHub' : 'See it';
+  // A phone gets the shorter wording when there is one; css/layout.css picks.
+  const text = now.text && now.textShort
+    ? `<span class="now-long">${escapeHtml(now.text)}</span><span class="now-short">${escapeHtml(now.textShort)}</span>`
+    : escapeHtml(now.text || now.textShort || '');
   host.innerHTML = `
     <div class="now-card">
-      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${now.text ? `, ${escapeHtml(now.text)}` : ''}
+      <p class="now-text">Now building: <strong>${escapeHtml(now.title)}</strong>${text ? `, ${text}` : ''}
         ${now.url ? iconLink(now.url, label) : ''}</p>
       <button type="button" class="now-close" aria-label="Close this banner"><svg ${STROKE}><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>`;

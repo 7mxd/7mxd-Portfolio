@@ -599,10 +599,19 @@ test('the scroll menu carries the same links as the bar', () => {
 test('the now-building banner names the project, links to it and can be closed', () => {
   const host = renderFixture().hooks['[data-now-building]'];
   assert.equal(host.hidden, false);
-  assert.equal(host.dataset.id, DATA.profile.nowBuilding.id);
-  assert.match(host.innerHTML, /<strong>Mote<\/strong>, a personal AI agent/);
+  assert.match(host.innerHTML, /<strong>Mote<\/strong>, <span class="now-long">a personal AI agent/);
+  assert.match(host.innerHTML, /<span class="now-short">a personal AI agent[^<]*<\/span>/);
   assert.match(host.innerHTML, /href="https:\/\/github\.com\/7mxd\/mote"[^>]*><svg[\s\S]*See it on GitHub/);
   assert.match(host.innerHTML, /class="now-close" aria-label="[^"]+"/);
+});
+
+test('the banner uses its one wording everywhere when there is no shorter one', () => {
+  const { doc, hooks } = buildFixtureDoc();
+  const nowBuilding = { ...DATA.profile.nowBuilding, textShort: '' };
+  renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
+  const html = hooks['[data-now-building]'].innerHTML;
+  assert.match(html, /<strong>Mote<\/strong>, a personal AI agent/);
+  assert.doesNotMatch(html, /now-long|now-short/);
 });
 
 test('no banner is rendered when it is switched off or absent', () => {
@@ -612,11 +621,4 @@ test('no banner is rendered when it is switched off or absent', () => {
     assert.equal(hooks['[data-now-building]'].hidden, true);
     assert.equal(hooks['[data-now-building]'].innerHTML, '');
   }
-});
-
-test('a banner with a blank id is remembered by its title', () => {
-  const { doc, hooks } = buildFixtureDoc();
-  const nowBuilding = { ...DATA.profile.nowBuilding, id: '', title: 'Next thing' };
-  renderAll(doc, { ...DATA, profile: { ...DATA.profile, nowBuilding } }, TIMELINE);
-  assert.equal(hooks['[data-now-building]'].dataset.id, 'Next thing');
 });
