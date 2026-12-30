@@ -549,6 +549,7 @@ fieldset:has(> .list[data-empty]) > legend { padding-left: 0; }
 .bar-status { margin: 0; color: var(--ink-muted); font-size: var(--text-xs); }
 
 .tool, .button, .segment, .text-button, .chip, .menu-item, .crumb {
+  -webkit-tap-highlight-color: transparent;
   font-family: var(--font-meta);
   font-size: var(--text-sm);
   color: var(--ink);
@@ -635,6 +636,9 @@ fieldset:has(> .list[data-empty]) > legend { padding-left: 0; }
 .stage { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--ground-tint); }
 .stage-frame { position: absolute; top: 0; overflow: hidden; background: var(--ground); }
 .stage-frame[data-width="phone"] { box-shadow: 0 0 0 var(--rule-width) var(--rule); }
+/* "Less motion" gives everything a very short transition. What is measured right
+   after it is placed must have none at all. */
+#preview, .stage-frame, .panel, .outline { transition-property: none; }
 #preview { position: absolute; top: 0; left: 0; display: block; border: 0; transform-origin: 0 0; }
 .stage-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .preview-unavailable { margin: 0; padding: var(--space-6); color: var(--ink-muted); }
@@ -682,6 +686,8 @@ fieldset:has(> .list[data-empty]) > legend { padding-left: 0; }
 .panel-close { position: absolute; top: var(--space-2); right: var(--space-2); padding: 0; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); color: var(--ink-muted); font-size: var(--text-xs); }
 .crumb { padding: var(--space-1) 0; color: var(--ink-muted); font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 0.2em; }
+/* The way up is a full target for a finger, without the row growing as tall. */
+@media (pointer: coarse) { .crumb { min-width: 2.75rem; min-height: 2.75rem; margin-block: -0.5rem; } }
 .crumb:hover { color: var(--accent-strong); }
 .panel-body { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); overflow-y: auto; overscroll-behavior: contain; }
 .panel-field { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -701,10 +707,13 @@ fieldset:has(> .list[data-empty]) > legend { padding-left: 0; }
 .panel [aria-invalid="true"] { border-color: var(--danger); }
 .panel-check, .panel .check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--admin-control); }
 .panel-picture { max-width: 100%; max-height: 8rem; width: auto; height: auto; object-fit: contain; align-self: flex-start; border: var(--rule-width) solid var(--rule); border-radius: var(--admin-radius-small); background: var(--logo-ground); }
-.panel-upload, .panel-actions, .panel-adds, .panel-buttons, .panel-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.panel-buttons > .button { flex: 1; }
+.panel-upload, .panel-actions, .panel-adds, .panel-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.panel-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+/* Up and down stay side by side; what would be left alone in a row fills it. */
+.panel-buttons > :is(:only-child, [data-key="hide"]:has(+ [data-key="up"]), [data-key="down"] + [data-key="parent"], [data-key="hide"] + [data-key="delete"] + [data-key="parent"]) { grid-column: 1 / -1; }
 .panel-file, .panel-note, .panel .field-note { margin: 0; color: var(--ink-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .panel-foot { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--rule-width) solid var(--rule); }
+.panel-foot:not(:has(button, p)) { display: none; }
 .panel-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .panel-row { display: flex; align-items: center; gap: var(--space-1); min-height: var(--admin-control); border-bottom: var(--rule-width) solid var(--rule); }
 .panel-row:last-child { border-bottom: 0; }

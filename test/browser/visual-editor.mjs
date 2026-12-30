@@ -328,6 +328,126 @@ scenarios['every element answers a press'] = async (open) => {
   }
 };
 
+scenarios['on a phone'] = async (open) => {
+  const e = await open(PHONE);
+  const publicTheme = () => e.page.evaluate(() => localStorage.getItem('theme'));
+  assert.equal(await e.frame().evaluate(() => innerWidth), 375, 'the page has the width of the phone');
+  await e.part('profile.tagline').tap();
+  await e.settle();
+  assert.equal(await e.panel.getAttribute('data-address'), 'profile.tagline');
+  await e.shot('30-phone-sheet');
+  const sheet = await e.panel.boundingBox();
+  assert.ok(sheet.height <= 380 && Math.abs(sheet.y + sheet.height - 760) < 2, JSON.stringify(sheet));
+  const line = await e.part('profile.tagline').boundingBox();
+  assert.ok(line.y + line.height <= sheet.y, 'the sheet does not cover what it changes');
+  for (const button of await e.panel.getByRole('button').all()) {
+    const box = await button.boundingBox();
+    if (box) assert.ok(box.height >= 43.5, `${await button.textContent()} is ${box.height} high`);
+  }
+  // A second tap types in the page.
+  await e.part('profile.tagline').tap();
+  await e.settle();
+  assert.ok(await e.part('profile.tagline').evaluate((node) => node.isContentEditable && node.ownerDocument.activeElement === node));
+  await e.shot('31-phone-typing');
+  await e.page.keyboard.press('ControlOrMeta+a');
+  await e.page.keyboard.type('Typed on a phone');
+  await e.bar.getByRole('button', { name: 'Undo' }).tap();
+  await e.settle();
+  assert.equal(await count(e), 0, 'the typed words are one step');
+  await e.bar.getByRole('button', { name: 'More' }).tap();
+  await e.shot('32-phone-more');
+  await e.bar.getByRole('button', { name: 'Desktop' }).tap();
+  await e.settle();
+  assert.equal(await e.frame().evaluate(() => innerWidth), 1280, 'a computer\'s page, made smaller');
+  await e.page.keyboard.press('Escape');
+  await e.press('profile.name');
+  await e.settle();
+  await e.shot('33-phone-desktop');
+  await near(e, 'profile.name');
+  await e.bar.getByRole('button', { name: 'More' }).tap();
+  await e.bar.getByRole('button', { name: 'Dark' }).tap();
+  await e.settle();
+  assert.equal(await e.frame().evaluate(() => document.documentElement.dataset.theme), 'dark');
+  await e.shot('34-phone-dark');
+  assert.equal(await publicTheme(), null, 'the public site keeps its own theme');
+};
+
+/** The outline is round the element, wherever the page is drawn. */
+async function near(e, address) {
+  const element = await e.part(address).boundingBox();
+  const outline = await e.page.locator('.outline-selected, [data-outline="selected"]').first().boundingBox();
+  for (const key of ['x', 'y']) assert.ok(Math.abs(element[key] - outline[key]) < 12, `${key}: ${element[key]} and ${outline[key]}`);
+}
+
+scenarios['View is the page'] = async (open) => {
+  const e = await open();
+  await e.press('profile.tagline');
+  await e.bar.getByRole('button', { name: 'View', exact: true }).click();
+  await e.settle();
+  assert.ok(await e.panel.isHidden());
+  assert.equal(await e.frame().evaluate(() => document.querySelectorAll('[data-edit]').length), 0, 'nothing is marked');
+  const popup = e.context.waitForEvent('page');
+  await e.site.locator('[data-now-building] a').click();
+  assert.match((await popup).url(), /^https:\/\/github\.com|^about:blank|^chrome-error/);
+  await (await popup).close();
+  await e.site.locator('.nav-links a', { hasText: 'Skills' }).click();
+  await e.page.waitForTimeout(900);
+  assert.ok(await e.frame().evaluate(() => scrollY > 1000), 'a link in the page scrolls');
+  const theme = () => e.frame().evaluate(() => document.documentElement.dataset.theme);
+  const before = await theme();
+  await e.site.locator('.theme-toggle').click();
+  assert.notEqual(await theme(), before);
+  assert.equal(await e.page.evaluate(() => localStorage.getItem('theme')), null);
+  await e.shot('40-view');
+  await e.site.locator('.now-close').click({ force: true }).catch(() => {});
+  assert.equal(e.page.frames().length, 2);
+  await e.bar.getByRole('button', { name: 'Edit', exact: true }).click();
+  await e.settle();
+  await e.press('profile.tagline');
+  assert.equal(await count(e), 0);
+};
+
+scenarios['the keyboard alone'] = async (open) => {
+  const e = await open();
+  const { keyboard } = e.page;
+  const where = () => e.page.evaluate(() => {
+    const at = document.activeElement;
+    return at.id === 'preview' ? 'page' : at.closest('.panel') ? 'panel' : at.closest('#topbar') ? 'bar' : at.tagName;
+  });
+  await e.bar.getByRole('button', { name: 'Edit', exact: true }).focus();
+  const round = [];
+  for (let i = 0; i < 3; i++) { await keyboard.press('F6'); round.push(await where()); }
+  assert.deepEqual(round, ['page', 'bar', 'page']);
+  const focused = () => e.frame().evaluate(() => document.activeElement.closest('[data-edit]')?.dataset.edit ?? document.activeElement.tagName);
+  for (let i = 0; i < 40 && await focused() !== 'profile.nowBuilding.url'; i++) await keyboard.press('Tab');
+  assert.equal(await focused(), 'profile.nowBuilding.url');
+  await e.shot('50-tabbed');
+  await keyboard.press('Enter');
+  await e.settle();
+  assert.equal(await e.panel.getAttribute('data-address'), 'profile.nowBuilding.url');
+  assert.equal(await where(), 'panel');
+  await keyboard.press('F6'); await keyboard.press('F6'); await keyboard.press('F6');
+  assert.equal(await where(), 'panel', 'page, bar and back to the panel');
+  await keyboard.press('F6'); await keyboard.press('F6');
+  assert.equal(await where(), 'page');
+  await keyboard.press('Escape');
+  await e.settle();
+  assert.equal(await e.panel.getAttribute('data-address'), 'profile.nowBuilding', 'Escape in the page goes one part up');
+  await keyboard.press('Escape');
+  await e.settle();
+  assert.ok(await e.panel.isHidden(), 'and then selects nothing');
+  assert.equal(await focused(), 'profile.nowBuilding.url');
+  await keyboard.press('Enter');
+  await e.settle();
+  assert.equal(await where(), 'panel');
+  await keyboard.press('Escape');
+  await e.settle();
+  assert.ok(await e.panel.isHidden());
+  assert.equal(await where(), 'page', 'the focus is back in the page');
+  await keyboard.press('ControlOrMeta+z');
+  assert.equal(await count(e), 0);
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {
   const require = createRequire(process.env.PLAYWRIGHT_FROM ? `${process.env.PLAYWRIGHT_FROM}/` : import.meta.url);
   const { chromium } = require('playwright');

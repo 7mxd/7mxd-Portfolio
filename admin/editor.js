@@ -127,6 +127,9 @@ export function createEditor(host, ctx) {
   }
   function focusElement(element) {
     iframe.focus();
+    // Whoever went up from a part to what holds it is still at that part.
+    const at = page()?.activeElement;
+    if (element && at?.closest('[data-edit]') && element.contains(at)) return;
     const target = element?.closest('a, button, [tabindex]') ?? element?.querySelector('a, button, [tabindex]');
     target?.focus({ preventScroll: true });
   }
@@ -148,7 +151,8 @@ export function createEditor(host, ctx) {
     if (element.closest('.site-nav-wrap')) return;
     if (element.closest('[data-now-building]')) { go('scrollTo', 0); return; }
     const rect = element.getBoundingClientRect();
-    const high = page().defaultView.innerHeight;
+    // Asked of the frame from outside: its own window hears of a new size late.
+    const high = iframe.offsetHeight;
     // The site's own bar covers the top of the page.
     if (rect.top >= 70 && rect.bottom <= high - 20) return;
     if (rect.top < high * 0.5 && rect.top >= 70 && rect.height > high * 0.5) return;
