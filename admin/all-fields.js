@@ -8,7 +8,7 @@ import { buildFormModel, modelToData } from './forms-model.js';
 import { renderForm } from './forms.js';
 import { renderBlocks } from './blocks-editor.js';
 import { pickAndUpload } from './media.js';
-import { renderNav, markUnsaved } from './nav.js';
+import { renderNav, markChanged } from './nav.js';
 import { attachPhoto } from './photos.js';
 import { COLLECTIONS, getCollection, TIMELINE_KINDS } from './schema.js';
 import { locate, newRecordFor, placeRecord, resolveEntry } from './timeline-edit.js';
@@ -52,7 +52,7 @@ export function createAllFields(ctx) {
   function drawNav() {
     const had = nav.contains(doc.activeElement) ? doc.activeElement.dataset : null;
     nav.replaceChildren(renderNav(doc, { sections: SECTIONS, entries: entries(), onSelect: choose, onAdd: add }));
-    markUnsaved(nav, (name) => !deepEqual(store.base[name], store.data[name]));
+    markChanged(nav, (name) => !deepEqual(store.base[name], store.data[name]));
     markActive();
     if (had) rowFor(had.entryId, had.sectionName)?.focus();
   }

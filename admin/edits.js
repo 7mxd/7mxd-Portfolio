@@ -306,6 +306,11 @@ export function lettersOutside(text, font) {
   const has = new Set(FONT_LETTERS[font] ?? '');
   return font ? [...new Set(String(text ?? ''))].filter((letter) => !has.has(letter) && letter.trim()) : [];
 }
+/** What to say about them, or ''. */
+export function fontWarning(text, font) {
+  const outside = lettersOutside(text, font);
+  return outside.length ? `${outside.map((letter) => `"${letter}"`).join(', ')} ${outside.length > 1 ? 'are' : 'is'} not in the font used here, so ${outside.length > 1 ? 'they' : 'it'} will look different.` : '';
+}
 
 // --- For the page -----------------------------------------------------------------------------
 

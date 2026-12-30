@@ -9,7 +9,7 @@ import { createStore } from '../admin/store.js';
 import { describe, valueAt, hiddenList } from '../admin/describe.js';
 import {
   edit, insert, remove, moveBy, hide, show, setBold, matchMenu, addTo, createTextSession, cleanText, loose,
-  lettersOutside, FONT_LETTERS, forPage,
+  lettersOutside, fontWarning, FONT_LETTERS, forPage,
 } from '../admin/edits.js';
 import { placePanel } from '../admin/overlay.js';
 import { swapHeld } from '../admin/preview.js';
@@ -227,6 +227,9 @@ test('the letters of the name fonts are the ones index.html asks for', () => {
   assert.deepEqual(lettersOutside('Zahmed Zo', 'latin'), ['Z', 'o']);
   assert.deepEqual(lettersOutside('أحمد غ', 'arabic'), ['غ']);
   assert.deepEqual(lettersOutside('Zo', undefined), []);
+  assert.equal(fontWarning('Ahmed', 'latin'), '');
+  assert.equal(fontWarning('Zahmed', 'latin'), '"Z" is not in the font used here, so it will look different.');
+  assert.match(fontWarning('Zo', 'latin'), /^"Z", "o" are not .* they will/);
 });
 
 // --- Where the panel goes ---------------------------------------------------------

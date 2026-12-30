@@ -3,7 +3,7 @@
  *  admin/describe.js and everything it does goes through admin/edits.js. */
 import { blockTypesForScope } from './blocks-model.js';
 import { defaultText, describe, shownText, valueAt, viewOf } from './describe.js';
-import { addTo, createTextSession, edit, matchMenu, moveBy, remove, setBold, show } from './edits.js';
+import { addTo, createTextSession, edit, fontWarning, matchMenu, moveBy, remove, setBold, show } from './edits.js';
 import { createIconPicker } from './icon-picker.js';
 import { uploadRule } from './lib.js';
 import { pickAndUpload } from './media.js';
@@ -107,6 +107,11 @@ export function createPanel(host, ctx) {
       usual && own !== undefined && own !== usual && !rule.item ? make('button', { type: 'button', class: 'text-button', key: `${field.address}|usual`,
         text: `Use the usual words: ${short(usual, 30)}`, onclick: () => { edit(store, field.address, undefined); ctx.announce('Usual words back.'); } }) : null]);
     const error = node.querySelector('.field-error');
+    const font = part.text?.address === field.address && part.font;
+    const letters = font && make('p', { class: 'panel-note', role: 'status' });
+    const checkLetters = () => { if (letters) { letters.textContent = fontWarning(input.value, font); letters.hidden = !letters.textContent; } };
+    if (letters) node.append(letters);
+    checkLetters();
     input.addEventListener('focus', () => ctx.focused?.(input));
     input.addEventListener('input', () => {
       if (!session || session.address !== field.address) {
@@ -116,6 +121,7 @@ export function createPanel(host, ctx) {
           item: rule.item, address: field.address, lines: field.multiline && field.code }), { label: field.label });
       }
       session.input(input.value);
+      checkLetters();
       const message = check(input.value);
       error.textContent = message;
       error.hidden = !message;

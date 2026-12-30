@@ -73,7 +73,7 @@ body { font-family: var(--font-meta); }
 .btn.ghost { border-color: var(--rule); }
 .btn.ghost:hover { background: none; border-color: var(--accent); color: var(--accent); }
 
-body[data-view="fields"] .page-only,
+body[data-view="fields"] :is(.page-only, #editor),
 body:not([data-view="fields"]) #fields { display: none; }
 #fields {
   display: grid;
@@ -160,15 +160,13 @@ body:not([data-view="fields"]) #fields { display: none; }
   overflow: hidden;
 }
 
-/* "Unsaved" on a rail row, revealed by nav.js's markUnsaved. The word carries
-   the meaning on its own — colour only reinforces it — and --danger is the
-   right register because what is at stake is losing the edit, not a mistake in
-   it. No `display` here on purpose: nav.js toggles the mark with the [hidden]
-   attribute, and an unconditional display would out-cascade the user agent's
-   [hidden] rule and pin the mark on permanently. */
+/* "Changed" on a rail row, revealed by nav.js's markChanged. No `display` here
+   on purpose: nav.js toggles the mark with the [hidden] attribute, and an
+   unconditional display would out-cascade the user agent's [hidden] rule and
+   pin the mark on permanently. */
 .nav-dirty {
   margin-left: var(--space-2);
-  color: var(--danger);
+  color: var(--accent-strong);
 }
 
 .nav-add {

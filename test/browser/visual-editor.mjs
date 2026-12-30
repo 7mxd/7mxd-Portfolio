@@ -448,6 +448,173 @@ scenarios['the keyboard alone'] = async (open) => {
   assert.equal(await count(e), 0);
 };
 
+/** A change that is quick to make and easy to see. */
+async function retag(e, words) {
+  await e.press('profile.tagline', { clickCount: 1 });
+  await e.panel.getByLabel('Tagline').fill(words);
+  await e.page.waitForTimeout(900); // The draft is kept half a second after.
+}
+
+scenarios['the draft and other tabs'] = async (open) => {
+  const e = await open();
+  await retag(e, 'Kept for later');
+  await e.page.reload();
+  await e.page.locator('.toast', { hasText: 'restored' }).waitFor();
+  assert.equal(await count(e), 1);
+  assert.equal(await e.part('profile.tagline').textContent(), 'Kept for later');
+  await e.shot('60-restored');
+
+  // The other tab opens with the same draft and changes it. This one then may not write over it unasked.
+  const other = await e.context.newPage();
+  await other.goto(e.page.url());
+  await other.locator('.toast', { hasText: 'restored' }).waitFor();
+  await other.getByRole('button', { name: 'All fields' }).click();
+  await other.locator('#panel').getByLabel('Role line', { exact: true }).fill('From the other tab');
+  await other.waitForTimeout(900);
+  await retag(e, 'From this tab');
+  const dialog = e.page.locator('dialog');
+  await dialog.getByRole('heading', { name: 'Changed in another tab' }).waitFor();
+  await e.shot('61-other-tab');
+  await Promise.all([e.page.waitForEvent('load'), dialog.getByRole('button', { name: 'Use the newer changes' }).click()]);
+  await e.page.locator('.toast', { hasText: 'restored' }).waitFor();
+  assert.equal(await e.part('profile.tagline').textContent(), 'Kept for later');
+  assert.equal(await e.part('profile.role').textContent(), 'From the other tab');
+  await other.close();
+
+  await e.page.locator('.toast').getByRole('button', { name: 'Discard' }).click();
+  await e.settle();
+  assert.equal(await count(e), 0);
+  await e.bar.getByRole('button', { name: 'Undo' }).click();
+  assert.equal(await count(e), 2, 'a discard can be undone');
+};
+
+scenarios['the site changed too'] = async (open) => {
+  const e = await open();
+  const site = (name, change) => { const data = e.data(name); change(data); e.github.push(`data/${name}.json`, `${JSON.stringify(data, null, 2)}\n`); };
+  await retag(e, 'Mine');
+  await e.press('settings.sections.skills.heading');
+  await e.panel.getByLabel('Text', { exact: true }).fill('Tools');
+  site('profile', (d) => { d.role = 'Changed elsewhere'; });
+  site('settings', (d) => { d.nav[0].label = 'Changed elsewhere'; });
+  site('milestones', (d) => { d.items[0].title = 'Changed elsewhere'; });
+  await e.bar.getByRole('button', { name: /^Publish 2/ }).click();
+  const dialog = e.page.locator('dialog');
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('heading', { name: 'The site changed too' }).waitFor();
+  assert.equal(await dialog.getByRole('group').count(), 2, 'only what both sides changed is asked about');
+  await e.shot('62-conflict');
+  await e.page.keyboard.press('Escape');
+  await e.page.keyboard.press('Escape');
+  assert.ok(await dialog.isVisible(), 'it has to be answered');
+  await dialog.getByRole('group').nth(0).getByLabel('Keep mine').check();
+  assert.ok(await dialog.getByRole('button', { name: 'Continue' }).isDisabled());
+  await dialog.getByRole('group').nth(1).getByLabel('Take the live one').check();
+  await dialog.getByRole('button', { name: 'Continue' }).click();
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  assert.equal(e.github.commits.length, 1);
+  assert.deepEqual([e.data('profile').tagline, e.data('settings').nav[0].label, e.data('milestones').items[0].title], ['Mine', 'Changed elsewhere', 'Changed elsewhere']);
+  await e.settle();
+  assert.equal(await count(e), 0);
+  assert.match(await e.site.locator('body').textContent(), /Changed elsewhere/);
+};
+
+scenarios['signed out'] = async (open) => {
+  const e = await open();
+  await retag(e, 'Still here');
+  e.github.signedOut = true;
+  const dialog = e.page.locator('dialog');
+  await e.bar.getByRole('button', { name: /^Publish 1/ }).click();
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('heading', { name: 'Sign in again' }).waitFor();
+  await e.shot('63-signed-out');
+  // The window GitHub would open, played by a page on this server that answers at once.
+  await e.context.route('**/auth', (route) => { e.github.signedOut = false;
+    return route.fulfill({ contentType: 'text/html', body: '<script>opener.postMessage({ type: "oauth:success", provider: "github", token: "fake" }, location.origin); close()</script>' }); });
+  await dialog.getByRole('button', { name: 'Sign in' }).click();
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  assert.equal(e.data('profile').tagline, 'Still here');
+
+  await e.settle();
+  await retag(e, 'Kept while away');
+  e.github.signedOut = true;
+  await e.page.reload();
+  await e.page.getByText('Your sign-in has ended. Sign in again. Your changes are kept.').waitFor();
+  await e.shot('64-login');
+  e.github.signedOut = false;
+  await e.page.reload();
+  await e.page.locator('.toast', { hasText: 'restored' }).waitFor();
+  assert.equal(await e.part('profile.tagline').textContent(), 'Kept while away');
+};
+
+scenarios['All fields'] = async (open) => {
+  const e = await open();
+  const form = e.page.locator('#panel');
+  const field = (path) => form.locator(`[data-path="${path}"]`).last();
+  await e.bar.getByRole('button', { name: 'All fields' }).click();
+  await field('tagline').locator('textarea').fill('');
+  await field('tagline').locator('textarea').pressSequentially('Typed in the form');
+  await field('role').locator('input').fill('Second field');
+  assert.equal(await count(e), 2);
+  assert.ok(await e.page.locator('#preview').isHidden(), 'the form has the whole window');
+  await e.shot('70-fields');
+  await e.bar.getByRole('button', { name: 'Undo' }).click();
+  assert.equal(await field('role').locator('input').inputValue(), 'Data scientist in Abu Dhabi');
+  await e.bar.getByRole('button', { name: 'Undo' }).click();
+  assert.equal(await count(e), 0, 'typing in one field is one step');
+  assert.match(await field('tagline').locator('textarea').inputValue(), /^I build/);
+  assert.match(await field('contact.email').textContent(), /Links takes over from this/);
+
+  // The browser title, the description and the words only a screen reader reads.
+  await e.page.locator('#collections').getByRole('button', { name: /Settings/ }).click();
+  assert.equal(await field('labels.skipLink').locator('input').count(), 1);
+  await field('siteTitle').locator('input').fill('A new title');
+  await field('meta.description').locator('textarea, input').fill('Written by hand.');
+  await e.settle();
+  await e.shot('71-settings');
+  await e.bar.getByRole('button', { name: /^Publish/ }).click();
+  await e.shot('72-publish-settings');
+  const dialog = e.page.locator('dialog');
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  assert.equal(e.data('settings').meta.descriptionOwn, true);
+  assert.deepEqual(e.github.commits[0].paths.sort(), ['data/settings.json', 'index.html', 'manifest.json']);
+  assert.match(e.github.text('index.html'), /A new title<\/title>/);
+
+  // The path on the left still adds and opens entries.
+  await e.page.locator('#collections').getByRole('button', { name: /Stmnt/ }).first().click();
+  await e.shot('73-entry');
+  assert.match(await e.page.evaluate(() => document.activeElement.value), /stmnt/i);
+  await e.bar.getByRole('button', { name: /Page|Back/ }).first().click();
+  await e.settle();
+  assert.ok(await e.page.locator('#preview').isVisible());
+};
+
+scenarios['letters the fonts lack'] = async (open) => {
+  const e = await open();
+  await e.press('profile.name', { clickCount: 1 });
+  await e.panel.getByLabel('Name', { exact: true }).fill('Zoe Radhi');
+  await e.settle();
+  await e.shot('80-letters');
+  assert.match(await e.panel.textContent(), /"Z", "o" are not in the font/);
+  await e.bar.getByRole('button', { name: /^Publish/ }).click();
+  await e.shot('81-letters-dialog');
+  assert.ok(await e.page.locator('dialog .notes').count(), 'a warning before it goes live');
+  assert.ok(await e.page.locator('dialog').getByRole('button', { name: 'Publish', exact: true }).isEnabled(), 'a warning does not stop it');
+  await e.page.keyboard.press('Escape');
+  await undo(e);
+  // A name is the one thing that cannot be empty.
+  await e.press('profile.name', { clickCount: 1 });
+  await e.panel.getByLabel('Name', { exact: true }).fill('');
+  await e.settle();
+  await e.shot('82-no-name');
+  await e.page.keyboard.press('Enter');
+  await e.settle();
+  assert.equal(await count(e), 0);
+  assert.equal(await e.panel.getByLabel('Name', { exact: true }).inputValue(), 'Ahmed Alawi Radhi');
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {
   const require = createRequire(process.env.PLAYWRIGHT_FROM ? `${process.env.PLAYWRIGHT_FROM}/` : import.meta.url);
   const { chromium } = require('playwright');

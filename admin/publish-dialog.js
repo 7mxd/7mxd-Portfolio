@@ -1,21 +1,18 @@
 /** Checking what is about to go live, and sending it. */
 import { CHANGE_SECTIONS, sentence } from './changes.js';
-import { holderOf, valueAt } from './describe.js';
-import { loose, FONT_LETTERS, lettersOutside } from './edits.js';
+import { describe, holderOf, valueAt } from './describe.js';
+import { loose, fontWarning } from './edits.js';
 import { ICON_LABELS } from './icon-picker.js';
 import { planPublish, publish } from './publish.js';
 import { el } from './ui.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const FONTS = { latin: 'profile.name', arabic: 'profile.nameArabic' };
 
 /** Letters the display fonts do not hold: they would be drawn in another font. */
 export function fontWarnings(data) {
-  return Object.keys(FONT_LETTERS).flatMap((font) => {
-    const address = FONTS[font];
-    const outside = address ? lettersOutside(valueAt(address, data) ?? '', font) : [];
-    return outside.length ? [{ address, message: `${[...outside].map((letter) => `"${letter}"`).join(', ')} is not in the font used for this name, so it will look different.` }] : [];
-  });
+  return ['profile.name', 'settings.topBar.name', 'profile.nameArabic', ...(data.profile?.fields ?? []).map((_, i) => `profile.fields[${i}]`)]
+    .map((address) => { const part = describe(address, data); return { address, message: part?.font ? fontWarning(valueAt(part.text.address, data), part.font) : '' }; })
+    .filter(({ message }) => message);
 }
 
 /** `ctx`: store, session (uploads, shas, indexHtml, manifest), client(), commit(),
@@ -29,7 +26,11 @@ export function createPublishDialog(host, ctx) {
   host.append(dialog);
   let sending = false;
   let back = null;
-  dialog.addEventListener('cancel', (event) => { if (sending || dialog.dataset.asking) event.preventDefault(); });
+  // Held open while it sends, and until a question is answered. Browsers let a
+  // second Escape past "cancel", so the key itself is stopped too.
+  const held = (event) => { if (sending || 'asking' in dialog.dataset) event.preventDefault(); };
+  dialog.addEventListener('cancel', held);
+  dialog.addEventListener('keydown', (event) => { if (event.key === 'Escape') held(event); });
   dialog.addEventListener('close', () => { dialog.replaceChildren(); const to = back; back = null; to?.(); });
 
   function fill(title, body, buttons) {
@@ -78,7 +79,7 @@ export function createPublishDialog(host, ctx) {
     const sections = CHANGE_SECTIONS.map((name) => [name, changes.filter((change) => change.section === name)]).filter(([, list]) => list.length);
     const blocked = checked.problems.length > 0;
     fill(`Publish ${plural(changes.length, 'change')}?`, [
-      make('p', { class: 'dialog-lead', text: 'They go live on www.7mxd.me together, about a minute after you publish.' }),
+      make('p', { class: 'dialog-lead', text: `${changes.length === 1 ? 'It goes live on www.7mxd.me' : 'They go live on www.7mxd.me together,'} about a minute after you publish.` }),
       notes('Fix these first', checked.problems, 'problem'),
       notes('Worth a look', warnings, 'warning'),
       make('div', { class: 'dialog-list' }, sections.map(([name, list]) => make('section', {}, [make('h3', { text: name }), make('ul', {}, list.map(changeRow))]))),
