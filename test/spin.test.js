@@ -1,7 +1,7 @@
 // test/spin.test.js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestSide, showsBack } from '../js/spin.js';
+import { nearestSide, showsBack, swipeTurn } from '../js/spin.js';
 
 test('a coin let go settles on the side it is closest to', () => {
   assert.equal(nearestSide(20), 0);
@@ -28,4 +28,14 @@ test('no negative zero, which would reach aria and the transform', () => {
 
 test('the back shows on odd half turns only, either way round', () => {
   assert.deepEqual([0, 180, 360, -180, -360, 540].map(showsBack), [false, true, false, true, false, true]);
+});
+
+test('a swipe turns the coin the way the finger goes, and back again', () => {
+  assert.equal(swipeTurn(0, -60), 60);    // finger right: the page would scroll left
+  assert.equal(swipeTurn(60, 40), 20);
+});
+
+test('the momentum after a swipe stops at the next side', () => {
+  assert.equal(swipeTurn(170, -400), 180);
+  assert.equal(swipeTurn(-170, 400), -180);
 });

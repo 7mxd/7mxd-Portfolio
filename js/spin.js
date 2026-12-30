@@ -13,6 +13,7 @@ const DRAG_THRESHOLD = 5;     // below this a press is a click, not a drag
 const FLICK_MS = 180;         // how far ahead a release looks along its speed
 const MAX_CARRY = 150;        // degrees, so a flick never skips a whole side
 const SETTLE_MS = 450;
+const SWIPE_END_MS = 120;     // this long without a wheel event ends a swipe
 const INTRO_TURN_MS = 600;
 const INTRO_PAUSE_MS = 400;
 
@@ -21,6 +22,12 @@ export function nearestSide(angle, velocity = 0) {
   // Capped, or one quick swipe between two samples spins it dozens of times.
   const carry = Math.max(-MAX_CARRY, Math.min(MAX_CARRY, velocity * FLICK_MS));
   return Math.round((angle + carry) / 180) * 180 || 0;
+}
+
+/** How far a sideways swipe has turned the coin, after `deltaX` more of it. One
+ *  side at most: the momentum that follows a swipe would spin it for a second. */
+export function swipeTurn(turned, deltaX) {
+  return Math.max(-180, Math.min(180, turned - deltaX * 360 / PX_PER_TURN));
 }
 
 export function showsBack(angle) {
@@ -41,6 +48,7 @@ export function initSpin(doc) {
   let drag = null;
   let wasDragged = false;
   let touched = false;
+  let swipe = null;
 
   const paint = () => {
     disc.style.transform = `rotateY(${angle}deg)`;
@@ -127,6 +135,32 @@ export function initSpin(doc) {
   // On the window: a press can leave the coin before the drag threshold.
   win.addEventListener('pointerup', release);
   win.addEventListener('pointercancel', release);
+
+  // A finger on a Mac's touchscreen, like two on its trackpad, reaches the page
+  // as scrolling and never as a press. Sideways turns the coin; down is the page's.
+  hero.addEventListener('wheel', (event) => {
+    if (drag || !event.target.closest('.coin-flip')) return;
+    if (!swipe && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    if (!attach()) return;
+    // Otherwise the same swipe also takes the browser back a page.
+    if (event.cancelable) event.preventDefault();
+    if (!swipe) {
+      swipe = { from: angle, turned: 0, timer: 0 };
+      touched = true;
+      run += 1;
+    }
+    swipe.turned = swipeTurn(swipe.turned, event.deltaX);
+    if (!reduced.matches) {
+      angle = swipe.from + swipe.turned;
+      paint();
+    }
+    win.clearTimeout(swipe.timer);
+    swipe.timer = win.setTimeout(() => {
+      const target = nearestSide(swipe.from + swipe.turned);
+      swipe = null;
+      if (attach()) turnTo(target, SETTLE_MS);
+    }, SWIPE_END_MS);
+  }, { passive: false });
 
   hero.addEventListener('click', (event) => {
     if (!event.target.closest('.coin-flip')) return;

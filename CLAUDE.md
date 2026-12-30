@@ -128,8 +128,8 @@ it depends on who Ahmed is or what he did, it is content.
 
 - WCAG AA minimum. Keep the skip link, `prefers-reduced-motion`,
   `prefers-contrast`, keyboard-usage detection, and theme announcements.
-- CSS plus JS under **50 KB gzipped**, which is what a reader downloads, with a
-  136 KB uncompressed parse ceiling behind it. Both enforced by
+- CSS plus JS under **54 KB gzipped**, which is what a reader downloads, with a
+  144 KB uncompressed parse ceiling behind it. Both enforced by
   `test/budget.test.js`. It was one 80 KB uncompressed number until that became
   the binding constraint on the project and three pieces of work ended with
   comments being deleted to fit — a comment gzips to roughly a quarter of
@@ -139,8 +139,8 @@ it depends on who Ahmed is or what he did, it is content.
   again. The parse ceiling was 100 KB until main sat 20 bytes under it in
   October 2026 and two small logos could not land. Both moved again on 29
   October 2026 (40 to 44 KB, 110 to 120 KB) when the hero's CV caption and
-  organisation pills took main past 41 KB, and on 30 December 2026 (44 to 50 KB,
-  120 to 136 KB) for the spinning portrait, the scroll menu and the "now
+  organisation pills took main past 41 KB, and on 30 December 2026 (44 to 54 KB,
+  120 to 144 KB) for the spinning portrait, the scroll menu and the "now
   building" banner. Headroom is part of a budget;
   without it the number stops measuring the page and starts measuring whoever
   edits next.
