@@ -147,7 +147,7 @@ test('the schema declares no field the data files do not carry, beyond documente
     // Written by the visual editor on the first edit; until then the page uses
     // today's words, order and links.
     'hidden', 'icon', 'leadIn', 'linkLabel', 'links', 'items', 'linkItems', 'readMore', 'photoBack',
-    'shortName', 'heading', 'topBar', 'sectionOrder', 'labels', 'updatedHidden', 'descriptionOwn', 'workOnly',
+    'shortName', 'heading', 'topBar', 'sectionOrder', 'labels', 'updatedHidden', 'linkHidden', 'descriptionOwn', 'workOnly',
   ]);
 
   const namesIn = (value) => {

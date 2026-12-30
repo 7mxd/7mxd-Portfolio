@@ -212,14 +212,15 @@ function entryRule(at, data, { titleKey = 'title' } = {}) {
     note: isProject && onTimeline ? 'On the timeline it stays in date order.' : undefined,
     parts: [
       ...(isRole ? [company, `${company}.logo`] : kind === 'education' ? [`${at}.logo`] : []),
-      ...(isRole ? [`${at}.bullets`] : isProject ? [`${at}.timelineBullets`, `${at}.tags`] : []),
+      ...(isRole ? [`${at}.bullets`] : isProject ? [...(onTimeline ? [`${at}.timelineBullets`] : []), `${at}.tags`] : []),
       ...(kind === 'education' ? [] : [`${at}.readMore`]),
       isProject ? `${at}.links.items` : `${at}.linkItems`,
       `${at}.images`,
     ],
     adds: [
       ...(isRole ? [add(`${at}.bullets`, 'Add bullet', 'bullet')] : []),
-      ...(isProject ? [add(`${at}.timelineBullets`, 'Add timeline bullet', 'bullet'), add(`${at}.tags`, 'Add tag', 'tag')] : []),
+      ...(isProject && onTimeline ? [add(`${at}.timelineBullets`, 'Add timeline bullet', 'bullet')] : []),
+      ...(isProject ? [add(`${at}.tags`, 'Add tag', 'tag')] : []),
       linksAdd(isProject ? `${at}.links.items` : `${at}.linkItems`),
       ...(isProject ? [add(`${at}.links.apps`, 'Add app', 'app')] : []),
       photosAdd(at),
