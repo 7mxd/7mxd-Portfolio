@@ -6,11 +6,35 @@
  *
  *  Pure apart from the store it is given: no DOM, no network.
  */
-import { parseAddress, setIn, paragraphsOf } from './address.js';
+import { formatAddress, parseAddress, setIn, paragraphsOf } from './address.js';
 import { describe, valueAt, shownText, sameDate } from './describe.js';
 import { newBlock } from './blocks-model.js';
+import { deepEqual } from './lib.js';
 import { newRecordFor, placeRecord } from './timeline-edit.js';
 import { SECTION_IDS, DEFAULT_HEADINGS, sectionOrder } from '../js/render.js';
+
+// --- Something that arrives later ------------------------------------------------
+
+/** Watches the numbered places in an address while a file is being prepared.
+ *  `kept()` is false once another item may stand there: one was added, deleted
+ *  or moved, or an undo did that. Editing the item in place keeps it. */
+export function keepPlace(store, address) {
+  const { collection, path } = parseAddress(address);
+  const lists = path.flatMap((key, i) => (typeof key === 'number' ? [{ list: formatAddress(collection, path.slice(0, i)), index: key }] : []));
+  const read = () => lists.map(({ list }) => valueAt(list, store.data) ?? []);
+  let before = read();
+  let kept = true;
+  const stop = store.subscribe(() => {
+    const now = read();
+    kept &&= lists.every(({ index }, i) => {
+      const [was, is] = [before[i], now[i]];
+      return deepEqual(was[index], is[index])
+        || (was.length === is.length && was.every((item, at) => at === index || deepEqual(item, is[at])));
+    });
+    before = now;
+  });
+  return { kept: () => kept, stop };
+}
 
 // --- One value ------------------------------------------------------------------
 
@@ -315,10 +339,13 @@ export function fontWarning(text, font) {
 // --- For the page -----------------------------------------------------------------------------
 
 /** The data as the page can draw it. The site refuses a photo without alt text,
- *  which is right for the site and wrong while the text is still being typed. */
+ *  which is right for the site and wrong while the text is still being typed.
+ *  A photo without a file is hidden, not taken out: the ones after it are known
+ *  by their number. */
 export function forPage(data) {
+  const isEmptyPhoto = (v) => v && typeof v === 'object' && 'alt' in v && !v.src && !('type' in v);
   const fix = (value) => {
-    if (Array.isArray(value)) return value.filter((v) => !(v && typeof v === 'object' && 'alt' in v && !v.src && !('type' in v))).map(fix);
+    if (Array.isArray(value)) return value.map((v) => (isEmptyPhoto(v) ? { src: 'data:,', alt: 'Photo', hidden: true } : fix(v)));
     if (!value || typeof value !== 'object') return value;
     const out = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fix(v)]));
     if (typeof out.src === 'string' && out.src && !String(out.alt ?? '').trim()) out.alt = 'Photo';

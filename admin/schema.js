@@ -150,7 +150,7 @@ export const COLLECTIONS = [
   // it from the file on the next save and break that pin.
   { name:'settings', file:'data/settings.json', label:'Settings', kind:'single', fields:[
     { name:'cv', label:'CV', type:'object', fields:[
-      { name:'path', label:'CV file', type:'image', accept:'.pdf' },
+      { name:'path', label:'CV file', type:'image', accept:'.pdf', required:true },
       { name:'downloadName', label:'Download filename', type:'string' },
       iconField,
       hiddenField,
@@ -167,7 +167,8 @@ export const COLLECTIONS = [
       hiddenField,
       { name:'name', label:'Name beside the logo', type:'string', keepEmpty:true },
       { name:'logo', label:'Logo', type:'image', keepEmpty:true } ] },
-    { name:'nav', label:'Navigation', type:'list', fields:[
+    // The site refuses settings without this list, so an emptied menu stays as [].
+    { name:'nav', label:'Navigation', type:'list', keepEmpty:true, fields:[
       { name:'id', label:'Section id', type:'string', required:true },
       { name:'label', label:'Label', type:'string', required:true },
       hiddenField ] },
@@ -190,7 +191,7 @@ export const COLLECTIONS = [
     { name:'location', label:'Location', type:'string' },
     logoField,
     { name:'startDate', label:'Start (YYYY-MM)', type:'string' },
-    { name:'endDate', label:'End (YYYY-MM)', type:'string' },
+    { name:'endDate', label:'End (YYYY-MM)', type:'string', places:true },
     { name:'displayDate', label:'Display date', type:'string' },
     { name:'grade', label:'Grade', type:'string' },
     orderField,
@@ -208,7 +209,7 @@ export const COLLECTIONS = [
     { name:'roles', label:'Roles', type:'list', fields:[
       { name:'id', label:'Id (timeline key)', type:'string', required:true },
       { name:'title', label:'Title', type:'string', required:true },
-      { name:'startDate', label:'Start (YYYY-MM)', type:'string' },
+      { name:'startDate', label:'Start (YYYY-MM)', type:'string', places:true },
       { name:'endDate', label:'End (YYYY-MM or Present)', type:'string' },
       { name:'displayDate', label:'Display date', type:'string' },
       orderField,
@@ -226,7 +227,7 @@ export const COLLECTIONS = [
     { name:'title', label:'Title', type:'string', required:true },
     { name:'org', label:'Organisation', type:'string' },
     { name:'timeline', label:'Show on the timeline', type:'boolean' },
-    { name:'startDate', label:'Start (YYYY-MM)', type:'string' },
+    { name:'startDate', label:'Start (YYYY-MM)', type:'string', places:'timeline' },
     { name:'displayDate', label:'Display date', type:'string' },
     // Shown under the project's timeline entry, above the link into Selected
     // Work. Separate from `blocks`, which is the deep dive: a timeline entry
@@ -277,7 +278,7 @@ export const COLLECTIONS = [
       {label:'Certification', value:'certification'},
       {label:'Award', value:'award'},
       {label:'Volunteering', value:'volunteering'} ] },
-    { name:'date', label:'Date (YYYY-MM)', type:'string', required:true },
+    { name:'date', label:'Date (YYYY-MM)', type:'string', required:true, places:true },
     { name:'title', label:'Title', type:'string', required:true },
     { name:'org', label:'Organisation', type:'string' },
     { name:'note', label:'Note', type:'text' },

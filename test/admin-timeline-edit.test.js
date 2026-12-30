@@ -44,7 +44,7 @@ test('every add-entry kind produces a record its collection accepts', () => {
   // widened here rather than dropped from `required` in schema.js, since both
   // are real content the site depends on.
   const seed = {
-    id: 'test-id', title: 'Test', date: '2026-01',
+    id: 'test-id', title: 'Test', date: '2026-01', startDate: '2026-01', endDate: '2026-01',
     company: 'Test Co', institution: 'Test University',
   };
   for (const kind of TIMELINE_KINDS) {

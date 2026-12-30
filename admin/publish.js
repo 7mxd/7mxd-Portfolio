@@ -6,6 +6,7 @@ import { validateModel } from './validate.js';
 import { deepEqual, serializeJson } from './lib.js';
 import { sentence } from './changes.js';
 import { updateIndexHtml, updateManifest } from './index-tags.js';
+import { validateSiteData } from '../js/data.js';
 
 const INDEX = 'index.html';
 const MANIFEST = 'manifest.json';
@@ -20,6 +21,13 @@ function usedPaths(value, found = new Set()) {
   if (typeof value === 'string') found.add(value.replace(/^\.?\//, '').replace(/[?#].*$/, ''));
   else if (value && typeof value === 'object') Object.values(value).forEach((v) => usedPaths(v, found));
   return found;
+}
+
+/** Files replaced under the name they had. The data says the same as before, so
+ *  only the held file shows that there is something to publish. */
+export function replacedFiles({ store, uploads = {} }) {
+  const [before, after] = [usedPaths(store.base), usedPaths(store.data)];
+  return Object.keys(uploads).filter((path) => before.has(path) && after.has(path));
 }
 
 const inWords = (names) => (names.length < 2 ? names.join('')
@@ -41,10 +49,11 @@ function messageFor(changes, files) {
 /** What publishing now would do.
  *  - `shas` is the version each file was loaded at, by its path in the repo.
  *  - `manifest` is manifest.json's text; it repeats the description.
+ *  - `errors` names the files that could not be read. They are never written.
  *  - `files` go to `client.commitFiles` as they are.
  *  - `problems` and `warnings` are `[{ address, message }]`; one problem stops it.
  *  - `data`, `indexHtml` and `manifest` are the published versions, to carry on from. */
-export function planPublish({ store, uploads = {}, shas = {}, indexHtml, manifest }) {
+export function planPublish({ store, uploads = {}, shas = {}, indexHtml, manifest, errors = {} }) {
   store.endStep();
   const files = [];
   const problems = [];
@@ -58,9 +67,24 @@ export function planPublish({ store, uploads = {}, shas = {}, indexHtml, manifes
   for (const collection of COLLECTIONS) {
     const { name, file } = collection;
     if (!after[name] || deepEqual(after[name], before[name])) continue;
+    if (errors[name]) {
+      problems.push({ address: name, message: `${collection.label} could not be read from GitHub, so it cannot be published. Reload and try again.` });
+      continue;
+    }
     add(file, serializeJson(after[name]));
     for (const { path, message, level } of validateModel(collection, store.data[name])) {
       (level === 'warning' ? warnings : problems).push({ address: `${name}.${path}`, message });
+    }
+  }
+
+  // The site shows nothing at all when one of its files is not in the shape it
+  // expects, so what would be published is put to the site's own check.
+  if (files.length) {
+    for (const message of validateSiteData({ registry: {}, ...after }).errors) {
+      const [name] = message.replace(/^missing /, '').split(' ');
+      if (files.some((f) => f.path === `data/${name}.json`)) {
+        problems.push({ address: name, message: `The site could not load after this: ${message}.` });
+      }
     }
   }
 

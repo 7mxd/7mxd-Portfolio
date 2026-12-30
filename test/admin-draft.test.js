@@ -112,7 +112,7 @@ test('a photograph avoids a name taken on the site or by another held one', () =
   assert.equal(first.width, 1600);
   assert.equal(Object.keys(uploads).length, 4);
   assert.equal(uploads[first.srcSmall].base64, 'AQID');
-  assert.equal((await resolvePaths(file, first, client)).slug, 'img-2', 'a replacement keeps its own place');
+  assert.equal((await resolvePaths(file, client)).slug, 'img-4', 'a replacement gets a name of its own too');
 }));
 
 test('an icon goes to its own folder, small, and never over another', () => withBrowser(async () => {

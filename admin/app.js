@@ -10,6 +10,7 @@ import { buildFormModel, modelToData } from './forms-model.js';
 import { createClient } from './github.js';
 import { createHeldUrls, swapHeld } from './preview.js';
 import { createPublishDialog } from './publish-dialog.js';
+import { replacedFiles } from './publish.js';
 import { COLLECTIONS, getCollection } from './schema.js';
 import { createStore } from './store.js';
 import { createToolbar } from './toolbar.js';
@@ -20,7 +21,10 @@ const MANIFEST = 'manifest.json';
 const SAVE_AFTER = 500;
 
 const $ = (id) => document.getElementById(id);
+// An edit was just refused: the "added" or "deleted" that follows is not true.
+let refusing = false;
 const say = (text) => {
+  if (refusing) return;
   // The same line twice is still news, so it is cleared first.
   $('say').textContent = '';
   setTimeout(() => { $('say').textContent = text; }, 30);
@@ -70,8 +74,11 @@ async function start() {
   let savedHere = true;    // false when this browser cannot keep the draft
   try { draft = await drafts.load(); } catch { savedHere = false; }
   const uploads = draft?.uploads ?? {};
-  const store = draft ? createStore(draft.base, { data: draft.data }) : createStore(loaded.files);
-  const session = { uploads, shas: { ...loaded.shas }, indexHtml: loaded.indexHtml, manifest: loaded.manifest };
+  const locked = Object.keys(errors);
+  const store = draft ? createStore(draft.base, { data: draft.data, locked }) : createStore(loaded.files, { locked });
+  const session = { uploads, shas: { ...loaded.shas }, indexHtml: loaded.indexHtml, manifest: loaded.manifest, errors };
+  const replaced = () => replacedFiles({ store, uploads });
+  const count = () => store.changes().length + replaced().length;
   const client = createHeldClient({ getFile: (path) => github().getFile(path) }, uploads);
   const heldUrls = createHeldUrls(uploads);
   const showHeld = (img) => swapHeld({ querySelectorAll: () => [img] }, uploads, heldUrls.urlFor);
@@ -88,7 +95,7 @@ async function start() {
     saving = 0;
     if (asking) return;
     try {
-      if (store.changes().length) await drafts.save({ base: store.base, data: store.data, shas: session.shas, uploads }, { force });
+      if (count()) await drafts.save({ base: store.base, data: store.data, shas: session.shas, uploads }, { force });
       else await drafts.clear({ force });
       savedHere = true;
       unsaved = false;
@@ -110,7 +117,7 @@ async function start() {
       title: 'Changed in another tab',
       text: theirs ? `Another tab saved newer changes at ${clock(theirs.savedAt)}. Only one of the two can be kept.`
         : 'Another tab has published or discarded the draft since this one was opened.',
-      yes: theirs ? 'Use the newer changes' : 'Load the page again', no: 'Keep what is here',
+      yes: theirs ? 'Use the newer changes' : 'Load the page again', no: 'Keep what is here', must: true,
     });
     asking = false;
     if (take) { leaving = true; location.reload(); } else save({ force: true });
@@ -127,7 +134,7 @@ async function start() {
   function draw() {
     toolbar.update({
       canUndo: store.canUndo, canRedo: store.canRedo, width: width ?? 'desktop', theme, mode, view, hidden, who,
-      count: store.changes().length, publishing, uploading,
+      count: count(), publishing, uploading,
       status: publishing ? 'Publishing' : uploading ? 'Uploading' : savedHere ? '' : 'Not saved on this device',
     });
   }
@@ -171,18 +178,21 @@ async function start() {
     show: (address, at) => editor.show(address, at),
     signOut: () => { leaving = true; signOut(); location.reload(); },
     async discard() {
-      const yes = await dialog.ask({ title: 'Discard all changes?', text: 'The page goes back to what is published now. You can still undo this until you close the tab.', yes: 'Discard', no: 'Keep them' });
+      const yes = await dialog.ask({ title: 'Discard all changes?', text: `The page goes back to what is published now. You can still undo this until you close the tab.${replaced().length ? ` A file you replaced (${replaced().map((path) => path.split('/').pop()).join(', ')}) has to be chosen again.` : ''}`, yes: 'Discard', no: 'Keep them' });
       if (yes) discard();
     },
   });
+  /** Drop a file held under the name of the one it replaces. */
+  function restore(path) { delete uploads[path]; saveSoon(); draw(); }
   function discard() {
     editor.deselect();
+    for (const path of replaced()) restore(path);
     store.batch('Discard all changes', () => { for (const { name } of COLLECTIONS) store.replace(name, store.base[name]); });
     say('All changes discarded.');
   }
 
   const dialog = createPublishDialog($('app'), {
-    store, session, client: github, goTo, signIn,
+    store, session, client: github, goTo, signIn, count, replaced, restore,
     commit: () => { editor.commit(); store.endStep(); },
     announce: say,
     busy(on) { publishing = on; draw(); },
@@ -193,6 +203,7 @@ async function start() {
       await Promise.all(paths.map(async (path) => {
         const { content, sha } = await github().getFile(path);
         session.shas[path] = sha;
+        if (uploads[path]) { uploads[path].sha = sha; saveSoon(); }
         if (path === INDEX) session.indexHtml = content;
         else if (path === MANIFEST) session.manifest = content;
         else {
@@ -216,7 +227,7 @@ async function start() {
   const uploadCount = (by) => { uploading += by; draw(); if (by < 0) saveSoon(); };
   const editor = createEditor($('editor'), {
     store, registry, client, uploads, undo, redo, toasts: $('app'),
-    announce: say, uploading: uploadCount,
+    announce: say, muted: () => refusing, uploading: uploadCount,
     changed(what) {
       if (what.width) width = what.width;
       if (what.theme) theme = what.theme;
@@ -231,10 +242,18 @@ async function start() {
   const fields = createAllFields({
     nav: $('collections'), panel: $('panel'), toggle: document.querySelector('.view-toggle'),
     store, registry, client, showHeld, loadErrors: errors, uploading: uploadCount, announce: say,
-    removed: (text) => editor.toast(text),
+    removed: (text) => editor.toast(text), notice: (text) => editor.toast(text, null),
   });
 
-  store.subscribe(({ type }) => {
+  const labels = (names) => names.map((name) => getCollection(name)?.label ?? name).join(', ');
+  store.subscribe(({ type, collections }) => {
+    if (type === 'refused') {
+      editor.toast(`${labels(collections)} could not be read, so ${collections.length > 1 ? 'they' : 'it'} cannot be edited until the page is loaded again.`, null);
+      editor.redraw();
+      refusing = true;
+      queueMicrotask(() => { refusing = false; });
+      return;
+    }
     hidden = hiddenList(store.data);
     draw();
     if (type !== 'rebase') saveSoon();
@@ -248,7 +267,7 @@ async function start() {
   // Closing the tab loses nothing once the draft is kept, so it only asks when
   // the draft could not be.
   addEventListener('beforeunload', (event) => {
-    if (leaving || savedHere || !store.changes().length) return;
+    if (leaving || savedHere || !count()) return;
     event.preventDefault();
     event.returnValue = '';
   });
@@ -267,12 +286,12 @@ async function start() {
       const answers = await dialog.resolve(conflicts);
       store.rebase(live, { prefer: answers });
     }
-    if (store.changes().length) editor.toast(`Unpublished changes from ${clock(draft.savedAt)} restored.`, { label: 'Discard', run: discard });
+    if (count()) editor.toast(`Unpublished changes from ${clock(draft.savedAt)} restored.`, { label: 'Discard', run: discard });
     await save();
   }
   const broken = Object.keys(errors);
   if (broken.length) {
-    editor.toast(`${broken.map((name) => getCollection(name)?.label ?? name).join(', ')} could not be read. ${broken.length > 1 ? 'They' : 'It'} cannot be edited until the page is loaded again.`, null);
+    editor.toast(`${labels(broken)} could not be read. ${broken.length > 1 ? 'They' : 'It'} cannot be edited until the page is loaded again.`, null);
   }
 }
 

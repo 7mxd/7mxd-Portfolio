@@ -314,13 +314,14 @@ export function sizesFor(slot, image) {
  *  a grid and does not scroll. The alternative is a resize listener toggling
  *  the attribute — more moving parts, and the kind of thing that breaks quietly
  *  later. A labelled stop that does nothing is the cheaper of the two failures. */
-function gallery(images, context, address) {
-  if (!images || images.length === 0) return '';
+function gallery(all, context, address) {
+  const images = visible(all);
+  if (images.length === 0) return '';
   const scrolls = images.length > 1;
   const modifier = scrolls ? 'is-grid' : 'is-single';
   const region = scrolls ? ' tabindex="0" role="group" aria-label="Photographs"' : '';
   const figures = images
-    .map((img, i) => imageMarkup(img, sizesFor(slotFor(context, i, images.length), img), { mark, address: `${address}[${i}]` }))
+    .map(([img, at], i) => imageMarkup(img, sizesFor(slotFor(context, i, images.length), img), { mark, address: `${address}[${at}]` }))
     .join('');
   return `<div class="gallery ${modifier}" data-count="${images.length}"${region}${mark(address)}>${figures}</div>`;
 }
@@ -746,7 +747,7 @@ function renderSkills(doc, skills) {
   const categories = visible(skills.categories);
   const groups = categories.map(([cat, c]) => {
     const at = `skills.categories[${c}]`;
-    const items = cat.items.map((i, n) => {
+    const items = (cat.items ?? []).map((i, n) => {
       const itemAt = `${at}.items[${n}]`;
       // Parenthesised, which is how Ahmed's own CV sets these. "Arabic Native"
       // ran the pair together as two equal words, and the row read as six
@@ -767,7 +768,7 @@ function renderSkills(doc, skills) {
   // the first person to see the bold asked what it meant. Rendered only when
   // something is actually flagged, so clearing every `primary` in the admin
   // removes the sentence rather than leaving it explaining nothing.
-  const emphasised = categories.some(([cat]) => cat.items.some((i) => i.primary));
+  const emphasised = categories.some(([cat]) => cat.items?.some((i) => i.primary));
   const legend = emphasised
     ? line(word('skillsLegend'), (t) => `<p class="section-note"${mark('settings.labels.skillsLegend')}>${t}</p>`)
     : '';

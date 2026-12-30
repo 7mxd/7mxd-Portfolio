@@ -85,20 +85,20 @@ export function validateSiteData(data) {
  *  going through `loadSiteData`'s fetch. `loadSiteData` calls this after
  *  `validateSiteData` passes. */
 export function normalizeSiteImages(data) {
-  const normalizeList = (images) => (images ?? []).map(normalizeImage);
+  // A hidden image keeps its place in the data.
+  const keepHidden = (image) => (image.hidden
+    ? { ...normalizeImage(image), hidden: true }
+    : normalizeImage(image));
+
+  const normalizeList = (images) => (images ?? []).map((image) => keepHidden(image));
 
   const normalizeItemImages = (section) =>
     section && Array.isArray(section.items)
       ? { ...section, items: section.items.map((item) => ({ ...item, images: normalizeList(item.images) })) }
       : section;
 
-  // The portrait can be hidden without losing its place in the data.
-  const portrait = (image) => (image.hidden
-    ? { ...normalizeImage(image), hidden: true }
-    : normalizeImage(image));
-
   const profile = data && data.profile
-    ? { ...data.profile, portrait: data.profile.portrait ? portrait(data.profile.portrait) : data.profile.portrait }
+    ? { ...data.profile, portrait: data.profile.portrait ? keepHidden(data.profile.portrait) : data.profile.portrait }
     : data && data.profile;
 
   const experience = data && data.experience && Array.isArray(data.experience.items)

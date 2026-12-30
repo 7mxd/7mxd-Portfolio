@@ -13,7 +13,7 @@ const DATE = /^(\d{4})(-(0[1-9]|1[0-2]))?$/;
  *  same on every machine and the render tests can assert it. */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function yearOf(value) {
+export function yearOf(value) {
   const match = DATE.exec(String(value ?? '').trim());
   return match ? Number(match[1]) : null;
 }
@@ -158,7 +158,7 @@ function compare(a, b) {
 }
 
 /** Build year groups, newest first. */
-export function buildTimeline({ experience = {}, education = {}, projects = {}, milestones = {} } = {}) {
+export function buildTimeline({ experience = {}, education = {}, projects = {}, milestones = {}, settings } = {}) {
   const all = [
     ...fromExperience(experience),
     ...fromEducation(education),
@@ -171,14 +171,15 @@ export function buildTimeline({ experience = {}, education = {}, projects = {}, 
   // was one project. Carrying the target's title lets the link name what it
   // actually opens. A project entry links to itself, so it needs no name.
   //
-  // A hidden project is not on the page, so a link to it would go nowhere.
+  // A project that is hidden, deleted, or in a section that is switched off is
+  // not on the page, so a link to it would go nowhere.
+  const workOff = settings?.sections?.work?.enabled === false;
   const targets = new Map((projects.items ?? []).map((p) => [p.id, p]));
   for (const item of all) {
-    if (item.workRef && item.workRef !== item.id) {
-      const target = targets.get(item.workRef);
-      item.workRefTitle = target?.title ?? null;
-      if (target?.hidden) item.readMore = { ...item.readMore, hidden: true };
-    }
+    if (!item.workRef) continue;
+    const target = targets.get(item.workRef);
+    if (item.workRef !== item.id) item.workRefTitle = target?.title ?? null;
+    if (workOff || !target || target.hidden) item.readMore = { ...item.readMore, hidden: true };
   }
 
   const groups = new Map();

@@ -187,9 +187,9 @@ function entryRule(at, data, { titleKey = 'title' } = {}) {
   const field = (key, label, extra) => text(`${at}.${key}`, label, extra);
   const works = (data.projects?.items ?? []).map((p) => ({ value: p.id, label: p.title }));
   const dates = {
-    job: [date(`${at}.startDate`, 'Start'), date(`${at}.endDate`, 'End', { present: true })],
-    education: [date(`${at}.startDate`, 'Start'), date(`${at}.endDate`, 'End')],
-    project: [date(`${at}.startDate`, 'Start')],
+    job: [date(`${at}.startDate`, 'Start', { required: true }), date(`${at}.endDate`, 'End', { present: true })],
+    education: [date(`${at}.startDate`, 'Start'), date(`${at}.endDate`, 'End', { required: true })],
+    project: [date(`${at}.startDate`, 'Start', { required: onTimeline })],
   }[kind] ?? [date(`${at}.date`, 'Date', { required: true })];
   const org = isRole ? text(`${company}.company`, 'Company', { required: true })
     : kind === 'education' ? field('institution', 'Institution', { required: true }) : field('org', 'Organisation');
@@ -412,10 +412,12 @@ const RULES = [
   ].map(([record, key, name, required]) => [`${record}.${key}`, (at, n, data) => ({ name, kind: 'text', parents: [up(at)],
     text: { address: at, required }, fields: [text(at, name, { required, multiline: key === 'note' })], canDelete: !required,
     sharedWith: record.startsWith('projects') && valueAt(`${up(at)}.timeline`, data) === true ? ['timeline', 'Selected work'] : undefined })]),
-  ...['experience.items[].roles[]', 'education.items[]', 'projects.items[]'].map((record) => [`${record}.displayDate`, (at) => ({
+  ...['experience.items[].roles[]', 'education.items[]', 'projects.items[]'].map((record) => [`${record}.displayDate`, (at, n, data) => ({
     name: 'Dates', kind: 'text', parents: [up(at)], text: { address: at },
-    fields: [text(at, 'Dates as shown'), date(`${up(at)}.startDate`, 'Start'),
-      ...(record.startsWith('projects') ? [] : [date(`${up(at)}.endDate`, 'End', { present: record.startsWith('exp') })])],
+    fields: [text(at, 'Dates as shown'), date(`${up(at)}.startDate`, 'Start', {
+      required: !record.startsWith('edu') && !(record.startsWith('projects') && valueAt(`${up(at)}.timeline`, data) !== true) }),
+      ...(record.startsWith('projects') ? [] : [date(`${up(at)}.endDate`, 'End',
+        { present: record.startsWith('exp'), required: record.startsWith('edu') })])],
     canDelete: true, note: 'The start and end place it on the timeline.' })]),
   ...['experience.items[].roles[].startDate', 'experience.items[].roles[].endDate', 'education.items[].startDate', 'education.items[].endDate',
     'projects.items[].startDate', 'milestones.items[].date'].map((pattern) => [pattern, (at, n, data) => ({

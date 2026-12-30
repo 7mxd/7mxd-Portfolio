@@ -1,4 +1,5 @@
 import { safeUrl } from '../js/render.js';
+import { yearOf } from '../js/timeline.js';
 
 /** Whether the page will draw this address as a link. The page itself decides,
  *  through `safeUrl`; this only says why it refused. */
@@ -24,6 +25,11 @@ function checkFields(fields, model, prefix, errs) {
     const path = prefix ? `${prefix}.${f.name}` : f.name;
     const v = model ? model[f.name] : undefined;
     if (f.required && isBlank(v)) errs.push({ path, message: `${f.label} is required` });
+    // The timeline leaves out an entry whose date it cannot read. A project is
+    // only on the timeline when it says so.
+    if (f.places && !(f.required && isBlank(v)) && (f.places !== 'timeline' || model?.timeline === true) && yearOf(v) === null) {
+      errs.push({ path, message: `${f.label}: write a year and a month, like 2026-05, or a year alone. Without it this is not on the timeline.` });
+    }
     if (f.url && !isBlank(v)) checkAddress(v, path, f.label, errs);
     if (f.maxAdvised && String(v ?? '').length > f.maxAdvised) {
       errs.push({ path, level: 'warning',

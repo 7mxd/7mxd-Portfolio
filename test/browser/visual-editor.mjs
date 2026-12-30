@@ -9,7 +9,7 @@
  *    SHOTS            a folder for screenshots; none are taken without it
  *  `npm test` never runs this. */
 import assert from 'node:assert/strict';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
@@ -519,6 +519,9 @@ scenarios['the draft and other tabs'] = async (open) => {
   const dialog = e.page.locator('dialog');
   await dialog.getByRole('heading', { name: 'Changed in another tab' }).waitFor();
   await e.shot('61-other-tab');
+  await e.page.keyboard.press('Escape');
+  await e.page.waitForTimeout(200);
+  assert.ok(await dialog.isVisible(), 'only one of the two buttons answers it');
   await Promise.all([e.page.waitForEvent('load'), dialog.getByRole('button', { name: 'Use the newer changes' }).click()]);
   await e.page.locator('.toast', { hasText: 'restored' }).waitFor();
   assert.equal(await e.part('profile.tagline').textContent(), 'Kept for later');
@@ -785,6 +788,108 @@ scenarios['a photo on its way holds Publish'] = async (open) => {
   await e.panel.getByRole('button', { name: 'Use the usual picture' }).click();
   await e.settle();
   assert.equal(await count(e), 2);
+};
+
+/** Holds the next look at GitHub for a file until the function it gives back is called. */
+const hold = async (e) => {
+  let go;
+  const wait = new Promise((resolve) => { go = resolve; });
+  await e.page.route('https://api.github.com/**/contents/**', async (route) => { await wait; await route.fallback(); });
+  return go;
+};
+const PDF = (text) => ({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4 ${text}`) });
+
+scenarios['a CV of the same name'] = async (open) => {
+  const settings = JSON.parse(readFileSync(join(ROOT, 'data/settings.json'), 'utf8'));
+  settings.cv.path = 'assets/cv.pdf';
+  const e = await open({ files: { 'data/settings.json': `${JSON.stringify(settings, null, 2)}\n`, 'assets/cv.pdf': '%PDF old' } });
+  const replace = async (file) => {
+    await e.press('settings.cv');
+    const [chooser] = await Promise.all([e.page.waitForEvent('filechooser'), e.panel.getByRole('button', { name: /^Replace/ }).first().click()]);
+    await chooser.setFiles(file);
+    await e.bar.getByRole('button', { name: 'Publish 1' }).waitFor();
+    await e.settle();
+  };
+  await replace(PDF('new'));
+  await e.page.waitForTimeout(600);
+  await e.page.reload();
+  await e.page.locator('.toast', { hasText: 'restored' }).waitFor();
+  assert.equal(await count(e), 1, 'kept over a reload');
+
+  // Taken back from the list of changes.
+  await e.bar.getByRole('button', { name: /^Publish/ }).click();
+  const dialog = e.page.locator('dialog');
+  await e.shot('100-same-name');
+  await dialog.getByRole('button', { name: 'Revert cv.pdf' }).click();
+  await e.page.keyboard.press('Escape');
+  await e.settle();
+  assert.equal(await count(e), 0);
+
+  // The file changed on the site meanwhile: said once, and then it can be published.
+  await replace(PDF('mine'));
+  e.github.push('assets/cv.pdf', '%PDF theirs');
+  await e.bar.getByRole('button', { name: /^Publish/ }).click();
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByText('cv.pdf', { exact: false }).first().waitFor();
+  await e.page.waitForTimeout(600);
+  await e.shot('101-same-name-conflict');
+  assert.equal(e.github.commits.length, 0);
+  await dialog.getByRole('button', { name: 'Publish', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  assert.deepEqual(e.github.commits.map((c) => c.paths), [['assets/cv.pdf']]);
+  assert.equal(await count(e), 0);
+};
+
+scenarios['a file whose place is gone'] = async (open) => {
+  const e = await open();
+  const photos = e.data('projects').items[0].images;
+  const choose = async (button) => {
+    const [chooser] = await Promise.all([e.page.waitForEvent('filechooser'), button.click()]);
+    await chooser.setFiles(join(ROOT, 'assets/Khalifa_University_Logo.png'));
+    await e.bar.getByRole('button', { name: 'Adding a file…' }).waitFor();
+  };
+  // On the page: the photo before it is deleted while the new one is on its way.
+  const go = await hold(e);
+  await e.press('projects.items[0].images[1]', { force: true });
+  await choose(e.panel.getByRole('button', { name: 'Replace photo' }));
+  await e.press('projects.items[0].images[0]', { force: true });
+  await e.panel.getByRole('button', { name: /^Delete/ }).first().click();
+  go();
+  await e.page.locator('.toast', { hasText: 'not added' }).waitFor();
+  await e.shot('102-place-gone');
+  await e.bar.getByRole('button', { name: 'Publish 1' }).waitFor();
+
+  await e.publish();
+  assert.deepEqual(e.data('projects').items[0].images, photos.slice(1), 'the others are as they were');
+};
+
+scenarios['Undo while a file is on its way to All fields'] = async (open) => {
+  const e = await open();
+  await e.bar.getByRole('button', { name: 'All fields' }).click();
+  const form = e.page.locator('#panel');
+  await form.locator('[data-path="tagline"]').last().locator('textarea').fill('Typed in the form');
+  await e.settle();
+  const go = await hold(e);
+  await form.locator('[data-path="portrait.src"] input[type="file"]').first().setInputFiles(join(ROOT, 'assets/Khalifa_University_Logo.png'));
+  await e.bar.getByRole('button', { name: 'Adding a file…' }).waitFor();
+  await undo(e);
+  go();
+  await e.page.locator('.toast', { hasText: 'not added' }).waitFor();
+  await e.shot('103-undo-while-adding');
+  assert.equal(await count(e), 0);
+};
+
+scenarios['a file that could not be read'] = async (open) => {
+  const e = await open({ before: (context) => context.route('https://api.github.com/**/contents/data/milestones.json**',
+    (route) => route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '{}' })) });
+  await e.page.locator('.toast', { hasText: 'could not be read' }).waitFor();
+  await e.press('settings.sections.path.heading');
+  await e.panel.getByRole('button', { name: 'Select section' }).click();
+  await e.settle();
+  await e.panel.locator('.panel-adds').getByRole('button', { name: /certificate/i }).first().click();
+  await e.settle();
+  assert.match(await e.page.locator('.toast').textContent(), /cannot be edited/);
+  assert.equal(await count(e), 0);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url) && !process.env.NODE_TEST_CONTEXT) {

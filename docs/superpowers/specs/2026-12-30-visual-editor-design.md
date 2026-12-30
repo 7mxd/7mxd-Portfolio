@@ -221,6 +221,18 @@ menu to this order" and does not do it unasked.
 a visitor who once chose dark is not stuck with it. Closing the banner by
 keyboard moves focus to the main content instead of the logo.
 
+**Replacing a file.** A picture gets a new file name, so nobody sees an old copy
+from a cache. The CV keeps its name, so its address stays the same. Replacing it
+is listed under Files in Publish and taken back there or with Discard, not Undo.
+
+**A file on its way.** If the list changes before the file is ready, the file is
+not added and a message says so.
+
+**Data that could not be read.** Its file can be neither edited nor published
+until the page is loaded again.
+
+**Dates that place an entry** cannot be emptied. Hide or delete the entry instead.
+
 ## Safety
 
 - One `safeUrl` in the renderer allows `https:`, `http:`, `mailto:`, `tel:`,
@@ -230,8 +242,8 @@ keyboard moves focus to the main content instead of the logo.
   draw as plain text and leave the Add menu.
 - Uploads: the photo types accepted today, HEIC included; icons may be PNG, JPEG,
   WebP or SVG. 12 MB for photos and 200 KB for icons. SVG is
-  only ever an `<img>` file. `vercel.json` adds a no-script policy to files under
-  `/assets/`, which closes the case of opening one directly.
+  only ever an `<img>` file. `vercel.json` adds a no-script policy to SVG files
+  under `/assets/`, which closes the case of opening one directly.
 - The name and Arabic text use fonts cut down to today's letters. A new letter
   shows a warning that it will fall back to another font.
 
@@ -248,7 +260,7 @@ themes, then hide the banner and undo; keyboard only; a phone-size run. Public
 page screenshots before and after at 375 and 1280 px in both themes must match.
 
 The budget limits do not change. The public side grew more than the 2 KB
-first expected: public CSS and JS are 60.9 KB gzipped and 167.9 KB raw, up from
+first expected: public CSS and JS are 61.1 KB gzipped and 168.0 KB raw, up from
 52.6 and 142.7.
 
 `CLAUDE.md` ("Content vs. interface"), `DESIGN.md` and `README.md` now say

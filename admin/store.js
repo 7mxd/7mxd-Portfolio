@@ -40,7 +40,9 @@ function followDescription(before, after) {
   return deepEqual(next, settings) ? after : { ...after, settings: freeze(next) };
 }
 
-export function createStore(files, { limit = 100, now = Date.now, data: draft } = {}) {
+/** `locked` names the files that could not be read. They stand empty here, so
+ *  an edit to one is refused: it would be published over the real file. */
+export function createStore(files, { limit = 100, now = Date.now, data: draft, locked = [] } = {}) {
   let base = own(files);
   let data = draft ? own({ ...files, ...draft }) : base;
   let past = [];
@@ -52,7 +54,7 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft } 
 
   const touched = (a, b) => Object.keys({ ...a, ...b }).filter((name) => a[name] !== b[name]);
   function notify(type, address, collections) {
-    if (type !== 'rebase') changedAt = now();
+    if (type !== 'rebase' && type !== 'refused') changedAt = now();
     for (const fn of [...listeners]) fn({ type, address, collections });
   }
   const read = (address) => {
@@ -70,8 +72,15 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft } 
   }
 
   function commit(next, { type, address, undoTo = address, redoTo = address, key, label, part }) {
-    const settled = followDescription(data, next);
+    const settled = locked.includes('settings') ? next : followDescription(data, next);
     const names = touched(data, settled).filter((name) => !deepEqual(data[name], settled[name]));
+    // Putting a locked file back to what it was is always allowed.
+    const refused = names.filter((name) => locked.includes(name) && !deepEqual(settled[name], base[name]));
+    if (refused.length) {
+      if (batch) batch.refused ??= { address, names: refused };
+      else { endStep(); notify('refused', address, refused); }
+      return;
+    }
     const before = data;
     if (batch) {
       if (names.length) { data = settled; batch.address ??= address; }
@@ -186,15 +195,18 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft } 
     let result;
     let after;
     let address;
+    let refused;
     try {
       result = fn();
       after = data;
-      address = batch.address;
+      ({ address, refused } = batch);
     } finally {
       batch = null;
       data = from;
     }
-    if (address) {
+    // All of it or none of it.
+    if (refused) notify('refused', refused.address, refused.names);
+    else if (address) {
       // Already settled edit by edit; put them in as one.
       commit(after, { type: 'batch', address, label });
     }
@@ -259,7 +271,7 @@ export function createStore(files, { limit = 100, now = Date.now, data: draft } 
       .filter((entry) => Object.keys(entry.files).length);
     if (updated.length) { past = drop(past); future = drop(future); }
     const { settings } = nextData;
-    if (settings?.meta && nextData.profile && !getIn(settings, OWN) && !conflicts.includes('settings')) {
+    if (settings?.meta && nextData.profile && !locked.includes('profile') && !getIn(settings, OWN) && !conflicts.includes('settings')) {
       const text = derivedDescription(nextData.profile);
       if (getIn(settings, DESCRIPTION) !== text) nextData.settings = setIn(settings, DESCRIPTION, text);
     }

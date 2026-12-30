@@ -88,7 +88,7 @@ test('an empty name is an error', () => {
 });
 
 test('a description over 165 characters is a warning, not an error', () => {
-  const at = (n) => problems('settings', { siteTitle: 'S', meta: { description: 'x'.repeat(n) } });
+  const at = (n) => problems('settings', { siteTitle: 'S', cv: { path: 'assets/cv.pdf' }, meta: { description: 'x'.repeat(n) } });
   assert.deepEqual(at(165), []);
   const [w, ...rest] = at(166);
   assert.equal(rest.length, 0);

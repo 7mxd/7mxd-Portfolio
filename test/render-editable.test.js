@@ -570,6 +570,6 @@ test('closing the banner by keyboard puts focus where the page still starts', ()
 
 test('nothing under /assets/ may run a script, so an uploaded SVG opened by itself is inert', () => {
   const { headers } = JSON.parse(read('../vercel.json'));
-  const rule = headers.find((h) => h.source === '/assets/(.*)');
+  const rule = headers.find((h) => h.source === '/assets/(.*)\\.svg');
   assert.deepEqual(rule.headers, [{ key: 'Content-Security-Policy', value: "script-src 'none'; object-src 'none'" }]);
 });

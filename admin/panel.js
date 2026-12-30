@@ -3,7 +3,7 @@
  *  admin/describe.js and everything it does goes through admin/edits.js. */
 import { blockTypesForScope } from './blocks-model.js';
 import { defaultText, describe, shownText, valueAt, viewOf } from './describe.js';
-import { addTo, createTextSession, edit, fontWarning, matchMenu, moveBy, remove, setBold, show } from './edits.js';
+import { addTo, createTextSession, edit, fontWarning, keepPlace, matchMenu, moveBy, remove, setBold, show } from './edits.js';
 import { createIconPicker } from './icon-picker.js';
 import { uploadRule } from './lib.js';
 import { pickAndUpload } from './media.js';
@@ -149,6 +149,8 @@ export function createPanel(host, ctx) {
       if (text === value) return;
       if (text && !DATE.test(text)) {
         problem = { key: field.address, message: 'Write it as a year and a month, like 2026-05, or a year alone.' };
+      } else if (!text && field.required) {
+        problem = { key: field.address, message: 'This date places the entry on the timeline, so it cannot be empty. Hide or delete the entry to take it off the page.' };
       } else {
         problem = null;
         edit(store, field.address, text || (field.present ? 'Present' : undefined));
@@ -180,21 +182,38 @@ export function createPanel(host, ctx) {
 
   async function upload(key, words, work) {
     ctx.uploading(1);
-    problem = { key, busy: true, message: '' };
+    const mine = { key, busy: true, message: '' };
+    problem = mine;
     ctx.announce(`Adding the ${words}…`);
     refresh();
     try {
       await work();
-      problem = null;
+      if (problem === mine) problem = null;
       ctx.announce(`${words[0].toUpperCase()}${words.slice(1)} added.`);
     } catch (error) {
-      problem = { key, message: error.message };
-      ctx.announce(error.message);
+      // The field it belongs to may not be on screen any more.
+      if (problem === mine && !root.hidden) {
+        problem = { key, message: error.message };
+        ctx.announce(error.message);
+      } else ctx.notice(error.message);
     } finally {
       ctx.uploading(-1);
       refresh();
     }
   }
+
+  /** Wait for a file and then write it, unless another item has its place by then. */
+  async function placed(address, words, wait, write) {
+    const place = keepPlace(store, address);
+    try {
+      const result = await wait();
+      if (!place.kept()) throw new Error(`The list changed while the ${words} was being prepared, so it was not added. Choose it again.`);
+      write(result);
+    } finally {
+      place.stop();
+    }
+  }
+  const preparePhoto = async (file) => { const photo = {}; await attachPhoto(file, photo, { name: 'src' }, ctx.client); return photo; };
 
   /** A picture or a file, with a button that replaces it. */
   function fileField(field, { value, words, accept, onFile, onClear }) {
@@ -223,19 +242,18 @@ export function createPanel(host, ctx) {
 
   function photoField(field) {
     const photo = valueAt(field.address, store.data);
-    return fileField(field, { value: photo?.srcSmall ?? photo?.src, words: 'photo', accept: 'image/*', async onFile(file) {
-      const next = clone(valueAt(field.address, store.data)) ?? {};
-      await attachPhoto(file, next, { name: 'src' }, ctx.client);
-      edit(store, field.address, next);
-    } });
+    return fileField(field, { value: photo?.srcSmall ?? photo?.src, words: 'photo', accept: 'image/*',
+      onFile: (file) => placed(field.address, 'photo', () => preparePhoto(file),
+        (next) => edit(store, field.address, { ...valueAt(field.address, store.data), ...next })) });
   }
   function imageField(field, words, accept) {
     return fileField(field, { value: valueAt(field.address, store.data), words, accept: uploadRule(accept).accept,
-      async onFile(file) { edit(store, field.address, await pickAndUpload(ctx.client, file, accept)); } });
+      onFile: (file) => placed(field.address, words, () => pickAndUpload(ctx.client, file, accept), (path) => edit(store, field.address, path)) });
   }
   function logoFields(field) {
     const logo = valueAt(field.address, store.data);
     const set = (name, path) => {
+      const logo = valueAt(field.address, store.data);
       const next = typeof logo === 'object' && logo ? { ...logo } : logo ? { default: logo } : {};
       if (path) next[name] = path;
       else delete next[name];
@@ -248,7 +266,7 @@ export function createPanel(host, ctx) {
     return [['light', `${field.label} in light mode`], ['dark', `${field.label} in dark mode`]].map(([name, label]) => fileField(
       { ...field, address: `${field.address}.${name}`, label }, { words: 'logo', accept: uploadRule().accept,
         value: typeof logo === 'object' && logo ? logo[name] ?? logo.default : logo,
-        async onFile(file) { set(name, await pickAndUpload(ctx.client, file)); },
+        onFile: (file) => placed(field.address, 'logo', () => pickAndUpload(ctx.client, file), (path) => set(name, path)),
         onClear: typeof logo === 'object' && logo?.[name] ? () => set(name, null) : null }));
   }
 
@@ -275,7 +293,8 @@ export function createPanel(host, ctx) {
         return make('div', { class: 'panel-field' }, [make('span', { class: 'panel-label', text: field.label }),
           createIconPicker(doc, { value: valueAt(field.address, store.data), url, kind: field.iconKind, usual: field.usual, key: field.address, show: ctx.showHeld,
             onPick: (icon) => edit(store, field.address, icon),
-            onUpload: (file) => upload(field.address, 'icon', async () => { edit(store, field.address, await pickAndUpload(ctx.client, file, 'icon')); }) }),
+            onUpload: (file) => upload(field.address, 'icon', () => placed(field.address, 'icon',
+              () => pickAndUpload(ctx.client, file, 'icon'), (icon) => edit(store, field.address, icon))) }),
           make('p', { class: 'field-error', role: 'alert', hidden: !failed, text: failed })]);
       }
       default: {
@@ -325,18 +344,14 @@ export function createPanel(host, ctx) {
     ctx.announce(`${label.replace(/^Add /, '').replace(/^\w/, (c) => c.toUpperCase())} added.`);
     ctx.select(at, { focus: true, type: true });
   }
-  function photoFor(key, then) {
+  function photoFor(key, list, then) {
     const file = make('input', { type: 'file', accept: 'image/*', hidden: true });
     root.append(file);
     file.addEventListener('change', () => {
       const chosen = file.files[0];
       file.remove();
       if (!chosen) return;
-      upload(key, 'photo', async () => {
-        const photo = {};
-        await attachPhoto(chosen, photo, { name: 'src' }, ctx.client);
-        then(photo);
-      });
+      upload(key, 'photo', () => placed(list, 'photo', () => preparePhoto(chosen), then));
     });
     file.click();
   }
@@ -346,7 +361,7 @@ export function createPanel(host, ctx) {
       const key = `add|${offer.list}|${offer.kindKey ?? offer.make}`;
       const put = (options) => added(addTo(store, offer, { registry: ctx.registry, ...options }), offer.label);
       const button = make('button', { type: 'button', class: 'button', key, text: offer.label, 'aria-expanded': offer.make === 'block' ? String(picking === key) : null, onclick: () => {
-        if (offer.make === 'photo') photoFor(key, (photo) => put({ photo }));
+        if (offer.make === 'photo') photoFor(key, offer.list, (photo) => put({ photo }));
         else if (offer.make === 'block') { picking = picking === key ? null : key; refresh(); }
         else put();
       } });
@@ -355,7 +370,7 @@ export function createPanel(host, ctx) {
         picking === key && make('div', { class: 'panel-kinds', role: 'group', 'aria-label': 'What to add' },
           blockTypesForScope(ctx.registry, offer.scope).map(({ type, label }) => make('button', { type: 'button', class: 'chip', key: `${key}|${type}`, text: label, onclick: () => {
             picking = null;
-            if (type === 'image') photoFor(key, (photo) => put({ type, photo }));
+            if (type === 'image') photoFor(key, offer.list, (photo) => put({ type, photo }));
             else put({ type });
           } }))),
         make('p', { class: 'field-error', role: 'alert', hidden: !failed, text: failed || '' })]);

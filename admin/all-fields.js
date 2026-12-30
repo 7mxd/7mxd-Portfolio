@@ -32,9 +32,13 @@ export function createAllFields(ctx) {
   let active = null;       // the entry chosen on the path
   let mine = false;        // the store is changing because of this form
   let removing = null;
+  let drawn = 0;           // how often the form has been built
 
   const build = (name) => { models[name] = buildFormModel(getCollection(name), structuredClone(store.data[name])); };
   for (const { name } of COLLECTIONS) build(name);
+
+  const holds = (where, record) => where === record
+    || (where !== null && typeof where === 'object' && Object.values(where).some((value) => holds(value, record)));
 
   function save(name, step) {
     if (loadErrors[name]) return;
@@ -77,6 +81,7 @@ export function createAllFields(ctx) {
   }
   function add(kindKey) {
     const kind = TIMELINE_KINDS.find((k) => k.key === kindKey);
+    if (loadErrors[kind.collection]) { open(kind.collection); view('form'); ctx.announce(`${kind.label} cannot be added: the file could not be read.`); return; }
     const record = newRecordFor(kindKey, {});
     placeRecord(kindKey, record, models);
     save(kind.collection);
@@ -107,10 +112,23 @@ export function createAllFields(ctx) {
     // The large source of a photograph is always called `src`, and choosing one
     // fills in the other four fields with it.
     async uploadImage(file, record, field) {
+      const { name } = current;
+      const drawnBefore = drawn;
       ctx.uploading(1);
       try {
-        if (field.name === 'src') await attachPhoto(file, record, field, ctx.client);
-        else record[field.name] = await pickAndUpload(ctx.client, file, field.accept);
+        const got = {};
+        if (field.name === 'src') await attachPhoto(file, got, field, ctx.client);
+        else got[field.name] = await pickAndUpload(ctx.client, file, field.accept);
+        // An undo, or a change from elsewhere, builds the form again from the data.
+        if (!holds(models[name], record)) {
+          const lost = 'The form changed while the file was being prepared, so it was not added. Choose it again.';
+          ctx.notice(lost);
+          throw new Error(lost);
+        }
+        Object.assign(record, got);
+        save(name);
+        // The field that was waiting is gone: another form was opened since.
+        if (drawn !== drawnBefore) refresh();
       } finally {
         ctx.uploading(-1);
       }
@@ -123,6 +141,7 @@ export function createAllFields(ctx) {
     markActive();
   }
   function draw() {
+    drawn += 1;
     if (loadErrors[current.name]) {
       const note = doc.createElement('p');
       note.className = 'err';

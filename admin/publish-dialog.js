@@ -17,7 +17,8 @@ export function fontWarnings(data) {
 
 /** `ctx`: store, session (uploads, shas, indexHtml, manifest), client(), commit(),
  *  goTo(address), signIn(), refetch(paths) → live data by collection,
- *  published(plan, result), announce(text), busy(bool). */
+ *  published(plan, result), announce(text), busy(bool), count() → changes and
+ *  replaced files together, replaced() → paths, restore(path). */
 export function createPublishDialog(host, ctx) {
   const doc = host.ownerDocument;
   const { store } = ctx;
@@ -26,6 +27,7 @@ export function createPublishDialog(host, ctx) {
   host.append(dialog);
   let sending = false;
   let back = null;
+  let moved = [];     // held files that also changed on the live site
   // Held open while it sends, and until a question is answered. Browsers let a
   // second Escape past "cancel", so the key itself is stopped too.
   const held = (event) => { if (sending || 'asking' in dialog.dataset) event.preventDefault(); };
@@ -54,9 +56,16 @@ export function createPublishDialog(host, ctx) {
         make('strong', { text: change.label }),
         make('p', {}, [before !== null && make('del', { dir: 'auto', text: before }), ' ', make('ins', { dir: 'auto', text: after ?? 'Usual words' })])]
         : [make('strong', { text: sentence(change) })]),
-      button('Revert', () => { store.revert(change); ctx.announce(`${change.label} put back.`); if (store.changes().length) review(); else close(); },
+      button('Revert', () => { store.revert(change); ctx.announce(`${change.label} put back.`); again(); },
         { class: 'text-button', 'aria-label': `Revert ${change.label}` })]);
   }
+  /** Look again after something was put back. */
+  const again = () => { if (ctx.count()) review(); else close(); };
+  const fileRow = (path) => {
+    const name = path.split('/').pop();
+    return make('li', { class: 'change' }, [make('div', { class: 'change-words' }, [make('strong', { text: `${name} replaced with a new file` })]),
+      button('Revert', () => { ctx.restore(path); ctx.announce(`${name} put back.`); again(); }, { class: 'text-button', 'aria-label': `Revert ${name}` })]);
+  };
   function notes(title, list, kind) {
     if (!list.length) return null;
     return make('div', { class: `notes notes-${kind}`, role: kind === 'problem' ? 'alert' : null }, [make('h3', { text: title }),
@@ -71,18 +80,23 @@ export function createPublishDialog(host, ctx) {
   function review() {
     ctx.commit();
     const changes = store.changes();
+    const replaced = ctx.replaced();
+    const count = ctx.count();
     const checked = plan();
     // An error on a file that will not be written stops nobody.
     const seen = new Set();
-    const warnings = [...checked.warnings, ...loose(store.data), ...fontWarnings(store.data)]
+    const newer = replaced.filter((path) => moved.includes(path)).map((path) => ({ address: '',
+      message: `${path.split('/').pop()} was also changed on the live site. Publishing puts yours in its place.` }));
+    const warnings = [...newer, ...checked.warnings, ...loose(store.data), ...fontWarnings(store.data)]
       .filter(({ address, message }) => !seen.has(address + message) && seen.add(address + message));
     const sections = CHANGE_SECTIONS.map((name) => [name, changes.filter((change) => change.section === name)]).filter(([, list]) => list.length);
     const blocked = checked.problems.length > 0;
-    fill(`Publish ${plural(changes.length, 'change')}?`, [
-      make('p', { class: 'dialog-lead', text: `${changes.length === 1 ? 'It goes live on www.7mxd.me' : 'They go live on www.7mxd.me together,'} about a minute after you publish.` }),
+    fill(`Publish ${plural(count, 'change')}?`, [
+      make('p', { class: 'dialog-lead', text: `${count === 1 ? 'It goes live on www.7mxd.me' : 'They go live on www.7mxd.me together,'} about a minute after you publish.` }),
       notes('Fix these first', checked.problems, 'problem'),
       notes('Worth a look', warnings, 'warning'),
-      make('div', { class: 'dialog-list' }, sections.map(([name, list]) => make('section', {}, [make('h3', { text: name }), make('ul', {}, list.map(changeRow))]))),
+      make('div', { class: 'dialog-list' }, [...sections.map(([name, list]) => make('section', {}, [make('h3', { text: name }), make('ul', {}, list.map(changeRow))])),
+        replaced.length && make('section', {}, [make('h3', { text: 'Files' }), make('ul', {}, replaced.map(fileRow))])]),
     ], [button('Cancel', close), button('Publish', send, { class: 'button primary', disabled: blocked })]);
     dialog.querySelector(blocked ? '#dialog-title' : '.dialog-foot .primary').focus();
   }
@@ -91,7 +105,7 @@ export function createPublishDialog(host, ctx) {
     if (sending) return;
     sending = true;
     ctx.busy(true);
-    const count = store.changes().length;
+    const count = ctx.count();
     fill('Publishing…', [make('p', { class: 'dialog-lead', role: 'status', text: 'Sending your changes to the site.' })], []);
     try {
       const next = plan();
@@ -125,9 +139,10 @@ export function createPublishDialog(host, ctx) {
     if (error.conflict) {
       try {
         const live = await ctx.refetch(error.paths ?? []);
+        moved = error.paths ?? [];
         const { conflicts } = store.rebase(live);
         if (conflicts.length) store.rebase(live, { prefer: await askConflicts(conflicts) });
-        if (store.changes().length) review();
+        if (ctx.count()) review();
         else fill('Nothing left to publish', [make('p', { class: 'dialog-lead', text: 'The live site already has what you kept.' })], [button('Done', close, { class: 'button primary' })]);
       } catch (e) { broken(e); }
       return;
@@ -162,14 +177,17 @@ export function createPublishDialog(host, ctx) {
   }
 
   return {
-    open(returnFocus) { back = returnFocus; review(); },
+    open(returnFocus) { back = returnFocus; moved = []; review(); },
     async resolve(names) { const answers = await askConflicts(names); close(); return answers; },
-    /** A yes or a no. */
-    ask({ title, text, yes, no = 'Cancel' }) {
+    /** A yes or a no. Escape is a no, unless both answers replace something
+     *  (`must`): then it stays until a button is pressed. */
+    ask({ title, text, yes, no = 'Cancel', must = false }) {
       return new Promise((resolve) => {
         let answer = false;
         back = () => resolve(answer);
-        fill(title, [make('p', { class: 'dialog-lead', text })], [button(no, close), button(yes, () => { answer = true; close(); }, { class: 'button primary' })]);
+        const end = (value) => { answer = value; delete dialog.dataset.asking; close(); };
+        if (must) dialog.dataset.asking = '';
+        fill(title, [make('p', { class: 'dialog-lead', text })], [button(no, () => end(false)), button(yes, () => end(true), { class: 'button primary' })]);
         dialog.querySelector('.dialog-foot button').focus();
       });
     },

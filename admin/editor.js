@@ -207,6 +207,7 @@ export function createEditor(host, ctx) {
   let toastUndoes = false;
   /** `action`: `{ label, run }`, Undo if nothing is said, null for none. */
   function toast(text, action = { label: 'Undo', run: () => ctx.undo() }) {
+    if (ctx.muted?.()) return;
     clearTimeout(toastTimer);
     const close = () => { toastBox.hidden = true; };
     toastBox.replaceChildren(el(doc, 'span', { text }), ...(action ? [el(doc, 'button', { type: 'button', text: action.label, onclick: () => { close(); action.run(); } })] : []));
@@ -255,7 +256,7 @@ export function createEditor(host, ctx) {
     swapHeld(holder, ctx.uploads, heldUrls.urlFor);
   };
   const panel = createPanel(stage, {
-    store, registry: ctx.registry, client: ctx.client, showHeld, isPhone, said, announce: ctx.announce, uploading: ctx.uploading,
+    store, registry: ctx.registry, client: ctx.client, showHeld, isPhone, said, notice: (text) => toast(text, null), announce: ctx.announce, uploading: ctx.uploading,
     select: (address, options) => select(address, options),
     close: () => deselect({ focus: true }),
     gone: () => deselect(),

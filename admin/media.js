@@ -34,16 +34,16 @@ export async function pickAndUpload(client, file, accept) {
   const v = validateUpload({ type: file.type, size: file.size }, accept);
   if (!v.ok) throw new Error(v.error);
   const base64 = await readFileBase64(file);
-  // Two icons called icon.png are two icons. The one already there may be
-  // drawn beside another link, so a second one is numbered, not written over it.
-  if (isIcon) {
-    const iconPath = await freePath(client, folder, sanitizeFilename(file.name));
-    await client.putBinary(iconPath, base64, null, 'admin: upload ' + iconPath.slice(folder.length));
-    return iconPath;
-  }
-  const path = folder + sanitizeFilename(file.name);
-  let sha = null; try { const ex = await client.getFile(path); sha = ex.sha; } catch (_) {}
-  await client.putBinary(path, base64, sha, 'admin: upload ' + sanitizeFilename(file.name));
+  const name = sanitizeFilename(file.name);
+  // Two pictures called icon.png are two pictures. The one already there may be
+  // drawn somewhere else, so a second one is numbered, not written over it. A
+  // PDF keeps its name: people have been sent the address of the CV.
+  const isPdf = file.type === 'application/pdf';
+  const path = isPdf ? folder + name : await freePath(client, folder, name);
+  // A read that fails stops this. Without the version of the file that is
+  // there, publishing could only ever end in a conflict.
+  const { sha } = isPdf ? await client.getFile(path) : { sha: null };
+  await client.putBinary(path, base64, sha ?? null, 'admin: upload ' + path.slice(folder.length));
   return path;
 }
 

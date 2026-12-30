@@ -33,7 +33,10 @@ export const glyph = (name) => '<svg class="glyph" viewBox="0 0 24 24" width="20
 
 /** A button with a drawing, and a word that may be for screen readers only. */
 export function iconButton(doc, name, label, props = {}) {
-  return el(doc, 'button', { type: 'button', class: 'tool', html: `${glyph(name)}<span class="tool-word">${label}</span>`, ...props });
+  const button = el(doc, 'button', { type: 'button', class: 'tool', html: glyph(name), ...props });
+  // The word can be an item's own text, so it goes in as text, never as HTML.
+  button.append(el(doc, 'span', { class: 'tool-word', text: label }));
+  return button;
 }
 
 let last = 0;
